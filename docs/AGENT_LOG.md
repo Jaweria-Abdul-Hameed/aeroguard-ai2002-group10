@@ -46,3 +46,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Initial README.md passes verification with all 9 required sections, exact repository tree match with AGENTS.md §12, 4 valid relative links, valid PowerShell commands, 0 metric numbers, and green gates (pytest 13 passed, ruff All checks passed!).
 - Build report: docs/runs/T005_build.md
 - Verification report: docs/runs/T005_verify.md
+
+## 11 Nov 2026 · T006 · Dataset download and verification script · DONE
+- Summary: All 12 NASA C-MAPSS raw files (160,359 train rows / 709 train engines and 104,897 test rows / 707 test engines across FD001–FD004) are verified in data/raw/ via scripts/download_data.py --verify-only (DATA OK), data/raw/_downloads/ is git-ignored, and both pytest (13 passed) and ruff (All checks passed!) pass.
+- Build report: docs/runs/T006_build.md
+- Verification report: docs/runs/T006_verify.md

@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 5 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 6 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -189,7 +189,7 @@
 
 # Phase 1 · Data
 
-### [ ] T006 · Dataset download and verification script
+### [x] T006 · Dataset download and verification script
 - **Owner:** AGENT · **Target:** 12 Nov · **Depends on:** T003 · **Priority:** Must
 - **Goal:** All 12 C-MAPSS text files in `data/raw/`, verified against SPEC §4.
 - **Steps:**
@@ -212,15 +212,15 @@
      mirror **only** if every file passes the row/engine/column verification exactly. Never use Kaggle, because it
      needs a login. Mark `[!]` only if no verified source exists.
 - **Acceptance criteria:**
-  - [ ] 12 files present in `data/raw/`; script `--verify-only` prints `DATA OK`.
-  - [ ] Row counts printed match SPEC §4 exactly (no edits to expected numbers).
-  - [ ] `data/raw/_downloads/` is ignored by git; the 12 `.txt` files are **not** ignored (they are committed).
+  - [x] 12 files present in `data/raw/`; script `--verify-only` prints `DATA OK`.
+  - [x] Row counts printed match SPEC §4 exactly (no edits to expected numbers).
+  - [x] `data/raw/_downloads/` is ignored by git; the 12 `.txt` files are **not** ignored (they are committed).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe scripts\download_data.py --verify-only
   git status --short data
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — All 12 NASA C-MAPSS raw files (160,359 train rows / 709 train engines and 104,897 test rows / 707 test engines across FD001–FD004) are verified in data/raw/ via scripts/download_data.py --verify-only (DATA OK), data/raw/_downloads/ is git-ignored, and both pytest (13 passed) and ruff (All checks passed!) pass.
 
 ### [ ] T007 · Data loaders and RUL targets (`aeroguard/data.py`)
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T006 · **Priority:** Must
