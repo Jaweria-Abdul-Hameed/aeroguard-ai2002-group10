@@ -1,0 +1,33 @@
+# Agent Log (append-only)
+
+Every agent appends one entry per task at the **bottom** of this file, using the template in `AGENTS.md` §10.
+Never edit or delete earlier entries. Newest entry = last in the file.
+
+---
+
+## 11 Nov 2026 · SETUP · Project scaffolding for AI agents · DONE
+- Summary: Reviewed the course statement and the original AeroGuard proposal. Wrote the binding technical
+  spec (`docs/SPEC.md`, incl. refinements C1–C11), agent rules (`AGENTS.md`, with `GEMINI.md` / `CLAUDE.md`
+  pointers), the 59-task plan (`tasklist.md`), a reusable prompt (kept by the team outside the repo), `docs/DECISIONS.md`
+  and the `docs/TEAM.md` template. No code written yet.
+- Files: AGENTS.md, GEMINI.md, CLAUDE.md, tasklist.md, docs/SPEC.md, docs/AGENT_LOG.md,
+  docs/DECISIONS.md, docs/TEAM.md
+- Verification: n/a (documentation only). Environment observed: Windows 11, Python 3.14.6 (only interpreter
+  installed), git 2.55 with a global identity configured, no git repository yet.
+- Decisions/deviations: see SPEC §2 (changes vs. original proposal).
+- Fixes to earlier work: none
+- Notes for next agent: start with T001. Python 3.14 may lack wheels for some packages (shap/numba) — T002
+  explains the Python 3.12 fallback.
+
+## 11 Nov 2026 · SETUP · Autonomous orchestrator / builder / verifier workflow · DONE
+- Summary: Every remaining task is now AGENT-owned (T048 deploy via gh + Streamlit Cloud with local fallback,
+  T049 screenshots via browser or Playwright, T056 examiner review + PDF export via Word/PowerPoint COM,
+  T059 automated demo dry-run + FINAL_HANDOFF.md). Each task runs as orchestrator → builder subagent →
+  verifier subagent. Task status changes only through scripts/tasks.py; per-task reports go in docs/runs/.
+- Notes for next agent: run `python scripts/tasks.py next` to get the task. Environment: RTX 5060 GPU (CUDA
+  torch in T002), GitHub CLI logged in, MS Word + PowerPoint installed.
+
+## 11 Nov 2026 · T001 · Initialise git repository and project skeleton · DONE
+- Summary: Git repository initialised on branch main, directory skeleton and .gitignore verified with all 15 required patterns, and aeroguard package imports cleanly with version 1.0.0.
+- Build report: docs/runs/T001_build.md
+- Verification report: docs/runs/T001_verify.md
