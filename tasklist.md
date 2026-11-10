@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 6 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 7 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -222,7 +222,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — All 12 NASA C-MAPSS raw files (160,359 train rows / 709 train engines and 104,897 test rows / 707 test engines across FD001–FD004) are verified in data/raw/ via scripts/download_data.py --verify-only (DATA OK), data/raw/_downloads/ is git-ignored, and both pytest (13 passed) and ruff (All checks passed!) pass.
 
-### [ ] T007 · Data loaders and RUL targets (`aeroguard/data.py`)
+### [x] T007 · Data loaders and RUL targets (`aeroguard/data.py`)
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T006 · **Priority:** Must
 - **Goal:** Implement SPEC §5 and the `data.py` signatures of SPEC §13 (except splits, done in T008).
 - **Steps:**
@@ -238,13 +238,13 @@
      example (last cycle gets `rul_last`, earlier cycles larger); FD001 train lifetimes min 128 / max 362
      (assert, and if it fails investigate the loader — do not change the numbers).
 - **Acceptance criteria:**
-  - [ ] All functions have docstrings and type hints; tests pass; ruff clean.
+  - [x] All functions have docstrings and type hints; tests pass; ruff clean.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_data.py -q
   .\.venv\Scripts\python.exe -c "from aeroguard.data import *; d=add_train_targets(load_raw('FD001','train')); print(d.shape, d.rul.max(), d.groupby('engine_id').cycle.max().describe())"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Raw C-MAPSS loaders and RUL target builders in aeroguard/data.py match SPEC §5 and §13, FD001 train returns shape (20631, 28) with max capped RUL 125 and engine lifetimes min 128 / max 362 cycles, and all 20 pytest tests (7 in tests/test_data.py) and ruff checks pass.
 
 ### [ ] T008 · Engine-level train / val / calib split
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T007 · **Priority:** Must

@@ -51,3 +51,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: All 12 NASA C-MAPSS raw files (160,359 train rows / 709 train engines and 104,897 test rows / 707 test engines across FD001–FD004) are verified in data/raw/ via scripts/download_data.py --verify-only (DATA OK), data/raw/_downloads/ is git-ignored, and both pytest (13 passed) and ruff (All checks passed!) pass.
 - Build report: docs/runs/T006_build.md
 - Verification report: docs/runs/T006_verify.md
+
+## 11 Nov 2026 · T007 · Data loaders and RUL targets (`aeroguard/data.py`) · DONE
+- Summary: Raw C-MAPSS loaders and RUL target builders in aeroguard/data.py match SPEC §5 and §13, FD001 train returns shape (20631, 28) with max capped RUL 125 and engine lifetimes min 128 / max 362 cycles, and all 20 pytest tests (7 in tests/test_data.py) and ruff checks pass.
+- Build report: docs/runs/T007_build.md
+- Verification report: docs/runs/T007_verify.md
