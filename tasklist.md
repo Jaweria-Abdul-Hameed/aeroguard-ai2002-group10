@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 4 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 5 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -168,7 +168,7 @@
 - **Verify:** `Select-String -Path docs\TEAM.md -Pattern "TODO"` returns only those three lines.
 - **Completion note:** 11 Nov 2026 — group 10, SE-A, 3 members and instructors entered by the team.
 
-### [ ] T005 · Initial README
+### [x] T005 · Initial README
 - **Owner:** AGENT · **Target:** 12 Nov · **Depends on:** T003 · **Priority:** Should
 - **Goal:** A README that explains the project and how to set it up (updated at the end in T057).
 - **Steps:**
@@ -180,10 +180,10 @@
      Disclaimer.
   2. No metric numbers yet.
 - **Acceptance criteria:**
-  - [ ] README renders as valid Markdown, contains every section above, and every command shown is correct
+  - [x] README renders as valid Markdown, contains every section above, and every command shown is correct
     for PowerShell.
 - **Verify:** `Select-String -Path README.md -Pattern "## "` lists all sections.
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Initial README.md passes verification with all 9 required sections, exact repository tree match with AGENTS.md §12, 4 valid relative links, valid PowerShell commands, 0 metric numbers, and green gates (pytest 13 passed, ruff All checks passed!).
 
 ---
 

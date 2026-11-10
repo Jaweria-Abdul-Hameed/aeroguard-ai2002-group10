@@ -41,3 +41,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Tooling configuration in pyproject.toml, all SPEC §3–§4 constants and paths in aeroguard/config.py, utility helpers in aeroguard/utils.py, and 13 unit tests pass both pytest (13 passed) and ruff gates.
 - Build report: docs/runs/T003_build.md
 - Verification report: docs/runs/T003_verify.md
+
+## 11 Nov 2026 · T005 · Initial README · DONE
+- Summary: Initial README.md passes verification with all 9 required sections, exact repository tree match with AGENTS.md §12, 4 valid relative links, valid PowerShell commands, 0 metric numbers, and green gates (pytest 13 passed, ruff All checks passed!).
+- Build report: docs/runs/T005_build.md
+- Verification report: docs/runs/T005_verify.md
