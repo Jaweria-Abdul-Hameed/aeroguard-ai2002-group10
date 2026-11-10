@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 3 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 4 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -118,7 +118,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Virtual environment .venv created with Python 3.14.6, torch==2.11.0+cu128 (CUDA 12.8) on NVIDIA GeForce RTX 5060 Laptop GPU (sm_120, torch.cuda.is_available()=True), pinned requirements verified, and scripts/check_env.py passed with ENV OK (device: cuda).
 
-### [ ] T003 · Tooling config, `config.py`, `utils.py` and first tests
+### [x] T003 · Tooling config, `config.py`, `utils.py` and first tests
 - **Owner:** AGENT · **Target:** 11 Nov · **Depends on:** T002 · **Priority:** Must
 - **Goal:** Central constants/paths (SPEC §3), seeding and JSON helpers, lint + test configuration.
 - **Steps:**
@@ -147,15 +147,15 @@
   5. Create `tests/test_utils.py`: round-trip `save_json`/`load_json` with numpy values in a tmp_path; `update_json`
      merges keys; `set_seed` makes `numpy.random.rand()` and `torch.rand(1)` reproducible.
 - **Acceptance criteria:**
-  - [ ] `config.py` matches SPEC §3 exactly (agent must diff values against SPEC by reading both).
-  - [ ] pytest and ruff gates pass.
+  - [x] `config.py` matches SPEC §3 exactly (agent must diff values against SPEC by reading both).
+  - [x] pytest and ruff gates pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -c "import aeroguard.config as c; print(c.WINDOW, c.RUL_CAP, c.QUANTILES, len(c.FEATURES_14), c.ROOT)"
   .\.venv\Scripts\python.exe -m pytest -q
   .\.venv\Scripts\python.exe -m ruff check .
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Tooling configuration in pyproject.toml, all SPEC §3–§4 constants and paths in aeroguard/config.py, utility helpers in aeroguard/utils.py, and 13 unit tests pass both pytest (13 passed) and ruff gates.
 
 ### [x] T004 · Fill in team details (HUMAN)
 - **Owner:** HUMAN · **Target:** 12 Nov · **Depends on:** none · **Priority:** Must (blocks T050, T054, T058)
