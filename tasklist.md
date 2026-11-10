@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 2 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 3 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -73,7 +73,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Git repository initialised on branch main, directory skeleton and .gitignore verified with all 15 required patterns, and aeroguard package imports cleanly with version 1.0.0.
 
-### [ ] T002 · Python virtual environment and pinned requirements
+### [x] T002 · Python virtual environment and pinned requirements
 - **Owner:** AGENT · **Target:** 11 Nov · **Depends on:** T001 · **Priority:** Must
 - **Goal:** A working `.venv` with all libraries, **CUDA PyTorch for the local RTX 5060 GPU**, and pinned requirement
   files (CPU torch for cloud deployment).
@@ -106,17 +106,17 @@
      prints `ENV OK (device: cuda|cpu)`.
   10. Write `docs/ENVIRONMENT.md`: Python version, torch version + CUDA build, GPU name, how to recreate the venv.
 - **Acceptance criteria:**
-  - [ ] `.venv` exists and is git-ignored.
-  - [ ] `requirements.txt` and `requirements-dev.txt` exist with exact pins matching `pip freeze`.
-  - [ ] `scripts/check_env.py` prints `ENV OK (device: cuda)` — or `cpu` with the fallback recorded in DECISIONS.md.
-  - [ ] Python version, torch build and GPU status are recorded in the log entry and `docs/ENVIRONMENT.md`.
+  - [x] `.venv` exists and is git-ignored.
+  - [x] `requirements.txt` and `requirements-dev.txt` exist with exact pins matching `pip freeze`.
+  - [x] `scripts/check_env.py` prints `ENV OK (device: cuda)` — or `cpu` with the fallback recorded in DECISIONS.md.
+  - [x] Python version, torch build and GPU status are recorded in the log entry and `docs/ENVIRONMENT.md`.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe --version
   .\.venv\Scripts\python.exe scripts\check_env.py
   .\.venv\Scripts\python.exe -m pip freeze | Select-String -Pattern "torch|lightgbm|shap|streamlit|pandas"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Virtual environment .venv created with Python 3.14.6, torch==2.11.0+cu128 (CUDA 12.8) on NVIDIA GeForce RTX 5060 Laptop GPU (sm_120, torch.cuda.is_available()=True), pinned requirements verified, and scripts/check_env.py passed with ENV OK (device: cuda).
 
 ### [ ] T003 · Tooling config, `config.py`, `utils.py` and first tests
 - **Owner:** AGENT · **Target:** 11 Nov · **Depends on:** T002 · **Priority:** Must

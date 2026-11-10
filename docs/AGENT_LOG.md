@@ -31,3 +31,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Git repository initialised on branch main, directory skeleton and .gitignore verified with all 15 required patterns, and aeroguard package imports cleanly with version 1.0.0.
 - Build report: docs/runs/T001_build.md
 - Verification report: docs/runs/T001_verify.md
+
+## 11 Nov 2026 · T002 · Python virtual environment and pinned requirements · DONE
+- Summary: Virtual environment .venv created with Python 3.14.6, torch==2.11.0+cu128 (CUDA 12.8) on NVIDIA GeForce RTX 5060 Laptop GPU (sm_120, torch.cuda.is_available()=True), pinned requirements verified, and scripts/check_env.py passed with ENV OK (device: cuda).
+- Build report: docs/runs/T002_build.md
+- Verification report: docs/runs/T002_verify.md
