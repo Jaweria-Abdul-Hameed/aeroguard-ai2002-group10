@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 17 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 18 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -476,14 +476,14 @@
   ```
 - **Completion note:** 11 Nov 2026 — LightGBM quantile benchmark (M2q) passes all checks on FD001, persisting lgbm_q10.txt/lgbm_q50.txt/lgbm_q90.txt (233/417/585 trees) and lgbm_fd001.json with both ['lgbm', 'lgbm_quantile'] (test_last q50 RMSE 13.7154, raw coverage 0.7300, width 30.2976; point RMSE 13.3045), 66/66 pytest tests, and ruff clean.
 
-### [ ] T017a · Audit checkpoint 1 (Phases 0–2)
+### [x] T017a · Audit checkpoint 1 (Phases 0–2)
 - **Owner:** AGENT (run this chat with a stronger model if available) · **Target:** 16 Nov · **Depends on:** T017 ·
   **Priority:** Must
 - **Goal:** Re-verify finished work independently and catch "passed" claims that were never actually run.
 - **Steps:** follow the **Audit procedure** in AGENTS.md §14 for tasks T001–T017.
 - **Acceptance criteria:**
-  - [ ] `docs/AUDIT_LOG.md` has a table row for every audited task; global gates pass; reopened tasks (if any) listed.
-- **Completion note:**
+  - [x] `docs/AUDIT_LOG.md` has a table row for every audited task; global gates pass; reopened tasks (if any) listed.
+- **Completion note:** 11 Nov 2026 — Independent audit checkpoint T017a confirms all 16 AGENT tasks in T001-T017 (plus T004 spot-check) match their logged metrics and commit scopes with zero reopened tasks, passing global pytest (66 passed in 18.28s) and ruff (All checks passed!).
 
 ---
 

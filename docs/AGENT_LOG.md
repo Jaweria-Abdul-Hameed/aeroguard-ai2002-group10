@@ -106,3 +106,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: LightGBM quantile benchmark (M2q) passes all checks on FD001, persisting lgbm_q10.txt/lgbm_q50.txt/lgbm_q90.txt (233/417/585 trees) and lgbm_fd001.json with both ['lgbm', 'lgbm_quantile'] (test_last q50 RMSE 13.7154, raw coverage 0.7300, width 30.2976; point RMSE 13.3045), 66/66 pytest tests, and ruff clean.
 - Build report: docs/runs/T017_build.md
 - Verification report: docs/runs/T017_verify.md
+
+## 11 Nov 2026 · T017a · Audit checkpoint 1 (Phases 0–2) · DONE
+- Summary: Independent audit checkpoint T017a confirms all 16 AGENT tasks in T001-T017 (plus T004 spot-check) match their logged metrics and commit scopes with zero reopened tasks, passing global pytest (66 passed in 18.28s) and ruff (All checks passed!).
+- Build report: docs/runs/T017a_build.md
+- Verification report: docs/runs/T017a_verify.md
