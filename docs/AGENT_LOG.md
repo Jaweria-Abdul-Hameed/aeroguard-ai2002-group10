@@ -126,3 +126,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Full 3-seed FD001 Quantile 1D-CNN training passes all checks, selecting seed 7 by min validation loss (0.030544; test_last RMSE 17.3194) with 3-seed aggregate test_last RMSE 18.1719 +/- 0.8316, CPU checkpoint 174,428 bytes, 82/82 pytest tests passing, and ruff clean.
 - Build report: docs/runs/T020_build.md
 - Verification report: docs/runs/T020_verify.md
+
+## 11 Nov 2026 · T021 · CNN evaluation and figures · DONE
+- Summary: Full FD001 Quantile 1D-CNN evaluation passes all checks (`test_last` RMSE=17.3194, raw [q10, q90] coverage=0.8200, NASA sum=493.0772, 100-row CSV and 3 150-dpi figures verified; 84/84 pytest tests and ruff clean).
+- Build report: docs/runs/T021_build.md
+- Verification report: docs/runs/T021_verify.md

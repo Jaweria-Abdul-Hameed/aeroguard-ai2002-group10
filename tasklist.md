@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 21 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 22 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -564,7 +564,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Full 3-seed FD001 Quantile 1D-CNN training passes all checks, selecting seed 7 by min validation loss (0.030544; test_last RMSE 17.3194) with 3-seed aggregate test_last RMSE 18.1719 +/- 0.8316, CPU checkpoint 174,428 bytes, 82/82 pytest tests passing, and ruff clean.
 
-### [ ] T021 · CNN evaluation and figures
+### [x] T021 · CNN evaluation and figures
 - **Owner:** AGENT · **Target:** 18 Nov · **Depends on:** T020, T014 · **Priority:** Must
 - **Goal:** Full evaluation of the deployed CNN on val/test with uncalibrated intervals.
 - **Steps:**
@@ -577,13 +577,13 @@
   3. Save per-window test_last predictions to `reports/metrics/cnn_test_predictions_fd001.csv`
      (engine_id, cycle, y, y_uncapped, q05…q95) — used later by the inference consistency test.
 - **Acceptance criteria:**
-  - [ ] Records for 4 splits; 3 figures; CSV with 100 rows.
+  - [x] Records for 4 splits; 3 figures; CSV with 100 rows.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.evaluate_cnn
   .\.venv\Scripts\python.exe -c "import json; d=json.load(open('reports/metrics/cnn_fd001.json')); print([(r['split'], r['rmse'], r.get('coverage')) for r in d['records']])"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Full FD001 Quantile 1D-CNN evaluation passes all checks (`test_last` RMSE=17.3194, raw [q10, q90] coverage=0.8200, NASA sum=493.0772, 100-row CSV and 3 150-dpi figures verified; 84/84 pytest tests and ruff clean).
 
 ### [ ] T022 · Ablation: MSE-trained CNN
 - **Owner:** AGENT · **Target:** 19 Nov · **Depends on:** T021 · **Priority:** Should
