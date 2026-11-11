@@ -1,10 +1,12 @@
-"""CLI pipeline to train and evaluate the LightGBM point RUL benchmark (M2).
+"""CLI pipeline to train and evaluate the LightGBM point (M2) and quantile (M2q) benchmarks.
 
 Builds the prepared dataset via :func:`aeroguard.datasets.build_standard_dataset`,
 performs the SPEC §8 validation-RMSE grid search over ``num_leaves`` and
 ``min_child_samples`` on the 56 tabular window features, persists
-``models/<subset>/lgbm_point.txt``, writes ``reports/metrics/lgbm_<subset>.json``,
-and generates the predicted-vs-true and top-20 gain feature-importance figures.
+``models/<subset>/lgbm_point.txt`` (plus ``lgbm_q10.txt``, ``lgbm_q50.txt``,
+``lgbm_q90.txt`` when ``--quantile`` is enabled), writes
+``reports/metrics/lgbm_<subset>.json``, and generates the predicted-vs-true and
+top-20 gain feature-importance figures.
 """
 
 from __future__ import annotations
@@ -24,7 +26,14 @@ from matplotlib.patches import Patch
 from aeroguard.config import FIGURES_DIR, MODELS_DIR, SEED, SUBSETS
 from aeroguard.datasets import build_standard_dataset
 from aeroguard.evaluation import make_record, records_to_markdown, save_metrics
-from aeroguard.models.lgbm import grid_search_lgbm, load_booster, save_booster
+from aeroguard.models.lgbm import (
+    DEFAULT_LGBM_QUANTILES,
+    fit_lgbm_quantiles,
+    grid_search_lgbm,
+    load_booster,
+    predict_lgbm_quantiles,
+    save_booster,
+)
 from aeroguard.plotting import plot_pred_vs_true, savefig
 from aeroguard.utils import ensure_dir, set_seed
 
@@ -136,6 +145,17 @@ def plot_feature_importance(
     return savefig(fig, path)
 
 
+def _quantile_tag(alpha: float) -> str:
+    """Format a quantile level (e.g. ``0.10``) as a filename stem token (``q10``)."""
+    return f"q{round(float(alpha) * 100):02d}"
+
+
+def _model_best_iteration(model: lgb.LGBMRegressor) -> int:
+    """Extract the effective fitted tree count after early stopping."""
+    raw_best_iter = getattr(model, "best_iteration_", 0) or 0
+    return int(raw_best_iter) if raw_best_iter > 0 else int(model.booster_.current_iteration())
+
+
 def _evaluate_point_model(booster: lgb.Booster, prepared: Any) -> list[dict[str, Any]]:
     """Evaluate the saved LightGBM point booster on ``val``, ``test_last``, and ``test_all``."""
     eval_specs = (
@@ -163,27 +183,67 @@ def _evaluate_point_model(booster: lgb.Booster, prepared: Any) -> list[dict[str,
     return records
 
 
+def _evaluate_quantile_model(
+    quantile_boosters: dict[float, lgb.Booster],
+    prepared: Any,
+) -> list[dict[str, Any]]:
+    """Evaluate saved q10/q50/q90 LightGBM boosters on ``val``, ``test_last``, and ``test_all``."""
+    eval_specs = (
+        ("val", "val", False),
+        ("test", "test_last", True),
+        ("test_all", "test_all", True),
+    )
+    records: list[dict[str, Any]] = []
+    for prepared_key, split_label, include_uncapped in eval_specs:
+        split_data = prepared.splits[prepared_key]
+        x_tab = prepared.tabular(prepared_key)
+        y_true = split_data["y"]
+        y_uncapped = split_data["y_uncapped"] if include_uncapped else None
+        q_preds = predict_lgbm_quantiles(quantile_boosters, x_tab)
+        if q_preds.shape[1] != 3:
+            raise ValueError(
+                f"Expected 3 quantile columns (q10, q50, q90), got shape {q_preds.shape}."
+            )
+        records.append(
+            make_record(
+                model="lgbm_quantile",
+                subset=prepared.subset,
+                split=split_label,
+                y=y_true,
+                yhat=q_preds[:, 1],
+                lo=q_preds[:, 0],
+                hi=q_preds[:, 2],
+                y_uncapped=y_uncapped,
+            )
+        )
+    return records
+
+
 def run_lgbm(
     subset: str = SUBSETS[0],
     model_dir: Path | None = None,
     metrics_name: str | None = None,
     figures_dir: Path | None = None,
+    quantile: bool = True,
 ) -> dict[str, Any]:
-    """Train LightGBM point regressor on ``subset``, persist artifacts, and plot figures.
+    """Train LightGBM point and optional quantile regressors on ``subset``.
 
     Args:
         subset: C-MAPSS subset name (defaults to ``"FD001"``).
-        model_dir: Optional directory for ``lgbm_point.txt``. Defaults to
-            ``MODELS_DIR / subset.lower()``.
+        model_dir: Optional directory for ``lgbm_point.txt`` and quantile
+            boosters. Defaults to ``MODELS_DIR / subset.lower()``.
         metrics_name: Optional stem for metrics JSON under ``METRICS_DIR``.
             Defaults to ``f"lgbm_{subset.lower()}"``.
         figures_dir: Optional output directory for the two diagnostic PNGs.
             Defaults to ``FIGURES_DIR``.
+        quantile: Whether to also fit, save, and evaluate the q10/q50/q90
+            quantile LightGBM models (``M2q``, defaults to ``True``).
 
     Returns:
         Dictionary containing the persisted metrics payload (``subset``,
-        ``best_params``, ``best_iteration``, ``grid``, ``records``) plus
-        artifact paths and ``elapsed_seconds``.
+        ``best_params``, ``best_iteration``, ``grid``, ``records``, and
+        ``quantile_best_iterations`` when ``quantile=True``) plus artifact
+        paths and ``elapsed_seconds``.
     """
     t0 = time.perf_counter()
     set_seed(SEED)
@@ -200,16 +260,35 @@ def run_lgbm(
         x_tab_val,
         y_val,
     )
-    raw_best_iter = getattr(best_model, "best_iteration_", 0) or 0
-    best_iteration = (
-        int(raw_best_iter) if raw_best_iter > 0 else int(best_model.booster_.current_iteration())
-    )
+    best_iteration = _model_best_iteration(best_model)
 
     target_dir = ensure_dir(model_dir if model_dir is not None else MODELS_DIR / subset.lower())
     booster_path = save_booster(best_model, target_dir / "lgbm_point.txt")
     booster = load_booster(booster_path)
 
     records = _evaluate_point_model(booster, prepared)
+    quantile_paths: dict[str, str] = {}
+    quantile_best_iterations: dict[str, int] = {}
+
+    if quantile:
+        q_models = fit_lgbm_quantiles(
+            x_tab_train,
+            y_train,
+            x_tab_val,
+            y_val,
+            params=best_params,
+            alphas=DEFAULT_LGBM_QUANTILES,
+        )
+        quantile_boosters: dict[float, lgb.Booster] = {}
+        for alpha in sorted(q_models):
+            tag = _quantile_tag(alpha)
+            q_model = q_models[alpha]
+            q_path = save_booster(q_model, target_dir / f"lgbm_{tag}.txt")
+            quantile_paths[tag] = str(q_path)
+            quantile_boosters[alpha] = load_booster(q_path)
+            quantile_best_iterations[tag] = _model_best_iteration(q_model)
+        records.extend(_evaluate_quantile_model(quantile_boosters, prepared))
+
     payload: dict[str, Any] = {
         "subset": subset,
         "best_params": best_params,
@@ -217,13 +296,18 @@ def run_lgbm(
         "grid": grid_results,
         "records": records,
     }
+    if quantile:
+        payload["quantile_best_iterations"] = quantile_best_iterations
+
     out_name = metrics_name if metrics_name is not None else f"lgbm_{subset.lower()}"
     metrics_path = save_metrics(out_name, payload)
 
     fig_root = ensure_dir(figures_dir if figures_dir is not None else FIGURES_DIR)
     test_last_y = prepared.splits["test"]["y"]
     test_last_yhat = np.asarray(booster.predict(prepared.tabular("test")), dtype=np.float64)
-    test_last_rec = next(rec for rec in records if rec["split"] == "test_last")
+    test_last_rec = next(
+        rec for rec in records if rec["model"] == "lgbm" and rec["split"] == "test_last"
+    )
 
     pred_fig_path = plot_pred_vs_true(
         test_last_y,
@@ -249,6 +333,7 @@ def run_lgbm(
         **payload,
         "model_dir": str(target_dir),
         "booster_path": str(booster_path),
+        "quantile_paths": quantile_paths,
         "metrics_path": str(metrics_path),
         "figure_paths": [str(pred_fig_path), str(imp_fig_path)],
         "elapsed_seconds": elapsed,
@@ -258,13 +343,19 @@ def run_lgbm(
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for LightGBM training and evaluation."""
     parser = argparse.ArgumentParser(
-        description="Train and evaluate the LightGBM point RUL benchmark (M2)."
+        description="Train and evaluate the LightGBM point (M2) and quantile (M2q) benchmarks."
     )
     parser.add_argument(
         "--subset",
         default=SUBSETS[0],
         choices=SUBSETS,
         help=f"C-MAPSS subset to train and evaluate on (default: {SUBSETS[0]}).",
+    )
+    parser.add_argument(
+        "--quantile",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Train and evaluate q10/q50/q90 LightGBM quantile models (default: enabled).",
     )
     return parser.parse_args(argv)
 
@@ -273,10 +364,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI entry point for LightGBM training, artifact persistence, and reporting."""
     logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
     args = parse_args(argv)
-    result = run_lgbm(subset=args.subset)
+    result = run_lgbm(subset=args.subset, quantile=args.quantile)
+
+    point_records = [rec for rec in result["records"] if rec["model"] == "lgbm"]
+    quantile_records = [rec for rec in result["records"] if rec["model"] == "lgbm_quantile"]
 
     table_md = records_to_markdown(
-        result["records"],
+        point_records,
         columns=[
             "model",
             "split",
@@ -330,9 +424,49 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"runtime={result['elapsed_seconds']:.2f} s):"
     )
     print(table_md)
+
+    if quantile_records:
+        q_table_md = records_to_markdown(
+            quantile_records,
+            columns=[
+                "model",
+                "split",
+                "n",
+                "rmse",
+                "mae",
+                "rmse_uncapped",
+                "nasa_score_sum",
+                "nasa_score_mean",
+                "late_rate",
+                "coverage",
+                "mean_width",
+            ],
+            headers=[
+                "Model",
+                "Split",
+                "N",
+                "RMSE (q50)",
+                "MAE (q50)",
+                "RMSE (uncapped)",
+                "NASA Sum",
+                "NASA Mean",
+                "Late Rate",
+                "Raw Coverage",
+                "Mean Width",
+            ],
+            pct_columns=("late_rate", "coverage"),
+        )
+        print(
+            f"\nLightGBM quantile results ({result['subset']}, "
+            f"best_iterations={result['quantile_best_iterations']}):"
+        )
+        print(q_table_md)
+
     print("\nLightGBM validation grid:")
     print(grid_md)
     print(f"\nSaved booster: {result['booster_path']}")
+    for tag, q_path in result["quantile_paths"].items():
+        print(f"Saved quantile booster ({tag}): {q_path}")
     print(f"Saved metrics JSON: {result['metrics_path']}")
     for fig_path in result["figure_paths"]:
         print(f"Saved figure: {fig_path}")

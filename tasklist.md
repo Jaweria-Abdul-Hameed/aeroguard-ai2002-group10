@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 16 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 17 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -456,7 +456,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — LightGBM point benchmark (`M2`) passes all checks on FD001 in 1.94 s (`num_leaves=15`, `min_child_samples=50`, `best_iteration=115`, `val` RMSE `12.5136`, `test_last` RMSE `13.3045` inside SPEC §11 `13–18` range, `test_all` RMSE `12.5881`), with `5/5` task tests, `64/64` full pytest tests, and `ruff` clean.
 
-### [ ] T017 · LightGBM quantile models (interval benchmark)
+### [x] T017 · LightGBM quantile models (interval benchmark)
 - **Owner:** AGENT · **Target:** 16 Nov · **Depends on:** T016 · **Priority:** Must
 - **Goal:** M2q — q10/q50/q90 LightGBM models for a fair interval comparison with the CNN.
 - **Steps:**
@@ -468,13 +468,13 @@
      `mean_width` of [q10, q90] for `val`, `test_last`, `test_all` into `lgbm_fd001.json` (keep the point records).
   3. Extend `tests/test_lgbm.py`: quantile predictions are sorted and q10 ≤ q90 on synthetic data.
 - **Acceptance criteria:**
-  - [ ] 3 quantile model files exist; JSON contains both model ids; tests pass.
+  - [x] 3 quantile model files exist; JSON contains both model ids; tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.train_lgbm
   .\.venv\Scripts\python.exe -c "import json; d=json.load(open('reports/metrics/lgbm_fd001.json')); print(sorted({r['model'] for r in d['records']}))"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — LightGBM quantile benchmark (M2q) passes all checks on FD001, persisting lgbm_q10.txt/lgbm_q50.txt/lgbm_q90.txt (233/417/585 trees) and lgbm_fd001.json with both ['lgbm', 'lgbm_quantile'] (test_last q50 RMSE 13.7154, raw coverage 0.7300, width 30.2976; point RMSE 13.3045), 66/66 pytest tests, and ruff clean.
 
 ### [ ] T017a · Audit checkpoint 1 (Phases 0–2)
 - **Owner:** AGENT (run this chat with a stronger model if available) · **Target:** 16 Nov · **Depends on:** T017 ·

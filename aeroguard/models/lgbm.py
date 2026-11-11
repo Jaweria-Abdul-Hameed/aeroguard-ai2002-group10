@@ -1,8 +1,9 @@
-"""LightGBM point regression models for AeroGuard RUL estimation.
+"""LightGBM point and quantile regression models for AeroGuard RUL estimation.
 
 Implements the strong tabular gradient-boosted decision tree benchmark (``M2``)
-from ``docs/SPEC.md`` §8 using 56 summary window features, validation early
-stopping, hyperparameter grid search, and text-format ``Booster`` persistence.
+and the q10/q50/q90 quantile interval benchmark (``M2q``) from ``docs/SPEC.md`` §8
+using 56 summary window features, validation early stopping, hyperparameter grid
+search, and text-format ``Booster`` persistence.
 """
 
 from __future__ import annotations
@@ -18,13 +19,18 @@ import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike
 
-from aeroguard.config import SEED
+from aeroguard.config import INTERVAL_HIGH_Q, INTERVAL_LOW_Q, MEDIAN_INDEX, QUANTILES, SEED
 from aeroguard.metrics import mae, rmse
 from aeroguard.utils import ensure_dir, round_floats
 
 logger = logging.getLogger(__name__)
 
 EARLY_STOPPING_ROUNDS: int = 100
+DEFAULT_LGBM_QUANTILES: tuple[float, float, float] = (
+    INTERVAL_LOW_Q,
+    QUANTILES[MEDIAN_INDEX],
+    INTERVAL_HIGH_Q,
+)
 DEFAULT_LGBM_PARAMS: dict[str, Any] = {
     "objective": "regression",
     "learning_rate": 0.05,
@@ -45,10 +51,13 @@ DEFAULT_LGBM_GRID: dict[str, tuple[int, ...]] = {
 __all__ = [
     "DEFAULT_LGBM_GRID",
     "DEFAULT_LGBM_PARAMS",
+    "DEFAULT_LGBM_QUANTILES",
     "EARLY_STOPPING_ROUNDS",
     "fit_lgbm_point",
+    "fit_lgbm_quantiles",
     "grid_search_lgbm",
     "load_booster",
+    "predict_lgbm_quantiles",
     "save_booster",
 ]
 
@@ -297,6 +306,136 @@ def grid_search_lgbm(
         best_val_rmse,
     )
     return best_model, best_params, grid_results
+
+
+def fit_lgbm_quantiles(
+    Xtr: pd.DataFrame | np.ndarray,  # noqa: N803
+    ytr: ArrayLike,
+    Xval: pd.DataFrame | np.ndarray,  # noqa: N803
+    yval: ArrayLike,
+    params: Mapping[str, Any] | None = None,
+    alphas: Sequence[float] = DEFAULT_LGBM_QUANTILES,
+    early_stopping_rounds: int = EARLY_STOPPING_ROUNDS,
+) -> dict[float, lgb.LGBMRegressor]:
+    """Fit independent LightGBM quantile regressors for each level in ``alphas``.
+
+    Trains one :class:`lightgbm.LGBMRegressor` per quantile level using
+    ``objective="quantile"`` and validation early stopping on the ``"quantile"``
+    (pinball) metric per ``docs/SPEC.md`` §8 (``M2q``).
+
+    Args:
+        Xtr: Training tabular features of shape ``(N_train, P)``.
+        ytr: Training RUL targets of shape ``(N_train,)``.
+        Xval: Validation tabular features of shape ``(N_val, P)``.
+        yval: Validation RUL targets of shape ``(N_val,)``.
+        params: Optional base hyperparameters (e.g., best point params from
+            :func:`grid_search_lgbm`), merged onto :data:`DEFAULT_LGBM_PARAMS`.
+            ``objective`` and ``alpha`` are always set per quantile.
+        alphas: Strictly interior quantile levels in ``(0, 1)``. Defaults to
+            ``(0.10, 0.50, 0.90)`` from ``aeroguard.config``.
+        early_stopping_rounds: Validation early-stopping patience in rounds.
+
+    Returns:
+        Dictionary mapping each sorted quantile level ``alpha`` (float) to its
+        fitted :class:`lightgbm.LGBMRegressor`.
+
+    Raises:
+        ValueError: If inputs fail validation, ``early_stopping_rounds < 1``,
+            or ``alphas`` is empty, contains duplicates, or lies outside ``(0, 1)``.
+    """
+    if early_stopping_rounds < 1:
+        raise ValueError(
+            f"early_stopping_rounds must be at least 1, got {early_stopping_rounds}."
+        )
+
+    ytr_arr, yval_arr = _validate_fit_inputs(Xtr, ytr, Xval, yval)
+
+    alpha_values = [float(alpha) for alpha in alphas]
+    if not alpha_values:
+        raise ValueError("alphas must not be empty.")
+    for alpha in alpha_values:
+        if not np.isfinite(alpha) or alpha <= 0.0 or alpha >= 1.0:
+            raise ValueError(f"Each quantile alpha must lie strictly in (0, 1), got {alpha}.")
+    if len(set(alpha_values)) != len(alpha_values):
+        raise ValueError("alphas must not contain duplicate quantile levels.")
+
+    base_params = dict(DEFAULT_LGBM_PARAMS)
+    if params is not None:
+        base_params.update(params)
+    # Ensure early stopping tracks only the quantile validation metric.
+    base_params.pop("metric", None)
+
+    models: dict[float, lgb.LGBMRegressor] = {}
+    for alpha in sorted(alpha_values):
+        q_params = dict(base_params)
+        q_params["objective"] = "quantile"
+        q_params["alpha"] = alpha
+
+        model = lgb.LGBMRegressor(**q_params)
+        model.fit(
+            Xtr,
+            ytr_arr,
+            eval_X=Xval,
+            eval_y=yval_arr,
+            eval_metric="quantile",
+            callbacks=[lgb.early_stopping(early_stopping_rounds, verbose=False)],
+        )
+        best_iter = _effective_best_iteration(model)
+        logger.info(
+            "Fitted LightGBM quantile alpha=%.2f (num_leaves=%s, min_child_samples=%s, "
+            "best_iteration=%d)",
+            alpha,
+            q_params.get("num_leaves"),
+            q_params.get("min_child_samples"),
+            best_iter,
+        )
+        models[alpha] = model
+    return models
+
+
+def predict_lgbm_quantiles(
+    models: Mapping[float, lgb.LGBMModel | lgb.Booster],
+    X: pd.DataFrame | np.ndarray,  # noqa: N803
+) -> np.ndarray:
+    """Predict quantile estimates and sort each row to prevent crossing.
+
+    Args:
+        models: Mapping from quantile level ``alpha`` to fitted LightGBM model
+            (``LGBMModel`` or reloaded ``Booster``), ordered ascending by key.
+        X: Input tabular features of shape ``(N, P)``.
+
+    Returns:
+        NumPy ``float64`` array of shape ``(N, K)`` (``(N, 3)`` for q10/q50/q90)
+        sorted in non-decreasing order along each row.
+
+    Raises:
+        ValueError: If ``models`` is empty or ``X`` fails 2D finite validation.
+    """
+    if not models:
+        raise ValueError("models mapping must not be empty.")
+
+    x_arr = np.asarray(X, dtype=np.float64)
+    if x_arr.ndim != 2:
+        raise ValueError(f"X must be a 2D array or DataFrame, got shape {x_arr.shape}.")
+    if x_arr.shape[0] == 0 or x_arr.shape[1] == 0:
+        raise ValueError(f"X must have at least one row and one column, got {x_arr.shape}.")
+    if not np.all(np.isfinite(x_arr)):
+        raise ValueError("X must contain only finite values.")
+
+    ordered_keys = sorted(models.keys(), key=float)
+    columns: list[np.ndarray] = []
+    for key in ordered_keys:
+        pred = np.asarray(models[key].predict(X), dtype=np.float64)
+        if pred.shape != (x_arr.shape[0],):
+            raise ValueError(
+                f"Expected predictions of shape ({x_arr.shape[0]},) for alpha={key}, "
+                f"got {pred.shape}."
+            )
+        columns.append(pred)
+
+    stacked = np.column_stack(columns)
+    # Independent quantile boosters can occasionally cross; row-wise sort enforces monotonicity.
+    return np.sort(stacked, axis=1)
 
 
 def save_booster(model: lgb.LGBMModel | lgb.Booster, path: str | Path) -> Path:

@@ -101,3 +101,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: LightGBM point benchmark (`M2`) passes all checks on FD001 in 1.94 s (`num_leaves=15`, `min_child_samples=50`, `best_iteration=115`, `val` RMSE `12.5136`, `test_last` RMSE `13.3045` inside SPEC §11 `13–18` range, `test_all` RMSE `12.5881`), with `5/5` task tests, `64/64` full pytest tests, and `ruff` clean.
 - Build report: docs/runs/T016_build.md
 - Verification report: docs/runs/T016_verify.md
+
+## 11 Nov 2026 · T017 · LightGBM quantile models (interval benchmark) · DONE
+- Summary: LightGBM quantile benchmark (M2q) passes all checks on FD001, persisting lgbm_q10.txt/lgbm_q50.txt/lgbm_q90.txt (233/417/585 trees) and lgbm_fd001.json with both ['lgbm', 'lgbm_quantile'] (test_last q50 RMSE 13.7154, raw coverage 0.7300, width 30.2976; point RMSE 13.3045), 66/66 pytest tests, and ruff clean.
+- Build report: docs/runs/T017_build.md
+- Verification report: docs/runs/T017_verify.md
