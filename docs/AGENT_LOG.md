@@ -151,3 +151,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Cost-aware decision rule (`aeroguard/decision.py`) and 14 behavioral tests (`tests/test_decision.py`) pass all SPEC §10/§13 checks (`14 passed in 0.22s`, full suite `106 passed in 27.84s`, `ruff` clean).
 - Build report: docs/runs/T025_build.md
 - Verification report: docs/runs/T025_verify.md
+
+## 11 Nov 2026 · T026 · Decision-level evaluation (`aeroguard/evaluate_decisions.py`) · DONE
+- Summary: Decision-level evaluation (`aeroguard/evaluate_decisions.py`) and 4 behavioral tests (`tests/test_evaluate_decisions.py`) pass all SPEC §10–§13 checks on FD001 (`test_last` late rate drops `0.4400 -> 0.1700 -> 0.0200` and `holdout` drops `0.3695 -> 0.1322 -> 0.0321` across `R = 1, 5, 20`, `critical_miss_rate = 0.0000`, `110 passed in 27.20s`, `ruff` clean).
+- Build report: docs/runs/T026_build.md
+- Verification report: docs/runs/T026_verify.md

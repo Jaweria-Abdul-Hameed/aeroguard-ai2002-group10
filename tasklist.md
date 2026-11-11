@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 26 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 27 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -667,7 +667,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Cost-aware decision rule (`aeroguard/decision.py`) and 14 behavioral tests (`tests/test_decision.py`) pass all SPEC §10/§13 checks (`14 passed in 0.22s`, full suite `106 passed in 27.84s`, `ruff` clean).
 
-### [ ] T026 · Decision-level evaluation (`aeroguard/evaluate_decisions.py`)
+### [x] T026 · Decision-level evaluation (`aeroguard/evaluate_decisions.py`)
 - **Owner:** AGENT · **Target:** 21 Nov · **Depends on:** T024, T025 · **Priority:** Must
 - **Goal:** Prove the slider's effect with action metrics (SPEC §11 decision metrics).
 - **Steps:**
@@ -678,13 +678,13 @@
   3. Save `reports/metrics/decision_fd001.json`; figures `decision_confusion_fd001.png` (1×3 heatmaps for R = 1, 5, 20
      on holdout) and `decision_vs_R_fd001.png` (curves vs R).
 - **Acceptance criteria:**
-  - [ ] JSON + 2 figures; late rate is non-increasing in R (assert in code; if it fails there is a bug).
+  - [x] JSON + 2 figures; late rate is non-increasing in R (assert in code; if it fails there is a bug).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.evaluate_decisions
   .\.venv\Scripts\python.exe -c "import json; d=json.load(open('reports/metrics/decision_fd001.json')); print(list(d.keys()))"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Decision-level evaluation (`aeroguard/evaluate_decisions.py`) and 4 behavioral tests (`tests/test_evaluate_decisions.py`) pass all SPEC §10–§13 checks on FD001 (`test_last` late rate drops `0.4400 -> 0.1700 -> 0.0200` and `holdout` drops `0.3695 -> 0.1322 -> 0.0321` across `R = 1, 5, 20`, `critical_miss_rate = 0.0000`, `110 passed in 27.20s`, `ruff` clean).
 
 ### [ ] T027 · Run-to-failure maintenance policy simulation (`aeroguard/policy.py`, `aeroguard/run_policy.py`)
 - **Owner:** AGENT · **Target:** 21 Nov · **Depends on:** T026 · **Priority:** Must
