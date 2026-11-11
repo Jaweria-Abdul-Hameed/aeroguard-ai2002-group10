@@ -76,3 +76,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Prepared dataset builder in `aeroguard/datasets.py` (`PreparedData` and `build_standard_dataset`) matches SPEC §6, §7, and §13, runs in 0.2054 s (< 10 s) producing FD001 splits `train=(14407, 30, 14)`, `val=(3160, 30, 14)`, `calib=(3064, 30, 14)`, `test=(100, 30, 14)`, and `test_all=(13096, 30, 14)`, and passes all pytest (5/5 task tests, 42/42 full suite) and ruff gates.
 - Build report: docs/runs/T011_build.md
 - Verification report: docs/runs/T011_verify.md
+
+## 11 Nov 2026 · T012 · Exploratory data analysis and dataset documentation · DONE
+- Summary: Exploratory data analysis in `scripts/eda.py` and dataset documentation in `docs/DATASET.md` pass all checks, generating `reports/metrics/eda_summary.json` (FD001 train-split low-variance sensors `[1, 5, 6, 10, 16, 18, 19]` matching `FD001_DROP_SENSORS`, `100` FD001 lifetimes `128–362` cycles with mean `206.31`) and 6 readable 150-dpi figures while passing pytest (`42 passed`) and ruff (`All checks passed!`).
+- Build report: docs/runs/T012_build.md
+- Verification report: docs/runs/T012_verify.md
