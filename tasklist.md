@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 9 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 10 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -291,7 +291,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Scaling and per-engine vectorised sliding-window preprocessing in `aeroguard/preprocessing.py` matches SPEC §7 and §13, builds all 20,631 FD001 train windows of shape `(20631, 30, 14)` (`float32`) in 0.0512 s (< 5 s), and passes all pytest (6/6 task tests, 32/32 full suite) and ruff checks.
 
-### [ ] T010 · Tabular window features (`aeroguard/features.py`)
+### [x] T010 · Tabular window features (`aeroguard/features.py`)
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T009 · **Priority:** Must
 - **Goal:** SPEC §7.6 — 56 summary features per window for Ridge/LightGBM.
 - **Steps:**
@@ -302,12 +302,12 @@
   3. `tests/test_features.py`: a window that is a perfect line `2x + 1` gives slope 2, mean, last, std as hand-computed;
      constant window → std 0, slope 0; output shape `(N, 4F)`; column order as specified.
 - **Acceptance criteria:**
-  - [ ] Tests pass; features for all FD001 train windows computed in < 2 s.
+  - [x] Tests pass; features for all FD001 train windows computed in < 2 s.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_features.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Vectorised tabular window feature extraction in `aeroguard/features.py` matches SPEC §7.6 and §13, extracts 56 feature-major summary columns across all 20,631 FD001 train windows in 0.1001 s (< 2 s), and passes all pytest (5/5 task tests, 37/37 full suite) and ruff checks.
 
 ### [ ] T011 · Prepared dataset builder (`aeroguard/datasets.py`)
 - **Owner:** AGENT · **Target:** 14 Nov · **Depends on:** T010 · **Priority:** Must
