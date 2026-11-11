@@ -1,16 +1,32 @@
 from __future__ import annotations
 
+import json
 import logging
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import torch
 
-from aeroguard.config import CNN_SEEDS, FEATURES_14, QUANTILES, RUL_CAP, SEED, WINDOW
+from aeroguard import evaluation
+from aeroguard.config import (
+    CNN_SEEDS,
+    FEATURES_14,
+    INTERVAL_HIGH_Q,
+    INTERVAL_LOW_Q,
+    MEDIAN_INDEX,
+    QUANTILES,
+    RUL_CAP,
+    SEED,
+    WINDOW,
+)
+from aeroguard.metrics import coverage as compute_coverage
+from aeroguard.metrics import late_rate, mae, nasa_score_sum, rmse
 from aeroguard.models.cnn import (
     PointCNN,
     QuantileCNN,
+    load_cnn,
     pinball_loss,
     predict_point,
     predict_quantiles,
@@ -228,3 +244,227 @@ def test_train_cnn_cuda_returns_cpu_model() -> None:
     preds = predict_quantiles(model, x_va)
     assert preds.shape == (x_va.shape[0], len(QUANTILES))
     assert np.all(np.isfinite(preds))
+
+
+def test_run_train_cnn_persists_artifacts_and_selects_by_val_loss(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x_tr, y_tr, x_va, y_va = _make_synthetic_windows(n_train=32, n_val=16)
+    rng = np.random.default_rng(999)
+    n_test = 12
+    x_te = rng.normal(size=(n_test, WINDOW, len(FEATURES_14))).astype(np.float32)
+    y_te_uncapped = np.linspace(10.0, 150.0, n_test, dtype=np.float32)
+    y_te = np.minimum(y_te_uncapped, float(RUL_CAP)).astype(np.float32)
+
+    fake_prepared = SimpleNamespace(
+        subset="FD001",
+        features=list(FEATURES_14),
+        splits={
+            "train": {"X": x_tr, "y": y_tr},
+            "val": {"X": x_va, "y": y_va},
+            "test": {"X": x_te, "y": y_te, "y_uncapped": y_te_uncapped},
+        },
+    )
+    monkeypatch.setattr("aeroguard.train_cnn.build_standard_dataset", lambda **_: fake_prepared)
+
+    # Construct two deterministic models: seed 7 has lower val_loss even though
+    # seed 42 matches test targets much better (proving test set never selects seed).
+    model_42 = QuantileCNN(len(FEATURES_14))
+    model_42.eval()
+    with torch.no_grad():
+        for p in model_42.parameters():
+            p.zero_()
+        model_42.head.bias.copy_(torch.tensor([0.55, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+
+    model_7 = QuantileCNN(len(FEATURES_14))
+    model_7.eval()
+    with torch.no_grad():
+        for p in model_7.parameters():
+            p.zero_()
+        model_7.head.bias.copy_(torch.tensor([0.10, -2.0, -2.0, -2.0, -2.0, -2.0, -2.0]))
+
+    fake_runs = {
+        42: (
+            model_42,
+            {
+                "train_loss": [0.060, 0.050],
+                "val_loss": [0.055, 0.048],
+                "lr": [1e-3, 1e-3],
+                "seconds": [0.1, 0.1],
+                "best_epoch": 2,
+                "best_val_loss": 0.048,
+                "epochs_ran": 2,
+                "device": "cpu",
+                "kind": "quantile",
+                "seed": 42,
+            },
+        ),
+        7: (
+            model_7,
+            {
+                "train_loss": [0.040, 0.032],
+                "val_loss": [0.035, 0.030],
+                "lr": [1e-3, 1e-3],
+                "seconds": [0.1, 0.1],
+                "best_epoch": 2,
+                "best_val_loss": 0.030,
+                "epochs_ran": 2,
+                "device": "cpu",
+                "kind": "quantile",
+                "seed": 7,
+            },
+        ),
+    }
+
+    def _fake_train_cnn(*args, seed, **kwargs):
+        return fake_runs[int(seed)]
+
+    monkeypatch.setattr("aeroguard.train_cnn.train_cnn", _fake_train_cnn)
+
+    model_dir = tmp_path / "models" / "fd001"
+    metrics_dir = tmp_path / "reports" / "metrics"
+    figures_dir = tmp_path / "reports" / "figures"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    (model_dir / "metadata.json").write_text(
+        json.dumps({"preexisting_key": "preserve"}),
+        encoding="utf-8",
+    )
+
+    result = run_train_cnn(
+        subset="FD001",
+        kind="quantile",
+        seeds=[42, 7],
+        max_epochs=2,
+        no_save=False,
+        device="cpu",
+        model_dir=model_dir,
+        metrics_dir=metrics_dir,
+        figures_dir=figures_dir,
+    )
+
+    assert result["best_seed"] == 7
+
+    ckpt_path = model_dir / "cnn.pt"
+    metadata_path = model_dir / "metadata.json"
+    history_path = metrics_dir / "cnn_history_fd001.json"
+    seeds_path = metrics_dir / "cnn_seeds_fd001.json"
+    fig_path = figures_dir / "cnn_training_curves_fd001.png"
+
+    assert ckpt_path.is_file() and ckpt_path.stat().st_size < 5 * 1024 * 1024
+    assert metadata_path.is_file()
+    assert history_path.is_file()
+    assert seeds_path.is_file()
+    assert fig_path.is_file()
+    assert fig_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert fig_path.stat().st_size > 1024
+
+    loaded_model, loaded_cfg = load_cnn(ckpt_path)
+    assert isinstance(loaded_model, QuantileCNN)
+    assert loaded_cfg == {
+        "kind": "quantile",
+        "seed": 7,
+        "best_epoch": 2,
+        "val_loss": 0.030,
+        "n_features": len(FEATURES_14),
+        "window": WINDOW,
+        "quantiles": list(QUANTILES),
+        "rul_cap": RUL_CAP,
+    }
+    assert np.allclose(predict_quantiles(loaded_model, x_te), predict_quantiles(model_7, x_te))
+
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+    assert metadata["preexisting_key"] == "preserve"
+    assert metadata["cnn_selected_seed"] == 7
+
+    histories = json.loads(history_path.read_text(encoding="utf-8"))
+    assert set(histories.keys()) == {"42", "7"}
+    assert histories["7"]["best_val_loss"] == pytest.approx(0.030)
+    assert len(histories["42"]["train_loss"]) == 2
+
+    seeds_payload = json.loads(seeds_path.read_text(encoding="utf-8"))
+    assert seeds_payload["selected_seed"] == 7
+    assert len(seeds_payload["records"]) == 2
+
+    rec_42 = next(rec for rec in seeds_payload["records"] if rec["seed"] == 42)
+    rec_7 = next(rec for rec in seeds_payload["records"] if rec["seed"] == 7)
+    assert rec_42["rmse"] < rec_7["rmse"]  # seed 42 was better on test, yet seed 7 won by val_loss
+
+    # Hand-verify raw metrics and aggregate mean/std (ddof=1) against actual predictions.
+    lo_idx = QUANTILES.index(INTERVAL_LOW_Q)
+    hi_idx = QUANTILES.index(INTERVAL_HIGH_Q)
+    raw_per_seed = []
+    for m in (model_42, model_7):
+        q = predict_quantiles(m, x_te)
+        raw_per_seed.append(
+            {
+                "rmse": rmse(y_te, q[:, MEDIAN_INDEX]),
+                "mae": mae(y_te, q[:, MEDIAN_INDEX]),
+                "nasa_score_sum": nasa_score_sum(y_te, q[:, MEDIAN_INDEX]),
+                "late_rate": late_rate(y_te, q[:, MEDIAN_INDEX]),
+                "coverage": compute_coverage(y_te, q[:, lo_idx], q[:, hi_idx]),
+            }
+        )
+
+    agg = seeds_payload["aggregate"]
+    assert set(agg.keys()) == {"rmse", "mae", "nasa_score_sum", "late_rate", "coverage"}
+    for metric_name, stats in agg.items():
+        vals = [item[metric_name] for item in raw_per_seed]
+        assert stats["mean"] == pytest.approx(round(float(np.mean(vals)), 4), abs=1e-4)
+        assert stats["std"] == pytest.approx(round(float(np.std(vals, ddof=1)), 4), abs=1e-4)
+
+
+def test_run_train_cnn_mse_does_not_overwrite_quantile_artifacts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x_tr, y_tr, x_va, y_va = _make_synthetic_windows(n_train=32, n_val=16)
+    x_te = x_va[:6]
+    y_te = y_va[:6]
+
+    fake_prepared = SimpleNamespace(
+        subset="FD001",
+        features=list(FEATURES_14),
+        splits={
+            "train": {"X": x_tr, "y": y_tr},
+            "val": {"X": x_va, "y": y_va},
+            "test": {"X": x_te, "y": y_te, "y_uncapped": y_te},
+        },
+    )
+    monkeypatch.setattr("aeroguard.train_cnn.build_standard_dataset", lambda **_: fake_prepared)
+    monkeypatch.setattr(evaluation, "METRICS_DIR", tmp_path / "metrics")
+
+    model_dir = tmp_path / "models" / "fd001"
+    figures_dir = tmp_path / "figures"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    sentinel_ckpt = model_dir / "cnn.pt"
+    sentinel_ckpt.write_bytes(b"quantile-sentinel")
+    (model_dir / "metadata.json").write_text(
+        json.dumps({"cnn_selected_seed": 2026}),
+        encoding="utf-8",
+    )
+
+    result = run_train_cnn(
+        subset="FD001",
+        kind="mse",
+        seeds=[SEED],
+        max_epochs=2,
+        no_save=False,
+        device="cpu",
+        model_dir=model_dir,
+        figures_dir=figures_dir,
+    )
+
+    assert sentinel_ckpt.read_bytes() == b"quantile-sentinel"
+    assert (model_dir / "cnn_mse.pt").is_file()
+    assert (tmp_path / "metrics" / "cnn_mse_history_fd001.json").is_file()
+    assert (tmp_path / "metrics" / "cnn_mse_seeds_fd001.json").is_file()
+    assert (figures_dir / "cnn_mse_training_curves_fd001.png").is_file()
+
+    metadata = json.loads((model_dir / "metadata.json").read_text(encoding="utf-8"))
+    assert metadata["cnn_selected_seed"] == 2026
+    assert metadata["cnn_mse_selected_seed"] == SEED
+    assert result["aggregate"]["rmse"]["std"] == 0.0
+
+    with pytest.raises(ValueError, match="duplicates"):
+        run_train_cnn(seeds=[SEED, SEED], max_epochs=1, no_save=True)

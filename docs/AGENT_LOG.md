@@ -121,3 +121,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: CNN training loop (`aeroguard/models/cnn.py`) and CLI (`aeroguard/train_cnn.py`) pass the 2-epoch FD001 smoke run (`device=cuda`, `seed=42`, `final_val_loss=0.035568`, `best_val_loss=0.035449`, nothing written to `models/`), all 6 tests in `tests/test_train_cnn.py`, and global gates (`80 passed`, `ruff` clean).
 - Build report: docs/runs/T019_build.md
 - Verification report: docs/runs/T019_verify.md
+
+## 11 Nov 2026 · T020 · Full CNN training on FD001 (3 seeds) · DONE
+- Summary: Full 3-seed FD001 Quantile 1D-CNN training passes all checks, selecting seed 7 by min validation loss (0.030544; test_last RMSE 17.3194) with 3-seed aggregate test_last RMSE 18.1719 +/- 0.8316, CPU checkpoint 174,428 bytes, 82/82 pytest tests passing, and ruff clean.
+- Build report: docs/runs/T020_build.md
+- Verification report: docs/runs/T020_verify.md

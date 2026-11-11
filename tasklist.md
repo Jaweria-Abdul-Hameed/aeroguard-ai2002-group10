@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 20 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 21 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -539,7 +539,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — CNN training loop (`aeroguard/models/cnn.py`) and CLI (`aeroguard/train_cnn.py`) pass the 2-epoch FD001 smoke run (`device=cuda`, `seed=42`, `final_val_loss=0.035568`, `best_val_loss=0.035449`, nothing written to `models/`), all 6 tests in `tests/test_train_cnn.py`, and global gates (`80 passed`, `ruff` clean).
 
-### [ ] T020 · Full CNN training on FD001 (3 seeds)
+### [x] T020 · Full CNN training on FD001 (3 seeds)
 - **Owner:** AGENT · **Target:** 18 Nov · **Depends on:** T019 · **Priority:** Must
 - **Goal:** Trained core model M3, per-seed results and training curves.
 - **Steps:**
@@ -554,15 +554,15 @@
   3. Run the full training (expected ≈ 2–6 min on the RTX 5060, 5–20 min on CPU). Record wall time and device.
      If GPU memory errors occur, reduce nothing in the SPEC — close other GPU apps or fall back to CPU and log it.
 - **Acceptance criteria:**
-  - [ ] `models/fd001/cnn.pt` < 5 MB; JSON files and figure exist; selected seed chosen by val loss.
-  - [ ] Mean ± std test RMSE logged and compared with SPEC §11 sanity range (investigate if far outside).
+  - [x] `models/fd001/cnn.pt` < 5 MB; JSON files and figure exist; selected seed chosen by val loss.
+  - [x] Mean ± std test RMSE logged and compared with SPEC §11 sanity range (investigate if far outside).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.train_cnn --subset FD001 --kind quantile
   .\.venv\Scripts\python.exe -c "import json; d=json.load(open('reports/metrics/cnn_seeds_fd001.json')); print(d['aggregate'])"
   Get-Item models\fd001\cnn.pt | Select-Object Name, Length
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Full 3-seed FD001 Quantile 1D-CNN training passes all checks, selecting seed 7 by min validation loss (0.030544; test_last RMSE 17.3194) with 3-seed aggregate test_last RMSE 18.1719 +/- 0.8316, CPU checkpoint 174,428 bytes, 82/82 pytest tests passing, and ruff clean.
 
 ### [ ] T021 · CNN evaluation and figures
 - **Owner:** AGENT · **Target:** 18 Nov · **Depends on:** T020, T014 · **Priority:** Must

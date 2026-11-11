@@ -1,0 +1,101 @@
+{
+  "subset": "FD001",
+  "kind": "quantile",
+  "seeds": [
+    42,
+    7,
+    2026
+  ],
+  "selected_seed": 7,
+  "selection_criterion": "min_best_val_loss",
+  "selected_val_loss": 0.030544,
+  "std_ddof": 1,
+  "records": [
+    {
+      "model": "cnn_quantile",
+      "subset": "FD001",
+      "split": "test_last",
+      "n": 100,
+      "rmse": 18.2154,
+      "mae": 13.602,
+      "nasa_score_sum": 809.3791,
+      "nasa_score_mean": 8.0938,
+      "late_rate": 0.5,
+      "rmse_uncapped": 19.323,
+      "coverage": 0.83,
+      "mean_width": 45.7664,
+      "pinball": 4.3043,
+      "seed": 42,
+      "best_epoch": 4,
+      "epochs_ran": 16,
+      "val_loss": 0.032,
+      "final_val_loss": 0.0369,
+      "device": "cuda"
+    },
+    {
+      "model": "cnn_quantile",
+      "subset": "FD001",
+      "split": "test_last",
+      "n": 100,
+      "rmse": 17.3194,
+      "mae": 14.0618,
+      "nasa_score_sum": 493.0772,
+      "nasa_score_mean": 4.9308,
+      "late_rate": 0.44,
+      "rmse_uncapped": 18.8593,
+      "coverage": 0.82,
+      "mean_width": 45.9967,
+      "pinball": 3.9648,
+      "seed": 7,
+      "best_epoch": 6,
+      "epochs_ran": 18,
+      "val_loss": 0.0305,
+      "final_val_loss": 0.0343,
+      "device": "cuda"
+    },
+    {
+      "model": "cnn_quantile",
+      "subset": "FD001",
+      "split": "test_last",
+      "n": 100,
+      "rmse": 18.981,
+      "mae": 14.9415,
+      "nasa_score_sum": 1189.3459,
+      "nasa_score_mean": 11.8935,
+      "late_rate": 0.55,
+      "rmse_uncapped": 20.0666,
+      "coverage": 0.64,
+      "mean_width": 37.9243,
+      "pinball": 4.6493,
+      "seed": 2026,
+      "best_epoch": 11,
+      "epochs_ran": 23,
+      "val_loss": 0.0337,
+      "final_val_loss": 0.0385,
+      "device": "cuda"
+    }
+  ],
+  "aggregate": {
+    "rmse": {
+      "mean": 18.1719,
+      "std": 0.8316
+    },
+    "mae": {
+      "mean": 14.2018,
+      "std": 0.6806
+    },
+    "nasa_score_sum": {
+      "mean": 830.6007,
+      "std": 348.6191
+    },
+    "late_rate": {
+      "mean": 0.4967,
+      "std": 0.0551
+    },
+    "coverage": {
+      "mean": 0.7633,
+      "std": 0.1069
+    }
+  },
+  "created": "2026-11-11T06:52:39+00:00"
+}
