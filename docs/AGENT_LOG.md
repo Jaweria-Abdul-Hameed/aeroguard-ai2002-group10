@@ -161,3 +161,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Policy simulation on FD001 holdout (30 engines) verified 0 in-service failures across all R in POLICY_R_GRID (mean wasted life 16.17 cycles at R=1 vs. Oracle 15.00 and LightGBM 15.80 cycles) with optimal R*=1 across failure penalties {50, 150, 500}, valid metrics JSON, two 150-dpi figures, and 120/120 passing tests.
 - Build report: docs/runs/T027_build.md
 - Verification report: docs/runs/T027_verify.md
+
+## 11 Nov 2026 · T028 · Results summary and tables (`aeroguard/summarize.py`) · DONE
+- Summary: Successfully verified summary.json generation across 6 models and 3 top-level blocks, 5 Markdown tables in reports/tables/, and RESULTS_NOTES.md with 14 factual bullets and 55 citations traceable to summary.json with zero mismatches; all 126 pytest tests and ruff linting passed cleanly.
+- Build report: docs/runs/T028_build.md
+- Verification report: docs/runs/T028_verify.md

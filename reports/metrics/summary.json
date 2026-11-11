@@ -1,0 +1,1091 @@
+{
+  "mean_baseline": {
+    "val": {
+      "n": 3160,
+      "rmse": 41.6051,
+      "mae": 37.0062,
+      "nasa_score_sum": 946122.2354,
+      "nasa_score_mean": 299.4058,
+      "late_rate": 0.413
+    },
+    "test_last": {
+      "n": 100,
+      "rmse": 41.9148,
+      "mae": 34.83,
+      "nasa_score_sum": 33055.1562,
+      "nasa_score_mean": 330.5516,
+      "late_rate": 0.5,
+      "rmse_uncapped": 43.043
+    },
+    "test_all": {
+      "n": 13096,
+      "rmse": 35.3931,
+      "mae": 33.2254,
+      "nasa_score_sum": 500735.8563,
+      "nasa_score_mean": 38.2358,
+      "late_rate": 0.1809,
+      "rmse_uncapped": 80.3042
+    }
+  },
+  "ridge": {
+    "val": {
+      "n": 3160,
+      "rmse": 16.0502,
+      "mae": 13.297,
+      "nasa_score_sum": 11979.3106,
+      "nasa_score_mean": 3.7909,
+      "late_rate": 0.4778,
+      "alpha": 0.1
+    },
+    "test_last": {
+      "n": 100,
+      "rmse": 16.1956,
+      "mae": 13.2928,
+      "nasa_score_sum": 448.0277,
+      "nasa_score_mean": 4.4803,
+      "late_rate": 0.56,
+      "rmse_uncapped": 17.3962,
+      "alpha": 0.1
+    },
+    "test_all": {
+      "n": 13096,
+      "rmse": 16.3287,
+      "mae": 13.2254,
+      "nasa_score_sum": 53371.5483,
+      "nasa_score_mean": 4.0754,
+      "late_rate": 0.4178,
+      "rmse_uncapped": 57.5102,
+      "alpha": 0.1
+    }
+  },
+  "lgbm": {
+    "val": {
+      "n": 3160,
+      "rmse": 12.5136,
+      "mae": 9.2604,
+      "nasa_score_sum": 8193.6278,
+      "nasa_score_mean": 2.5929,
+      "late_rate": 0.4215
+    },
+    "test_last": {
+      "n": 100,
+      "rmse": 13.3045,
+      "mae": 9.963,
+      "nasa_score_sum": 277.794,
+      "nasa_score_mean": 2.7779,
+      "late_rate": 0.62,
+      "rmse_uncapped": 14.4129
+    },
+    "test_all": {
+      "n": 13096,
+      "rmse": 12.5881,
+      "mae": 9.0756,
+      "nasa_score_sum": 33169.6918,
+      "nasa_score_mean": 2.5328,
+      "late_rate": 0.3484,
+      "rmse_uncapped": 56.72
+    }
+  },
+  "lgbm_quantile": {
+    "val": {
+      "n": 3160,
+      "rmse": 13.1291,
+      "mae": 8.9298,
+      "nasa_score_sum": 11648.8192,
+      "nasa_score_mean": 3.6863,
+      "late_rate": 0.4706,
+      "coverage": 0.6472,
+      "mean_width": 26.6465,
+      "coverage_calibrated": 0.8446,
+      "mean_width_calibrated": 31.0322
+    },
+    "test_last": {
+      "n": 100,
+      "rmse": 13.7154,
+      "mae": 10.1064,
+      "nasa_score_sum": 323.1926,
+      "nasa_score_mean": 3.2319,
+      "late_rate": 0.65,
+      "rmse_uncapped": 14.4932,
+      "coverage": 0.73,
+      "mean_width": 30.2976,
+      "coverage_calibrated": 0.86,
+      "mean_width_calibrated": 34.7102
+    },
+    "test_all": {
+      "n": 13096,
+      "rmse": 12.4125,
+      "mae": 8.2678,
+      "nasa_score_sum": 35385.8211,
+      "nasa_score_mean": 2.702,
+      "late_rate": 0.3915,
+      "rmse_uncapped": 56.0648,
+      "coverage": 0.6201,
+      "mean_width": 25.6245,
+      "coverage_calibrated": 0.8368,
+      "mean_width_calibrated": 30.0371
+    }
+  },
+  "cnn_quantile": {
+    "val": {
+      "n": 3160,
+      "rmse": 18.3518,
+      "mae": 14.5016,
+      "nasa_score_sum": 15267.344,
+      "nasa_score_mean": 4.8314,
+      "late_rate": 0.3665,
+      "coverage": 0.8203,
+      "mean_width": 43.6131,
+      "pinball": 3.818,
+      "coverage_calibrated": 0.8551,
+      "mean_width_calibrated": 46.8308
+    },
+    "calib": {
+      "n": 3064,
+      "rmse": 20.1967,
+      "mae": 15.4293,
+      "nasa_score_sum": 26996.3257,
+      "nasa_score_mean": 8.8108,
+      "late_rate": 0.3727,
+      "coverage": 0.7595,
+      "mean_width": 41.1752,
+      "pinball": 4.2771
+    },
+    "test_last": {
+      "n": 100,
+      "rmse": 17.3194,
+      "mae": 14.0618,
+      "nasa_score_sum": 493.0772,
+      "nasa_score_mean": 4.9308,
+      "late_rate": 0.44,
+      "rmse_uncapped": 18.8593,
+      "coverage": 0.82,
+      "mean_width": 45.9967,
+      "pinball": 3.9648,
+      "coverage_calibrated": 0.86,
+      "mean_width_calibrated": 49.2103
+    },
+    "test_all": {
+      "n": 13096,
+      "rmse": 19.6152,
+      "mae": 16.1928,
+      "nasa_score_sum": 107348.8657,
+      "nasa_score_mean": 8.1971,
+      "late_rate": 0.239,
+      "rmse_uncapped": 62.5224,
+      "coverage": 0.837,
+      "mean_width": 44.1291,
+      "pinball": 4.0324,
+      "coverage_calibrated": 0.8697,
+      "mean_width_calibrated": 47.8307
+    }
+  },
+  "cnn_mse": {
+    "val": {
+      "n": 3160,
+      "rmse": 18.7495,
+      "mae": 14.1399,
+      "nasa_score_sum": 30127.0363,
+      "nasa_score_mean": 9.5339,
+      "late_rate": 0.413
+    },
+    "test_last": {
+      "n": 100,
+      "rmse": 22.1918,
+      "mae": 16.4149,
+      "nasa_score_sum": 3152.8521,
+      "nasa_score_mean": 31.5285,
+      "late_rate": 0.62,
+      "rmse_uncapped": 23.0179
+    },
+    "test_all": {
+      "n": 13096,
+      "rmse": 18.0597,
+      "mae": 12.9186,
+      "nasa_score_sum": 294608.2368,
+      "nasa_score_mean": 22.496,
+      "late_rate": 0.3651,
+      "rmse_uncapped": 58.4606
+    }
+  },
+  "cnn_seeds": {
+    "subset": "FD001",
+    "kind": "quantile",
+    "seeds": [
+      42,
+      7,
+      2026
+    ],
+    "selected_seed": 7,
+    "selection_criterion": "min_best_val_loss",
+    "selected_val_loss": 0.0305,
+    "std_ddof": 1,
+    "aggregate": {
+      "rmse": {
+        "mean": 18.1719,
+        "std": 0.8316
+      },
+      "mae": {
+        "mean": 14.2018,
+        "std": 0.6806
+      },
+      "nasa_score_sum": {
+        "mean": 830.6007,
+        "std": 348.6191
+      },
+      "late_rate": {
+        "mean": 0.4967,
+        "std": 0.0551
+      },
+      "coverage": {
+        "mean": 0.7633,
+        "std": 0.1069
+      }
+    },
+    "records": [
+      {
+        "model": "cnn_quantile",
+        "subset": "FD001",
+        "split": "test_last",
+        "n": 100,
+        "rmse": 18.2154,
+        "mae": 13.602,
+        "nasa_score_sum": 809.3791,
+        "nasa_score_mean": 8.0938,
+        "late_rate": 0.5,
+        "rmse_uncapped": 19.323,
+        "coverage": 0.83,
+        "mean_width": 45.7664,
+        "pinball": 4.3043,
+        "seed": 42,
+        "best_epoch": 4,
+        "epochs_ran": 16,
+        "val_loss": 0.032,
+        "final_val_loss": 0.0369,
+        "device": "cuda"
+      },
+      {
+        "model": "cnn_quantile",
+        "subset": "FD001",
+        "split": "test_last",
+        "n": 100,
+        "rmse": 17.3194,
+        "mae": 14.0618,
+        "nasa_score_sum": 493.0772,
+        "nasa_score_mean": 4.9308,
+        "late_rate": 0.44,
+        "rmse_uncapped": 18.8593,
+        "coverage": 0.82,
+        "mean_width": 45.9967,
+        "pinball": 3.9648,
+        "seed": 7,
+        "best_epoch": 6,
+        "epochs_ran": 18,
+        "val_loss": 0.0305,
+        "final_val_loss": 0.0343,
+        "device": "cuda"
+      },
+      {
+        "model": "cnn_quantile",
+        "subset": "FD001",
+        "split": "test_last",
+        "n": 100,
+        "rmse": 18.981,
+        "mae": 14.9415,
+        "nasa_score_sum": 1189.3459,
+        "nasa_score_mean": 11.8935,
+        "late_rate": 0.55,
+        "rmse_uncapped": 20.0666,
+        "coverage": 0.64,
+        "mean_width": 37.9243,
+        "pinball": 4.6493,
+        "seed": 2026,
+        "best_epoch": 11,
+        "epochs_ran": 23,
+        "val_loss": 0.0337,
+        "final_val_loss": 0.0385,
+        "device": "cuda"
+      }
+    ]
+  },
+  "decision": {
+    "test_last": {
+      "1": {
+        "R": 1.0,
+        "tau": 0.5,
+        "n": 100,
+        "accuracy": 0.88,
+        "macro_f1": 0.7615,
+        "pull_now_recall": 0.7,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.44,
+        "mean_decision_rul": 72.6391,
+        "pull_now_share": 0.1,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 10
+      },
+      "1.0": {
+        "R": 1.0,
+        "tau": 0.5,
+        "n": 100,
+        "accuracy": 0.88,
+        "macro_f1": 0.7615,
+        "pull_now_recall": 0.7,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.44,
+        "mean_decision_rul": 72.6391,
+        "pull_now_share": 0.1,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 10
+      },
+      "R=1": {
+        "R": 1.0,
+        "tau": 0.5,
+        "n": 100,
+        "accuracy": 0.88,
+        "macro_f1": 0.7615,
+        "pull_now_recall": 0.7,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.44,
+        "mean_decision_rul": 72.6391,
+        "pull_now_share": 0.1,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 10
+      },
+      "5": {
+        "R": 5.0,
+        "tau": 0.1667,
+        "n": 100,
+        "accuracy": 0.86,
+        "macro_f1": 0.7292,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.17,
+        "mean_decision_rul": 56.8315,
+        "pull_now_share": 0.19,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 19
+      },
+      "5.0": {
+        "R": 5.0,
+        "tau": 0.1667,
+        "n": 100,
+        "accuracy": 0.86,
+        "macro_f1": 0.7292,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.17,
+        "mean_decision_rul": 56.8315,
+        "pull_now_share": 0.19,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 19
+      },
+      "R=5": {
+        "R": 5.0,
+        "tau": 0.1667,
+        "n": 100,
+        "accuracy": 0.86,
+        "macro_f1": 0.7292,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.17,
+        "mean_decision_rul": 56.8315,
+        "pull_now_share": 0.19,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 19
+      },
+      "20": {
+        "R": 20.0,
+        "tau": 0.05,
+        "n": 100,
+        "accuracy": 0.75,
+        "macro_f1": 0.5827,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.02,
+        "mean_decision_rul": 44.2134,
+        "pull_now_share": 0.24,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 24
+      },
+      "20.0": {
+        "R": 20.0,
+        "tau": 0.05,
+        "n": 100,
+        "accuracy": 0.75,
+        "macro_f1": 0.5827,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.02,
+        "mean_decision_rul": 44.2134,
+        "pull_now_share": 0.24,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 24
+      },
+      "R=20": {
+        "R": 20.0,
+        "tau": 0.05,
+        "n": 100,
+        "accuracy": 0.75,
+        "macro_f1": 0.5827,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.02,
+        "mean_decision_rul": 44.2134,
+        "pull_now_share": 0.24,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 24
+      },
+      "lgbm": {
+        "R": null,
+        "tau": null,
+        "n": 100,
+        "accuracy": 0.93,
+        "macro_f1": 0.8346,
+        "pull_now_recall": 0.7,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.62,
+        "mean_decision_rul": 77.1556,
+        "pull_now_share": 0.1,
+        "n_true_pull_now": 10,
+        "n_pred_pull_now": 10
+      }
+    },
+    "holdout": {
+      "1": {
+        "R": 1.0,
+        "tau": 0.5,
+        "n": 6224,
+        "accuracy": 0.9259,
+        "macro_f1": 0.8164,
+        "pull_now_recall": 0.8646,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.3695,
+        "mean_decision_rul": 81.9342,
+        "pull_now_share": 0.0816,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 508
+      },
+      "1.0": {
+        "R": 1.0,
+        "tau": 0.5,
+        "n": 6224,
+        "accuracy": 0.9259,
+        "macro_f1": 0.8164,
+        "pull_now_recall": 0.8646,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.3695,
+        "mean_decision_rul": 81.9342,
+        "pull_now_share": 0.0816,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 508
+      },
+      "R=1": {
+        "R": 1.0,
+        "tau": 0.5,
+        "n": 6224,
+        "accuracy": 0.9259,
+        "macro_f1": 0.8164,
+        "pull_now_recall": 0.8646,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.3695,
+        "mean_decision_rul": 81.9342,
+        "pull_now_share": 0.0816,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 508
+      },
+      "5": {
+        "R": 5.0,
+        "tau": 0.1667,
+        "n": 6224,
+        "accuracy": 0.8898,
+        "macro_f1": 0.7383,
+        "pull_now_recall": 0.9979,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.1322,
+        "mean_decision_rul": 67.3482,
+        "pull_now_share": 0.1287,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 801
+      },
+      "5.0": {
+        "R": 5.0,
+        "tau": 0.1667,
+        "n": 6224,
+        "accuracy": 0.8898,
+        "macro_f1": 0.7383,
+        "pull_now_recall": 0.9979,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.1322,
+        "mean_decision_rul": 67.3482,
+        "pull_now_share": 0.1287,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 801
+      },
+      "R=5": {
+        "R": 5.0,
+        "tau": 0.1667,
+        "n": 6224,
+        "accuracy": 0.8898,
+        "macro_f1": 0.7383,
+        "pull_now_recall": 0.9979,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.1322,
+        "mean_decision_rul": 67.3482,
+        "pull_now_share": 0.1287,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 801
+      },
+      "20": {
+        "R": 20.0,
+        "tau": 0.05,
+        "n": 6224,
+        "accuracy": 0.7789,
+        "macro_f1": 0.5995,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.0321,
+        "mean_decision_rul": 55.4039,
+        "pull_now_share": 0.1656,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 1031
+      },
+      "20.0": {
+        "R": 20.0,
+        "tau": 0.05,
+        "n": 6224,
+        "accuracy": 0.7789,
+        "macro_f1": 0.5995,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.0321,
+        "mean_decision_rul": 55.4039,
+        "pull_now_share": 0.1656,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 1031
+      },
+      "R=20": {
+        "R": 20.0,
+        "tau": 0.05,
+        "n": 6224,
+        "accuracy": 0.7789,
+        "macro_f1": 0.5995,
+        "pull_now_recall": 1.0,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.0321,
+        "mean_decision_rul": 55.4039,
+        "pull_now_share": 0.1656,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 1031
+      },
+      "lgbm": {
+        "R": null,
+        "tau": null,
+        "n": 6224,
+        "accuracy": 0.9524,
+        "macro_f1": 0.8919,
+        "pull_now_recall": 0.8875,
+        "critical_miss_rate": 0.0,
+        "late_rate": 0.4369,
+        "mean_decision_rul": 86.7134,
+        "pull_now_share": 0.0746,
+        "n_true_pull_now": 480,
+        "n_pred_pull_now": 464
+      }
+    }
+  },
+  "policy": {
+    "by_r": {
+      "1": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 16.1667,
+        "total_wasted_cycles": 485.0,
+        "total_cost": 485.0,
+        "cost_per_engine": 16.1667,
+        "model": "cnn_quantile",
+        "R": 1,
+        "tau": 0.5,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 485.0,
+            "cost_per_engine": 16.1667
+          },
+          "150.0": {
+            "total_cost": 485.0,
+            "cost_per_engine": 16.1667
+          },
+          "500.0": {
+            "total_cost": 485.0,
+            "cost_per_engine": 16.1667
+          }
+        }
+      },
+      "2": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 20.6667,
+        "total_wasted_cycles": 620.0,
+        "total_cost": 620.0,
+        "cost_per_engine": 20.6667,
+        "model": "cnn_quantile",
+        "R": 2,
+        "tau": 0.3333,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 620.0,
+            "cost_per_engine": 20.6667
+          },
+          "150.0": {
+            "total_cost": 620.0,
+            "cost_per_engine": 20.6667
+          },
+          "500.0": {
+            "total_cost": 620.0,
+            "cost_per_engine": 20.6667
+          }
+        }
+      },
+      "3": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 22.8667,
+        "total_wasted_cycles": 686.0,
+        "total_cost": 686.0,
+        "cost_per_engine": 22.8667,
+        "model": "cnn_quantile",
+        "R": 3,
+        "tau": 0.25,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 686.0,
+            "cost_per_engine": 22.8667
+          },
+          "150.0": {
+            "total_cost": 686.0,
+            "cost_per_engine": 22.8667
+          },
+          "500.0": {
+            "total_cost": 686.0,
+            "cost_per_engine": 22.8667
+          }
+        }
+      },
+      "5": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 26.5667,
+        "total_wasted_cycles": 797.0,
+        "total_cost": 797.0,
+        "cost_per_engine": 26.5667,
+        "model": "cnn_quantile",
+        "R": 5,
+        "tau": 0.1667,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 797.0,
+            "cost_per_engine": 26.5667
+          },
+          "150.0": {
+            "total_cost": 797.0,
+            "cost_per_engine": 26.5667
+          },
+          "500.0": {
+            "total_cost": 797.0,
+            "cost_per_engine": 26.5667
+          }
+        }
+      },
+      "8": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 28.3333,
+        "total_wasted_cycles": 850.0,
+        "total_cost": 850.0,
+        "cost_per_engine": 28.3333,
+        "model": "cnn_quantile",
+        "R": 8,
+        "tau": 0.1111,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 850.0,
+            "cost_per_engine": 28.3333
+          },
+          "150.0": {
+            "total_cost": 850.0,
+            "cost_per_engine": 28.3333
+          },
+          "500.0": {
+            "total_cost": 850.0,
+            "cost_per_engine": 28.3333
+          }
+        }
+      },
+      "10": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 30.0,
+        "total_wasted_cycles": 900.0,
+        "total_cost": 900.0,
+        "cost_per_engine": 30.0,
+        "model": "cnn_quantile",
+        "R": 10,
+        "tau": 0.0909,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 900.0,
+            "cost_per_engine": 30.0
+          },
+          "150.0": {
+            "total_cost": 900.0,
+            "cost_per_engine": 30.0
+          },
+          "500.0": {
+            "total_cost": 900.0,
+            "cost_per_engine": 30.0
+          }
+        }
+      },
+      "15": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 34.4333,
+        "total_wasted_cycles": 1033.0,
+        "total_cost": 1033.0,
+        "cost_per_engine": 34.4333,
+        "model": "cnn_quantile",
+        "R": 15,
+        "tau": 0.0625,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 1033.0,
+            "cost_per_engine": 34.4333
+          },
+          "150.0": {
+            "total_cost": 1033.0,
+            "cost_per_engine": 34.4333
+          },
+          "500.0": {
+            "total_cost": 1033.0,
+            "cost_per_engine": 34.4333
+          }
+        }
+      },
+      "20": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 37.6,
+        "total_wasted_cycles": 1128.0,
+        "total_cost": 1128.0,
+        "cost_per_engine": 37.6,
+        "model": "cnn_quantile",
+        "R": 20,
+        "tau": 0.05,
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 1128.0,
+            "cost_per_engine": 37.6
+          },
+          "150.0": {
+            "total_cost": 1128.0,
+            "cost_per_engine": 37.6
+          },
+          "500.0": {
+            "total_cost": 1128.0,
+            "cost_per_engine": 37.6
+          }
+        }
+      }
+    },
+    "comparators": {
+      "lgbm_point": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 15.8,
+        "total_wasted_cycles": 474.0,
+        "total_cost": 474.0,
+        "cost_per_engine": 15.8,
+        "model": "lgbm_point",
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 474.0,
+            "cost_per_engine": 15.8
+          },
+          "150.0": {
+            "total_cost": 474.0,
+            "cost_per_engine": 15.8
+          },
+          "500.0": {
+            "total_cost": 474.0,
+            "cost_per_engine": 15.8
+          }
+        }
+      },
+      "oracle": {
+        "n_engines": 30,
+        "failures": 0,
+        "failure_rate": 0.0,
+        "mean_wasted_cycles": 15.0,
+        "total_wasted_cycles": 450.0,
+        "total_cost": 450.0,
+        "cost_per_engine": 15.0,
+        "model": "oracle",
+        "costs_by_failure_cost": {
+          "50.0": {
+            "total_cost": 450.0,
+            "cost_per_engine": 15.0
+          },
+          "150.0": {
+            "total_cost": 450.0,
+            "cost_per_engine": 15.0
+          },
+          "500.0": {
+            "total_cost": 450.0,
+            "cost_per_engine": 15.0
+          }
+        }
+      }
+    },
+    "optimal_r_by_failure_cost": {
+      "50.0": 1,
+      "150.0": 1,
+      "500.0": 1
+    },
+    "n_holdout_engines": 30,
+    "cost_wasted": 1.0,
+    "default_cost_failure": 150.0,
+    "sensitivity_failure_costs": [
+      50.0,
+      150.0,
+      500.0
+    ],
+    "r_grid": [
+      1,
+      2,
+      3,
+      5,
+      8,
+      10,
+      15,
+      20
+    ],
+    "1": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 16.1667,
+      "total_wasted_cycles": 485.0,
+      "total_cost": 485.0,
+      "cost_per_engine": 16.1667,
+      "model": "cnn_quantile",
+      "R": 1,
+      "tau": 0.5,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 485.0,
+          "cost_per_engine": 16.1667
+        },
+        "150.0": {
+          "total_cost": 485.0,
+          "cost_per_engine": 16.1667
+        },
+        "500.0": {
+          "total_cost": 485.0,
+          "cost_per_engine": 16.1667
+        }
+      }
+    },
+    "2": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 20.6667,
+      "total_wasted_cycles": 620.0,
+      "total_cost": 620.0,
+      "cost_per_engine": 20.6667,
+      "model": "cnn_quantile",
+      "R": 2,
+      "tau": 0.3333,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 620.0,
+          "cost_per_engine": 20.6667
+        },
+        "150.0": {
+          "total_cost": 620.0,
+          "cost_per_engine": 20.6667
+        },
+        "500.0": {
+          "total_cost": 620.0,
+          "cost_per_engine": 20.6667
+        }
+      }
+    },
+    "3": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 22.8667,
+      "total_wasted_cycles": 686.0,
+      "total_cost": 686.0,
+      "cost_per_engine": 22.8667,
+      "model": "cnn_quantile",
+      "R": 3,
+      "tau": 0.25,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 686.0,
+          "cost_per_engine": 22.8667
+        },
+        "150.0": {
+          "total_cost": 686.0,
+          "cost_per_engine": 22.8667
+        },
+        "500.0": {
+          "total_cost": 686.0,
+          "cost_per_engine": 22.8667
+        }
+      }
+    },
+    "5": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 26.5667,
+      "total_wasted_cycles": 797.0,
+      "total_cost": 797.0,
+      "cost_per_engine": 26.5667,
+      "model": "cnn_quantile",
+      "R": 5,
+      "tau": 0.1667,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 797.0,
+          "cost_per_engine": 26.5667
+        },
+        "150.0": {
+          "total_cost": 797.0,
+          "cost_per_engine": 26.5667
+        },
+        "500.0": {
+          "total_cost": 797.0,
+          "cost_per_engine": 26.5667
+        }
+      }
+    },
+    "8": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 28.3333,
+      "total_wasted_cycles": 850.0,
+      "total_cost": 850.0,
+      "cost_per_engine": 28.3333,
+      "model": "cnn_quantile",
+      "R": 8,
+      "tau": 0.1111,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 850.0,
+          "cost_per_engine": 28.3333
+        },
+        "150.0": {
+          "total_cost": 850.0,
+          "cost_per_engine": 28.3333
+        },
+        "500.0": {
+          "total_cost": 850.0,
+          "cost_per_engine": 28.3333
+        }
+      }
+    },
+    "10": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 30.0,
+      "total_wasted_cycles": 900.0,
+      "total_cost": 900.0,
+      "cost_per_engine": 30.0,
+      "model": "cnn_quantile",
+      "R": 10,
+      "tau": 0.0909,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 900.0,
+          "cost_per_engine": 30.0
+        },
+        "150.0": {
+          "total_cost": 900.0,
+          "cost_per_engine": 30.0
+        },
+        "500.0": {
+          "total_cost": 900.0,
+          "cost_per_engine": 30.0
+        }
+      }
+    },
+    "15": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 34.4333,
+      "total_wasted_cycles": 1033.0,
+      "total_cost": 1033.0,
+      "cost_per_engine": 34.4333,
+      "model": "cnn_quantile",
+      "R": 15,
+      "tau": 0.0625,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 1033.0,
+          "cost_per_engine": 34.4333
+        },
+        "150.0": {
+          "total_cost": 1033.0,
+          "cost_per_engine": 34.4333
+        },
+        "500.0": {
+          "total_cost": 1033.0,
+          "cost_per_engine": 34.4333
+        }
+      }
+    },
+    "20": {
+      "n_engines": 30,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "mean_wasted_cycles": 37.6,
+      "total_wasted_cycles": 1128.0,
+      "total_cost": 1128.0,
+      "cost_per_engine": 37.6,
+      "model": "cnn_quantile",
+      "R": 20,
+      "tau": 0.05,
+      "costs_by_failure_cost": {
+        "50.0": {
+          "total_cost": 1128.0,
+          "cost_per_engine": 37.6
+        },
+        "150.0": {
+          "total_cost": 1128.0,
+          "cost_per_engine": 37.6
+        },
+        "500.0": {
+          "total_cost": 1128.0,
+          "cost_per_engine": 37.6
+        }
+      }
+    }
+  },
+  "created": "2026-11-11T08:44:09+00:00"
+}

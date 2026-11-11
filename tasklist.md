@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 28 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 29 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -709,7 +709,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Policy simulation on FD001 holdout (30 engines) verified 0 in-service failures across all R in POLICY_R_GRID (mean wasted life 16.17 cycles at R=1 vs. Oracle 15.00 and LightGBM 15.80 cycles) with optimal R*=1 across failure penalties {50, 150, 500}, valid metrics JSON, two 150-dpi figures, and 120/120 passing tests.
 
-### [ ] T028 · Results summary and tables (`aeroguard/summarize.py`)
+### [x] T028 · Results summary and tables (`aeroguard/summarize.py`)
 - **Owner:** AGENT · **Target:** 22 Nov · **Depends on:** T022, T024, T027 · **Priority:** Must
 - **Goal:** One machine-readable summary + Markdown tables + interpretation notes for the report/slides/app.
 - **Steps:**
@@ -723,13 +723,13 @@
      much, calibration effect, slider effect, policy trade-off, surprises). Every number must be copied from
      `summary.json`; cite the key path in brackets, e.g. `[summary.cnn_quantile.test_last.rmse]`.
 - **Acceptance criteria:**
-  - [ ] All files exist; every number in RESULTS_NOTES.md traceable to summary.json (spot-check 5 in the log).
+  - [x] All files exist; every number in RESULTS_NOTES.md traceable to summary.json (spot-check 5 in the log).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.summarize
   Get-Content reports\tables\model_comparison_fd001.md
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Successfully verified summary.json generation across 6 models and 3 top-level blocks, 5 Markdown tables in reports/tables/, and RESULTS_NOTES.md with 14 factual bullets and 55 citations traceable to summary.json with zero mismatches; all 126 pytest tests and ruff linting passed cleanly.
 
 ### [ ] T028a · Audit checkpoint 2 (Phases 3–4)
 - **Owner:** AGENT (run this chat with a stronger model if available) · **Target:** 22 Nov · **Depends on:** T028 ·
