@@ -91,3 +91,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Evaluation record/table helpers in aeroguard/evaluation.py and headless Agg plotting helpers in aeroguard/plotting.py match T014 and SPEC §12, passing 5/5 task tests, 54/54 full-suite pytest tests, and ruff with 0 findings.
 - Build report: docs/runs/T014_build.md
 - Verification report: docs/runs/T014_verify.md
+
+## 11 Nov 2026 · T015 · Mean and Ridge baselines (`aeroguard/train_baselines.py`) · DONE
+- Summary: Mean and Ridge baselines in aeroguard/models/baselines.py and aeroguard/train_baselines.py persist FD001 artifacts and pass all checks (FD001 test_last RMSE: mean_baseline=41.9148 inside SPEC §11 35-50, ridge alpha=0.1=16.1956 vs SPEC §11 17-26 due to 56 window features with zero leakage; pytest 59 passed, ruff All checks passed!).
+- Build report: docs/runs/T015_build.md
+- Verification report: docs/runs/T015_verify.md

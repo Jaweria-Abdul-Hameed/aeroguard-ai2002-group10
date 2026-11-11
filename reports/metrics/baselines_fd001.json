@@ -1,0 +1,106 @@
+{
+  "subset": "FD001",
+  "best_alpha": 0.1,
+  "records": [
+    {
+      "model": "mean_baseline",
+      "subset": "FD001",
+      "split": "val",
+      "n": 3160,
+      "rmse": 41.6051,
+      "mae": 37.0062,
+      "nasa_score_sum": 946122.2354,
+      "nasa_score_mean": 299.4058,
+      "late_rate": 0.413
+    },
+    {
+      "model": "mean_baseline",
+      "subset": "FD001",
+      "split": "test_last",
+      "n": 100,
+      "rmse": 41.9148,
+      "mae": 34.83,
+      "nasa_score_sum": 33055.1562,
+      "nasa_score_mean": 330.5516,
+      "late_rate": 0.5,
+      "rmse_uncapped": 43.043
+    },
+    {
+      "model": "mean_baseline",
+      "subset": "FD001",
+      "split": "test_all",
+      "n": 13096,
+      "rmse": 35.3931,
+      "mae": 33.2254,
+      "nasa_score_sum": 500735.8563,
+      "nasa_score_mean": 38.2358,
+      "late_rate": 0.1809,
+      "rmse_uncapped": 80.3042
+    },
+    {
+      "model": "ridge",
+      "subset": "FD001",
+      "split": "val",
+      "n": 3160,
+      "rmse": 16.0502,
+      "mae": 13.297,
+      "nasa_score_sum": 11979.3106,
+      "nasa_score_mean": 3.7909,
+      "late_rate": 0.4778,
+      "alpha": 0.1
+    },
+    {
+      "model": "ridge",
+      "subset": "FD001",
+      "split": "test_last",
+      "n": 100,
+      "rmse": 16.1956,
+      "mae": 13.2928,
+      "nasa_score_sum": 448.0277,
+      "nasa_score_mean": 4.4803,
+      "late_rate": 0.56,
+      "rmse_uncapped": 17.3962,
+      "alpha": 0.1
+    },
+    {
+      "model": "ridge",
+      "subset": "FD001",
+      "split": "test_all",
+      "n": 13096,
+      "rmse": 16.3287,
+      "mae": 13.2254,
+      "nasa_score_sum": 53371.5483,
+      "nasa_score_mean": 4.0754,
+      "late_rate": 0.4178,
+      "rmse_uncapped": 57.5102,
+      "alpha": 0.1
+    }
+  ],
+  "ridge_grid": [
+    {
+      "alpha": 0.1,
+      "train_rmse": 16.5895,
+      "val_rmse": 16.0502,
+      "val_mae": 13.297
+    },
+    {
+      "alpha": 1.0,
+      "train_rmse": 16.7204,
+      "val_rmse": 16.1782,
+      "val_mae": 13.4839
+    },
+    {
+      "alpha": 10.0,
+      "train_rmse": 18.0879,
+      "val_rmse": 17.4672,
+      "val_mae": 14.6249
+    },
+    {
+      "alpha": 100.0,
+      "train_rmse": 19.5689,
+      "val_rmse": 18.4873,
+      "val_mae": 15.4191
+    }
+  ],
+  "created": "2026-11-11T05:51:55+00:00"
+}

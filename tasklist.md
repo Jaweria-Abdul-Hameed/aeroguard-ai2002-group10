@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 14 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 15 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -412,7 +412,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Evaluation record/table helpers in aeroguard/evaluation.py and headless Agg plotting helpers in aeroguard/plotting.py match T014 and SPEC §12, passing 5/5 task tests, 54/54 full-suite pytest tests, and ruff with 0 findings.
 
-### [ ] T015 · Mean and Ridge baselines (`aeroguard/train_baselines.py`)
+### [x] T015 · Mean and Ridge baselines (`aeroguard/train_baselines.py`)
 - **Owner:** AGENT · **Target:** 15 Nov · **Depends on:** T011, T014 · **Priority:** Must
 - **Goal:** Performance floor (M0) and linear baseline (M1); also persist the FD001 scaler.
 - **Steps:**
@@ -426,14 +426,14 @@
      `{"records": [...], "ridge_grid": [...]}`; print a results table.
   3. `tests/test_baselines.py`: MeanBaseline predicts the mean; ridge on a toy linear problem recovers low error.
 - **Acceptance criteria:**
-  - [ ] Files exist; FD001 `test_last` RMSE values printed and stored. Compare with SPEC §11 sanity ranges and
+  - [x] Files exist; FD001 `test_last` RMSE values printed and stored. Compare with SPEC §11 sanity ranges and
     comment in the log (do not tune on test).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.train_baselines
   .\.venv\Scripts\python.exe -m pytest tests\test_baselines.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Mean and Ridge baselines in aeroguard/models/baselines.py and aeroguard/train_baselines.py persist FD001 artifacts and pass all checks (FD001 test_last RMSE: mean_baseline=41.9148 inside SPEC §11 35-50, ridge alpha=0.1=16.1956 vs SPEC §11 17-26 due to 56 window features with zero leakage; pytest 59 passed, ruff All checks passed!).
 
 ### [ ] T016 · LightGBM point benchmark (`aeroguard/train_lgbm.py`)
 - **Owner:** AGENT · **Target:** 16 Nov · **Depends on:** T015 · **Priority:** Must
