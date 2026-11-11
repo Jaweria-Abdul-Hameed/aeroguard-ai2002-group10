@@ -236,3 +236,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Tab 4 (How It Works / About) successfully implemented with interactive diagrams, LaTeX mathematical derivations, SPEC §4 limitations, dynamic team parsing, and full AppTest verification (15/15 app tests and 203/203 global tests passing).
 - Build report: docs/runs/T041_build.md
 - Verification report: docs/runs/T041_verify.md
+
+## 12 Nov 2026 · T042 · Upload flow hardening and app input tests · DONE
+- Summary: Upload flow hardening complete; all 6 sample files match data/sample/README.md outcomes, edge cases return readable errors with no unhandled tracebacks, and all 219 tests pass.
+- Build report: docs/runs/T042_build.md
+- Verification report: docs/runs/T042_verify.md

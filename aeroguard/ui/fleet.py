@@ -23,9 +23,9 @@ from aeroguard.config import (
 from aeroguard.inference import (
     AeroGuardPredictor,
     load_demo_fleet,
-    validate_upload,
 )
 from aeroguard.ui.components import fmt_interval
+from aeroguard.ui.inspector import handle_uploaded_dataframe
 
 if TYPE_CHECKING:
     pass
@@ -326,13 +326,7 @@ def render(
             ),
         )
         if uploaded_file is not None:
-            try:
-                raw_upload = pd.read_csv(uploaded_file)
-            except Exception as exc:
-                st.error(f"Failed to parse uploaded CSV: {exc}")
-                return
-
-            cleaned_df, messages = validate_upload(raw_upload)
+            cleaned_df, messages = handle_uploaded_dataframe(uploaded_file)
             for err in messages.errors:
                 st.error(err)
             for warn in messages.warnings:

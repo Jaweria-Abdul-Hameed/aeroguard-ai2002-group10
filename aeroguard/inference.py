@@ -709,7 +709,24 @@ def validate_upload(df: pd.DataFrame | Any) -> tuple[pd.DataFrame | None, list[s
         return None, ValidationMessages(["Uploaded content is not a valid pandas DataFrame."])
 
     if df.empty:
+        if len(df.columns) > 0:
+            return None, ValidationMessages(
+                ["Uploaded dataset contains only header columns and no data rows."]
+            )
         return None, ValidationMessages(["Uploaded dataset is empty (0 rows)."])
+
+    if hasattr(df, "memory_usage"):
+        try:
+            mem_bytes = int(df.memory_usage(deep=True).sum())
+            if mem_bytes > 5 * 1024 * 1024:
+                return None, ValidationMessages(
+                    [
+                        f"Uploaded dataset memory usage ({mem_bytes / (1024 * 1024):.2f} MB) "
+                        "exceeds the maximum allowed limit of 5 MB."
+                    ]
+                )
+        except Exception:
+            pass
 
     work = df.copy()
     cleaned_header = [str(col).strip().lower() for col in work.columns]
@@ -718,6 +735,15 @@ def validate_upload(df: pd.DataFrame | Any) -> tuple[pd.DataFrame | None, list[s
             ["Duplicate column names detected after whitespace and case normalisation."]
         )
     work.columns = cleaned_header
+
+    # Check for wrong delimiter resulting in a single composite column
+    if len(work.columns) == 1 and any(delim in work.columns[0] for delim in (";", "\t", "|")):
+        return None, ValidationMessages(
+            [
+                f"Wrong delimiter detected: CSV parsed into a single column {work.columns[0]!r}. "
+                "AeroGuard expects standard comma-delimited CSV."
+            ]
+        )
 
     # Check required columns
     missing = [c for c in RAW_COLUMNS if c not in work.columns]

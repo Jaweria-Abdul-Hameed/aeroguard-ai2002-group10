@@ -8,6 +8,7 @@ as specified in ``docs/SPEC.md`` §14.
 from __future__ import annotations
 
 import hashlib
+import io
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -24,6 +25,7 @@ from aeroguard.config import (
 )
 from aeroguard.inference import (
     AeroGuardPredictor,
+    ValidationMessages,
     load_demo_fleet,
     validate_upload,
 )
@@ -34,7 +36,135 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["render"]
+__all__ = ["handle_uploaded_dataframe", "render"]
+
+
+def handle_uploaded_dataframe(
+    uploaded: pd.DataFrame | io.BytesIO | io.StringIO | bytes | str | Any,
+    max_size_bytes: int = 5 * 1024 * 1024,
+) -> tuple[pd.DataFrame | None, ValidationMessages]:
+    """Ingest, parse, and validate an uploaded CSV dataset for the application.
+
+    Pure function separating upload processing and error handling from Streamlit
+    widget interaction to enable comprehensive headless testing.
+
+    Args:
+        uploaded: Uploaded payload. May be a :class:`pandas.DataFrame`, a
+            Streamlit ``UploadedFile``, a file-like buffer (:class:`io.BytesIO`,
+            :class:`io.StringIO`), raw ``bytes``, or a string.
+        max_size_bytes: Maximum allowed payload or memory size in bytes.
+            Defaults to 5 MB (5 * 1024 * 1024 bytes).
+
+    Returns:
+        Tuple ``(cleaned_df, messages)`` where ``cleaned_df`` is the cleaned
+        and validated DataFrame (or ``None`` if validation fails) and ``messages``
+        is a :class:`ValidationMessages` instance containing error and warning
+        strings.
+    """
+    if uploaded is None:
+        return None, ValidationMessages(["No file or dataset provided for upload."])
+
+    limit_mb = max_size_bytes / (1024 * 1024)
+
+    # 1. Payload size check for files/buffers with a size attribute (e.g. UploadedFile)
+    if hasattr(uploaded, "size") and isinstance(uploaded.size, int):
+        if uploaded.size > max_size_bytes:
+            return None, ValidationMessages(
+                [
+                    f"Uploaded file exceeds {limit_mb:.1f} MB size limit "
+                    f"({uploaded.size / (1024 * 1024):.2f} MB). Please upload a smaller dataset."
+                ]
+            )
+        if uploaded.size == 0:
+            return None, ValidationMessages(["Uploaded file is empty (0 bytes)."])
+
+    # 2. Raw bytes or bytearray
+    if isinstance(uploaded, (bytes, bytearray)):
+        if len(uploaded) > max_size_bytes:
+            return None, ValidationMessages(
+                [
+                    f"Uploaded file exceeds {limit_mb:.1f} MB size limit "
+                    f"({len(uploaded) / (1024 * 1024):.2f} MB). Please upload a smaller dataset."
+                ]
+            )
+        if len(uploaded) == 0:
+            return None, ValidationMessages(["Uploaded file is empty (0 bytes)."])
+
+    # 3. String payload
+    if isinstance(uploaded, str):
+        encoded = uploaded.encode("utf-8")
+        if len(encoded) > max_size_bytes:
+            return None, ValidationMessages(
+                [
+                    f"Uploaded data exceeds {limit_mb:.1f} MB size limit "
+                    f"({len(encoded) / (1024 * 1024):.2f} MB). Please upload a smaller dataset."
+                ]
+            )
+        if not uploaded.strip():
+            return None, ValidationMessages(["Uploaded file is empty (0 bytes)."])
+
+    # 4. Stream buffers (BytesIO, StringIO)
+    if isinstance(uploaded, (io.BytesIO, io.StringIO)):
+        pos = uploaded.tell()
+        uploaded.seek(0, io.SEEK_END)
+        buf_size = uploaded.tell()
+        uploaded.seek(pos)
+        if buf_size > max_size_bytes:
+            return None, ValidationMessages(
+                [
+                    f"Uploaded data exceeds {limit_mb:.1f} MB size limit "
+                    f"({buf_size / (1024 * 1024):.2f} MB). Please upload a smaller dataset."
+                ]
+            )
+        if buf_size == 0:
+            return None, ValidationMessages(["Uploaded file is empty (0 bytes)."])
+
+    # 5. DataFrame memory check
+    if isinstance(uploaded, pd.DataFrame):
+        raw_df = uploaded
+    else:
+        if isinstance(uploaded, (bytes, bytearray)):
+            f_obj: Any = io.BytesIO(uploaded)
+        elif isinstance(uploaded, str):
+            f_obj = io.StringIO(uploaded)
+        else:
+            f_obj = uploaded
+            if hasattr(f_obj, "seek"):
+                try:
+                    f_obj.seek(0)
+                except Exception:
+                    pass
+
+        try:
+            raw_df = pd.read_csv(f_obj)
+        except pd.errors.EmptyDataError:
+            return None, ValidationMessages(
+                ["Uploaded CSV file is empty (0 rows or unparseable content)."]
+            )
+        except Exception as exc:
+            return None, ValidationMessages([f"Failed to parse uploaded CSV: {exc}"])
+
+    # 6. Delimiter heuristic check on raw parsed DataFrame
+    if len(raw_df.columns) == 1:
+        col0 = str(raw_df.columns[0])
+        if any(delim in col0 for delim in (";", "\t", "|")):
+            return None, ValidationMessages(
+                [
+                    f"Wrong delimiter detected: CSV parsed into a single column {col0!r}. "
+                    "AeroGuard expects standard comma-delimited CSV."
+                ]
+            )
+
+    # 7. Check if empty or header-only
+    if raw_df.empty:
+        if len(raw_df.columns) > 0:
+            return None, ValidationMessages(
+                ["Uploaded dataset contains only header columns and no data rows."]
+            )
+        return None, ValidationMessages(["Uploaded dataset is empty (0 rows)."])
+
+    # 8. Delegate to validate_upload
+    return validate_upload(raw_df)
 
 
 def _hash_dataframe(df: pd.DataFrame) -> str:
@@ -129,13 +259,7 @@ def render(
             )
             return
 
-        try:
-            raw_upload = pd.read_csv(uploaded_file)
-        except Exception as exc:
-            st.error(f"Failed to parse uploaded CSV: {exc}")
-            return
-
-        cleaned_df, messages = validate_upload(raw_upload)
+        cleaned_df, messages = handle_uploaded_dataframe(uploaded_file)
         for err in messages.errors:
             st.error(err)
         for warn in messages.warnings:

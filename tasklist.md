@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 43 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 44 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1035,7 +1035,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — Tab 4 (How It Works / About) successfully implemented with interactive diagrams, LaTeX mathematical derivations, SPEC §4 limitations, dynamic team parsing, and full AppTest verification (15/15 app tests and 203/203 global tests passing).
 
-### [ ] T042 · Upload flow hardening and app input tests
+### [x] T042 · Upload flow hardening and app input tests
 - **Owner:** AGENT · **Target:** 29 Nov · **Depends on:** T041 · **Priority:** Must
 - **Goal:** The app never crashes on bad input; every sample file behaves as documented.
 - **Steps:**
@@ -1046,12 +1046,12 @@
   3. Since `AppTest` cannot drive `st.file_uploader` directly, put the upload handling in a pure function
      (`aeroguard/ui/inspector.py::handle_uploaded_dataframe`) and test that function.
 - **Acceptance criteria:**
-  - [ ] All edge cases produce readable messages, no tracebacks; tests pass.
+  - [x] All edge cases produce readable messages, no tracebacks; tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_upload_cases.py -q
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Upload flow hardening complete; all 6 sample files match data/sample/README.md outcomes, edge cases return readable errors with no unhandled tracebacks, and all 219 tests pass.
 
 ### [ ] T043 · App QA pass and user guide
 - **Owner:** AGENT · **Target:** 30 Nov · **Depends on:** T042 · **Priority:** Must
