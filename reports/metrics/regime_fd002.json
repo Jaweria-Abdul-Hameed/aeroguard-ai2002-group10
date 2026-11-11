@@ -1,0 +1,102 @@
+{
+  "clustering": {
+    "n_clusters": 6,
+    "silhouette_score": 0.9971,
+    "sample_size_silhouette": 20000,
+    "cluster_sizes": {
+      "0": 5621,
+      "1": 5679,
+      "2": 5641,
+      "3": 5618,
+      "4": 5599,
+      "5": 9365
+    },
+    "cluster_centroids_raw": [
+      {
+        "regime": 0,
+        "setting_1": 0.0015,
+        "setting_2": 0.0005,
+        "setting_3": 100.0
+      },
+      {
+        "regime": 1,
+        "setting_1": 10.003,
+        "setting_2": 0.2505,
+        "setting_3": 100.0
+      },
+      {
+        "regime": 2,
+        "setting_1": 20.003,
+        "setting_2": 0.7005,
+        "setting_3": 100.0
+      },
+      {
+        "regime": 3,
+        "setting_1": 25.003,
+        "setting_2": 0.6205,
+        "setting_3": 60.0
+      },
+      {
+        "regime": 4,
+        "setting_1": 35.003,
+        "setting_2": 0.8405,
+        "setting_3": 100.0
+      },
+      {
+        "regime": 5,
+        "setting_1": 42.003,
+        "setting_2": 0.8405,
+        "setting_3": 100.0
+      }
+    ],
+    "cluster_centroids_scaled": [
+      {
+        "regime": 0,
+        "setting_1": -1.6255,
+        "setting_2": -1.8411,
+        "setting_3": 0.4196
+      },
+      {
+        "regime": 1,
+        "setting_1": -0.9473,
+        "setting_2": -1.0348,
+        "setting_3": 0.4196
+      },
+      {
+        "regime": 2,
+        "setting_1": -0.2691,
+        "setting_2": 0.4164,
+        "setting_3": 0.4196
+      },
+      {
+        "regime": 3,
+        "setting_1": 0.07,
+        "setting_2": 0.1584,
+        "setting_3": -2.3831
+      },
+      {
+        "regime": 4,
+        "setting_1": 0.7482,
+        "setting_2": 0.8679,
+        "setting_3": 0.4196
+      },
+      {
+        "regime": 5,
+        "setting_1": 1.2229,
+        "setting_2": 0.8678,
+        "setting_3": 0.4196
+      }
+    ],
+    "fd004_distance_stats": {
+      "mean": 0.0018,
+      "std": 0.001,
+      "min": 0.0,
+      "max": 0.0049,
+      "median": 0.0016,
+      "p95": 0.0042,
+      "n_samples": 61249
+    },
+    "n_train_rows": 37523,
+    "n_train_engines": 182
+  }
+}

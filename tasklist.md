@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 31 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 32 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -766,7 +766,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Verified cross-condition zero-shot transfer evaluation (SPEC §11 X1) across FD001-FD004 with honest reporting of operating regime collapse (FD002 CNN RMSE 7563.06 cycles vs. FD001 17.32 cycles, LightGBM 48.57 cycles vs. 13.30 cycles), valid metrics JSON, two 150-dpi figures, RESULTS_NOTES.md updates, and 132/132 passing tests.
 
-### [ ] T030 · Operating-regime clustering (`aeroguard/regime.py`)
+### [x] T030 · Operating-regime clustering (`aeroguard/regime.py`)
 - **Owner:** AGENT · **Target:** 23 Nov · **Depends on:** T011 · **Priority:** Must
 - **Goal:** K-Means regime detection + per-regime normalisation (SPEC §7.4).
 - **Steps:**
@@ -780,13 +780,13 @@
      cluster sizes, and FD004 assignment distance stats → `reports/metrics/regime_fd002.json` (`clustering` block), and
      figure `regime_clusters_fd002.png` (setting_1 vs setting_2 colored by regime).
 - **Acceptance criteria:**
-  - [ ] Silhouette score recorded (expect high, > 0.8, for these clean clusters — report the real value).
+  - [x] Silhouette score recorded (expect high, > 0.8, for these clean clusters — report the real value).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_regime.py -q
   .\.venv\Scripts\python.exe -m aeroguard.regime --report
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Operating-regime clustering fitted on FD002 train split achieves silhouette score 0.9971 across 6 canonical clusters with 0.0018 mean transfer distance on FD004, passing 9 unit tests and all 141 suite tests.
 
 ### [ ] T031 · Cross-condition X2: regime-aware model on FD002 → FD002/FD004
 - **Owner:** AGENT · **Target:** 24 Nov · **Depends on:** T029, T030 · **Priority:** Must

@@ -176,3 +176,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Verified cross-condition zero-shot transfer evaluation (SPEC §11 X1) across FD001-FD004 with honest reporting of operating regime collapse (FD002 CNN RMSE 7563.06 cycles vs. FD001 17.32 cycles, LightGBM 48.57 cycles vs. 13.30 cycles), valid metrics JSON, two 150-dpi figures, RESULTS_NOTES.md updates, and 132/132 passing tests.
 - Build report: docs/runs/T029_build.md
 - Verification report: docs/runs/T029_verify.md
+
+## 11 Nov 2026 · T030 · Operating-regime clustering (`aeroguard/regime.py`) · DONE
+- Summary: Operating-regime clustering fitted on FD002 train split achieves silhouette score 0.9971 across 6 canonical clusters with 0.0018 mean transfer distance on FD004, passing 9 unit tests and all 141 suite tests.
+- Build report: docs/runs/T030_build.md
+- Verification report: docs/runs/T030_verify.md
