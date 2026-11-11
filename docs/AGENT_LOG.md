@@ -56,3 +56,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Raw C-MAPSS loaders and RUL target builders in aeroguard/data.py match SPEC §5 and §13, FD001 train returns shape (20631, 28) with max capped RUL 125 and engine lifetimes min 128 / max 362 cycles, and all 20 pytest tests (7 in tests/test_data.py) and ruff checks pass.
 - Build report: docs/runs/T007_build.md
 - Verification report: docs/runs/T007_verify.md
+
+## 11 Nov 2026 · T008 · Engine-level train / val / calib split · DONE
+- Summary: Engine-level split utilities in aeroguard/data.py match SPEC §6 and §13, persisted splits_fd001.json (70/15/15) and splits_fd002.json (182/39/39) are verified on disk and trackable in git, and all 26 pytest tests (6 in tests/test_splits.py) and ruff checks pass.
+- Build report: docs/runs/T008_build.md
+- Verification report: docs/runs/T008_verify.md

@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 7 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 8 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -246,7 +246,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Raw C-MAPSS loaders and RUL target builders in aeroguard/data.py match SPEC §5 and §13, FD001 train returns shape (20631, 28) with max capped RUL 125 and engine lifetimes min 128 / max 362 cycles, and all 20 pytest tests (7 in tests/test_data.py) and ruff checks pass.
 
-### [ ] T008 · Engine-level train / val / calib split
+### [x] T008 · Engine-level train / val / calib split
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T007 · **Priority:** Must
 - **Goal:** Leak-free split by engine id (SPEC §6), persisted to JSON.
 - **Steps:**
@@ -259,13 +259,13 @@
   4. `tests/test_splits.py`: disjoint, union equals all ids, sizes 70/15/15 for FD001 and 182/39/39 for FD002,
      deterministic (two calls equal), `filter_engines` returns only requested ids, saved file round-trips.
 - **Acceptance criteria:**
-  - [ ] Both split files exist, committed, and tests pass.
+  - [x] Both split files exist, committed, and tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_splits.py -q
   .\.venv\Scripts\python.exe -c "from aeroguard.data import get_splits; s=get_splits('FD001'); print({k: len(v) for k, v in s.items()})"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Engine-level split utilities in aeroguard/data.py match SPEC §6 and §13, persisted splits_fd001.json (70/15/15) and splits_fd002.json (182/39/39) are verified on disk and trackable in git, and all 26 pytest tests (6 in tests/test_splits.py) and ruff checks pass.
 
 ### [ ] T009 · Scaling and sliding windows (`aeroguard/preprocessing.py`)
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T008 · **Priority:** Must
