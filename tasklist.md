@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 34 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 35 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -832,7 +832,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Explainability module aeroguard/explain.py and unit test suite verified; all 6 behavioral tests pass in 3.55s and full test suite passes with 153 passing tests.
 
-### [ ] T033 · Explainability report (`aeroguard/explain_report.py`)
+### [x] T033 · Explainability report (`aeroguard/explain_report.py`)
 - **Owner:** AGENT · **Target:** 25 Nov · **Depends on:** T032 · **Priority:** Must
 - **Goal:** Global explanations, cross-model agreement, physical interpretation.
 - **Steps:**
@@ -846,13 +846,13 @@
      table) and relate them to HPC degradation (e.g. rising temperatures T30/T50, rising Ps30) — state only what the
      numbers show.
 - **Acceptance criteria:**
-  - [ ] 4 figures + JSON; notes updated; runtime < 5 min.
+  - [x] 4 figures + JSON; notes updated; runtime < 5 min.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.explain_report
   .\.venv\Scripts\python.exe -c "import json; d=json.load(open('reports/metrics/explain_fd001.json')); print(d['spearman_rho'], d['top5_lgbm'], d['top5_cnn'])"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Explainability reporting CLI and figures verified; consensus top sensor is sensor_4 (T50) with Spearman rho = 0.0901 across 14 sensors, 4 figures generated at 150 dpi, and all 160 tests passing in 34.97s.
 
 ---
 

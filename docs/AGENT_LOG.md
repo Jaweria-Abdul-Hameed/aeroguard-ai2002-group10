@@ -191,3 +191,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Explainability module aeroguard/explain.py and unit test suite verified; all 6 behavioral tests pass in 3.55s and full test suite passes with 153 passing tests.
 - Build report: docs/runs/T032_build.md
 - Verification report: docs/runs/T032_verify.md
+
+## 11 Nov 2026 · T033 · Explainability report (`aeroguard/explain_report.py`) · DONE
+- Summary: Explainability reporting CLI and figures verified; consensus top sensor is sensor_4 (T50) with Spearman rho = 0.0901 across 14 sensors, 4 figures generated at 150 dpi, and all 160 tests passing in 34.97s.
+- Build report: docs/runs/T033_build.md
+- Verification report: docs/runs/T033_verify.md

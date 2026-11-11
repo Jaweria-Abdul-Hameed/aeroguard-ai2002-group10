@@ -1428,5 +1428,58 @@
       }
     ]
   },
-  "created": "2026-11-11T10:34:12+00:00"
+  "explain_fd001": {
+    "subset": "FD001",
+    "val_samples": 2000,
+    "cnn_repeats": 3,
+    "lgbm_sensor_importance": {
+      "sensor_2": 2.523,
+      "sensor_3": 5.4753,
+      "sensor_4": 7.4755,
+      "sensor_7": 3.1113,
+      "sensor_8": 2.665,
+      "sensor_9": 4.3515,
+      "sensor_11": 7.083,
+      "sensor_12": 3.5705,
+      "sensor_13": 3.154,
+      "sensor_14": 3.376,
+      "sensor_15": 3.4573,
+      "sensor_17": 4.8728,
+      "sensor_20": 2.5033,
+      "sensor_21": 1.6577
+    },
+    "cnn_sensor_importance": {
+      "sensor_2": 3.0678,
+      "sensor_3": 1.2702,
+      "sensor_4": 6.9541,
+      "sensor_7": 2.2744,
+      "sensor_8": 1.424,
+      "sensor_9": 0.041,
+      "sensor_11": 2.0868,
+      "sensor_12": 2.3513,
+      "sensor_13": 3.8969,
+      "sensor_14": 4.389,
+      "sensor_15": 2.0775,
+      "sensor_17": 4.2808,
+      "sensor_20": 1.1088,
+      "sensor_21": 3.9137
+    },
+    "spearman_rho": 0.0901,
+    "spearman_p": 0.7593,
+    "top5_lgbm": [
+      "sensor_4",
+      "sensor_11",
+      "sensor_3",
+      "sensor_17",
+      "sensor_9"
+    ],
+    "top5_cnn": [
+      "sensor_4",
+      "sensor_14",
+      "sensor_17",
+      "sensor_21",
+      "sensor_13"
+    ]
+  },
+  "created": "2026-11-11T12:27:33+00:00"
 }
