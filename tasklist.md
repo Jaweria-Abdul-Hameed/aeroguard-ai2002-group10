@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 40 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 41 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -975,7 +975,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Tab 2 Fleet Overview renders 100 test engines, re-ranks instantly on R change, exports maintenance plan CSV, and resolves finding 1 with all 196 tests and ruff lint passing cleanly.
 
-### [ ] T039 · Tab 3 — Model Performance (evidence of evaluation)
+### [x] T039 · Tab 3 — Model Performance (evidence of evaluation)
 - **Owner:** AGENT · **Target:** 28 Nov · **Depends on:** T038, T028, T031, T033 · **Priority:** Must
 - **Goal:** Show the evaluation evidence inside the app, read from JSON (no hard-coded numbers).
 - **Steps:**
@@ -987,12 +987,12 @@
   2. Gracefully handle missing files (`st.warning("Run python -m aeroguard.summarize")`).
   3. AppTest: tab renders without exception and contains at least one dataframe/table.
 - **Acceptance criteria:**
-  - [ ] Every number shown traces to a metrics JSON; AppTests pass.
+  - [x] Every number shown traces to a metrics JSON; AppTests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_app.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Tab 3 (Model Performance) fully verified with all 6 evaluation sections loading dynamically from metrics JSONs, interactive Plotly charts, graceful missing-file fallback warnings, and 13 passing AppTests (198 passed in full test suite).
 
 ### [ ] T040 · Pipeline, architecture and decision-flow diagrams (`scripts/make_diagrams.py`)
 - **Owner:** AGENT · **Target:** 28 Nov · **Depends on:** T003 · **Priority:** Must

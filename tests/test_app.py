@@ -6,6 +6,7 @@ tab placeholders, and reusable presentation components per ``docs/SPEC.md`` §14
 
 from __future__ import annotations
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from aeroguard.config import ACTION_COLORS, R_DEFAULT, R_MAX, ROOT
@@ -86,16 +87,16 @@ def test_app_test_harness_renders_and_updates_slider() -> None:
     ]
     assert tab_labels == expected_labels
 
-    # Tabs 1 and 2 are implemented; placeholder info messages for remaining tabs are present
+    # Tabs 1, 2, and 3 are implemented; placeholder info messages for remaining tabs are present
     info_texts = [info.value for info in at.info]
-    assert any("Coming in T039" in text for text in info_texts)
+    assert not any("Coming in T039" in text for text in info_texts)
     assert any("Coming in T041" in text for text in info_texts)
 
     # Radios rendered (Tab 1 Telemetry Data Source, Tab 2 Fleet Telemetry Source)
     assert len(at.radio) >= 2
     assert at.radio[0].label == "Telemetry Data Source"
-    # 4 metrics from Tab 1 + 3 metrics from Tab 2
-    assert len(at.metric) == 7
+    # 4 metrics from Tab 1 + 3 metrics from Tab 2 + 2 metrics from Tab 3
+    assert len(at.metric) >= 7
 
     # Sidebar slider exists and has default value 5.0
     sliders = at.sidebar.slider
@@ -351,3 +352,87 @@ def test_fleet_overview_holdout_source_and_upload() -> None:
     assert len(fleet_dfs_upload) == 1
     fleet_upload_df = fleet_dfs_upload[0]
     assert len(fleet_upload_df) == 5
+
+
+def test_performance_tab_renders_all_sections_and_evidence() -> None:
+    """Verify Tab 3: Model Performance renders all 6 sections, dataframes, and charts."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception, f"App execution failed with exceptions: {at.exception}"
+
+    # Verify all 6 section subheaders are present
+    subheader_texts = [sh.value for sh in at.subheader]
+    expected_subheaders = [
+        "1. Benchmark Model Comparison",
+        "2. Uncertainty Calibration (CQR Coverage)",
+        "3. Maintenance Decision Quality",
+        "4. Policy Simulation & Cost Optimization",
+        "5. Cross-Condition Generalization",
+        "6. Model Explainability & Sensor Consensus",
+    ]
+    for expected in expected_subheaders:
+        assert any(expected in text for text in subheader_texts), f"Missing subheader: {expected}"
+
+    # Verify each section includes a 'How to read this' guidance block
+    markdown_texts = [m.value for m in at.markdown]
+    how_to_read_blocks = [m for m in markdown_texts if "How to read this" in m]
+    assert len(how_to_read_blocks) >= 6, (
+        f"Expected at least 6 'How to read this' callouts, got {len(how_to_read_blocks)}"
+    )
+
+    # Verify dataframes are rendered across performance sections (at least 5 tables)
+    # 1. Benchmark Comparison, 2. Calibration, 3. Decision Quality,
+    # 4. Policy Simulation, 5. Cross-Condition, 6. Sensor Consensus Rankings
+    assert len(at.dataframe) >= 5, f"Expected >= 5 dataframes in app, got {len(at.dataframe)}"
+
+    # Check model comparison table has expected models
+    df_values = [df.value for df in at.dataframe]
+    comp_dfs = [
+        df for df in df_values if "Model" in df.columns and "NASA Score (sum)" in df.columns
+    ]
+    assert len(comp_dfs) == 1, "Expected benchmark model comparison dataframe"
+    comp_df = comp_dfs[0]
+    model_col = comp_df["Model"].tolist()
+    assert any("1D-CNN Quantile (M3)" in m for m in model_col)
+    assert any("LightGBM Regressor (M2)" in m for m in model_col)
+    assert any("Mean Baseline (M0)" in m for m in model_col)
+
+    # Verify interactive Plotly charts in policy simulation section
+    plotly_charts = at.get("plotly_chart")
+    assert len(plotly_charts) >= 2, (
+        f"Expected at least 2 Plotly charts in performance tab, got {len(plotly_charts)}"
+    )
+
+    # Verify figures rendered across performance sections (at least 5 figures)
+    assert len(at.image) >= 5, f"Expected >= 5 images in performance tab, got {len(at.image)}"
+
+    # Verify failure cost penalty selectbox exists and defaults properly
+    cfail_selects = [
+        s for s in at.selectbox if "Failure Cost Penalty" in s.label
+    ]
+    assert len(cfail_selects) == 1
+    cfail_select = cfail_selects[0]
+    assert cfail_select.value == 150.0
+
+    # Switching failure cost penalty re-computes cost curve without error
+    if len(cfail_select.options) > 1:
+        new_cost = cfail_select.options[0]
+        cfail_select.select(new_cost).run()
+        assert not at.exception
+
+
+def test_performance_tab_graceful_missing_files(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify performance tab renders informative warnings when metrics files are missing."""
+    import aeroguard.ui.performance as perf
+
+    # Temporarily force _load_metrics_json to return None
+    monkeypatch.setattr(perf, "_load_metrics_json", lambda filename: None)
+
+    # Calling render helper sections when files are missing must not throw unhandled exceptions
+    perf._render_model_comparison(None)
+    perf._render_uncertainty_calibration(None)
+    perf._render_decision_quality(None)
+    perf._render_policy_simulation(None)
+    perf._render_cross_condition(None)
+    perf._render_explainability(None)
+

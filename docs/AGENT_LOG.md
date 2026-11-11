@@ -221,3 +221,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Tab 2 Fleet Overview renders 100 test engines, re-ranks instantly on R change, exports maintenance plan CSV, and resolves finding 1 with all 196 tests and ruff lint passing cleanly.
 - Build report: docs/runs/T038_build.md
 - Verification report: docs/runs/T038_verify.md
+
+## 11 Nov 2026 · T039 · Tab 3 — Model Performance (evidence of evaluation) · DONE
+- Summary: Tab 3 (Model Performance) fully verified with all 6 evaluation sections loading dynamically from metrics JSONs, interactive Plotly charts, graceful missing-file fallback warnings, and 13 passing AppTests (198 passed in full test suite).
+- Build report: docs/runs/T039_build.md
+- Verification report: docs/runs/T039_verify.md
