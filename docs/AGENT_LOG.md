@@ -211,3 +211,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Streamlit application skeleton, config.toml theme, sidebar controls, 4 tab placeholders, reusable HTML badge/interval components, and AppTest suite verified with 190 tests passing and clean ruff check.
 - Build report: docs/runs/T036_build.md
 - Verification report: docs/runs/T036_verify.md
+
+## 11 Nov 2026 · T037 · Tab 1 — Engine Inspector · DONE
+- Summary: Engine Inspector Tab 1 successfully verified with offline confirmation of all 3 maintenance actions (Holdout Eng 7 cycles 1/178/259), AppTests passing (8/8 in 5.92s), full test suite passing (193 passed in 34.88s), clean ruff lint, and sub-second interaction latency (40 ms).
+- Build report: docs/runs/T037_build.md
+- Verification report: docs/runs/T037_verify.md

@@ -86,12 +86,16 @@ def test_app_test_harness_renders_and_updates_slider() -> None:
     ]
     assert tab_labels == expected_labels
 
-    # 4 placeholder info messages present
+    # Tab 1 is implemented; placeholder info messages for remaining tabs are present
     info_texts = [info.value for info in at.info]
-    assert any("Coming in T037" in text for text in info_texts)
     assert any("Coming in T038" in text for text in info_texts)
     assert any("Coming in T039" in text for text in info_texts)
     assert any("Coming in T041" in text for text in info_texts)
+
+    # Tab 1 elements rendered: source radio and metric cards
+    assert len(at.radio) >= 1
+    assert at.radio[0].label == "Telemetry Data Source"
+    assert len(at.metric) == 4
 
     # Sidebar slider exists and has default value 5.0
     sliders = at.sidebar.slider
@@ -122,3 +126,94 @@ def test_app_test_harness_switch_model_tag() -> None:
         selectboxes[0].select(second_option).run()
         assert not at.exception
         assert selectboxes[0].value == second_option
+
+
+def test_inspector_holdout_engine_last_cycle_pull_now() -> None:
+    """Verify selecting holdout engine and moving slider to last cycle displays PULL NOW badge."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception
+
+    # Select Holdout run-to-failure engines source
+    source_radio = at.radio[0]
+    source_radio.set_value("Holdout run-to-failure engines").run()
+    assert not at.exception
+
+    # Select engine 7
+    engine_select = [s for s in at.selectbox if s.label == "Select Engine ID"][0]
+    assert 7 in engine_select.options or "7" in [str(o) for o in engine_select.options]
+    engine_select.select(7).run()
+    assert not at.exception
+
+    # Find cycle slider and move to its maximum (last cycle, cycle 259)
+    cycle_sliders = [s for s in at.slider if "Inspection Cycle" in s.label]
+    assert len(cycle_sliders) == 1
+    cycle_slider = cycle_sliders[0]
+    last_cycle = int(cycle_slider.max)
+    cycle_slider.set_value(last_cycle).run()
+    assert not at.exception
+
+    # Assert badge contains PULL NOW and corresponding color at R = 5
+    pull_badges = [m.value for m in at.markdown if "PULL NOW" in m.value]
+    assert len(pull_badges) >= 1, "Expected PULL NOW badge at last cycle of holdout engine 7"
+    assert ACTION_COLORS["PULL NOW"] in pull_badges[0]
+
+
+def test_inspector_produces_all_three_actions() -> None:
+    """Verify that selecting holdout engine 7 at different cycles produces all 3 actions."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception
+
+    # Select Holdout source and engine 7
+    at.radio[0].set_value("Holdout run-to-failure engines").run()
+    engine_select = [s for s in at.selectbox if s.label == "Select Engine ID"][0]
+    engine_select.select(7).run()
+
+    cycle_slider = [s for s in at.slider if "Inspection Cycle" in s.label][0]
+
+    # Cycle 1: early healthy life -> SAFE TO FLY
+    cycle_slider.set_value(1).run()
+    assert not at.exception
+    safe_badges = [m.value for m in at.markdown if "SAFE TO FLY" in m.value]
+    assert len(safe_badges) >= 1, "Expected SAFE TO FLY badge at cycle 1"
+
+    # Cycle 178: intermediate degradation -> PLAN SOON
+    cycle_slider.set_value(178).run()
+    assert not at.exception
+    plan_badges = [m.value for m in at.markdown if "PLAN SOON" in m.value]
+    assert len(plan_badges) >= 1, "Expected PLAN SOON badge at cycle 178"
+
+    # Cycle 259: terminal degradation -> PULL NOW
+    cycle_slider.set_value(259).run()
+    assert not at.exception
+    pull_badges = [m.value for m in at.markdown if "PULL NOW" in m.value]
+    assert len(pull_badges) >= 1, "Expected PULL NOW badge at cycle 259"
+
+
+def test_inspector_upload_csv_validation() -> None:
+    """Verify upload option: validates schema, displays errors for corrupt CSV, processes valid."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception
+
+    # Switch source to Upload CSV
+    at.radio[0].set_value("Upload CSV").run()
+    assert not at.exception
+    assert len(at.file_uploader) == 1
+
+    # Upload malformed CSV -> error message displayed, no crash
+    malformed_csv = ROOT / "data" / "sample" / "sample_malformed.csv"
+    assert malformed_csv.is_file()
+    at.file_uploader[0].upload("malformed.csv", malformed_csv.read_bytes()).run()
+    assert not at.exception
+    assert len(at.error) >= 1
+    assert any("sensor_11" in err.value for err in at.error)
+
+    # Upload valid near failure CSV -> clears errors, produces PULL NOW badge
+    near_fail_csv = ROOT / "data" / "sample" / "sample_near_failure_engine.csv"
+    assert near_fail_csv.is_file()
+    at.file_uploader[0].upload("near_failure.csv", near_fail_csv.read_bytes()).run()
+    assert not at.exception
+    pull_badges = [m.value for m in at.markdown if "PULL NOW" in m.value]
+    assert len(pull_badges) >= 1

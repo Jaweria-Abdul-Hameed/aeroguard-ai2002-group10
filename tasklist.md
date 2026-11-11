@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 38 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 39 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -931,7 +931,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Streamlit application skeleton, config.toml theme, sidebar controls, 4 tab placeholders, reusable HTML badge/interval components, and AppTest suite verified with 190 tests passing and clean ruff check.
 
-### [ ] T037 · Tab 1 — Engine Inspector
+### [x] T037 · Tab 1 — Engine Inspector
 - **Owner:** AGENT · **Target:** 27 Nov · **Depends on:** T036, T035 · **Priority:** Must
 - **Goal:** Complete single-engine flow: input → model execution → understandable result (course requirement).
 - **Steps:**
@@ -949,13 +949,13 @@
      containing "PULL NOW" at R = 5 (choose an engine where the offline prediction confirms this; if none exists, assert
      the badge text matches `predictor.decide` output instead).
 - **Acceptance criteria:**
-  - [ ] All three actions can be produced by choosing engines/cycles (verify offline and note engine ids + cycles for the
+  - [x] All three actions can be produced by choosing engines/cycles (verify offline and note engine ids + cycles for the
     demo in the log); AppTests pass; interaction < 3 s.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_app.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Engine Inspector Tab 1 successfully verified with offline confirmation of all 3 maintenance actions (Holdout Eng 7 cycles 1/178/259), AppTests passing (8/8 in 5.92s), full test suite passing (193 passed in 34.88s), clean ruff lint, and sub-second interaction latency (40 ms).
 
 ### [ ] T038 · Tab 2 — Fleet Overview
 - **Owner:** AGENT · **Target:** 27 Nov · **Depends on:** T037 · **Priority:** Must
