@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 27 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 28 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -686,7 +686,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Decision-level evaluation (`aeroguard/evaluate_decisions.py`) and 4 behavioral tests (`tests/test_evaluate_decisions.py`) pass all SPEC §10–§13 checks on FD001 (`test_last` late rate drops `0.4400 -> 0.1700 -> 0.0200` and `holdout` drops `0.3695 -> 0.1322 -> 0.0321` across `R = 1, 5, 20`, `critical_miss_rate = 0.0000`, `110 passed in 27.20s`, `ruff` clean).
 
-### [ ] T027 · Run-to-failure maintenance policy simulation (`aeroguard/policy.py`, `aeroguard/run_policy.py`)
+### [x] T027 · Run-to-failure maintenance policy simulation (`aeroguard/policy.py`, `aeroguard/run_policy.py`)
 - **Owner:** AGENT · **Target:** 21 Nov · **Depends on:** T026 · **Priority:** Must
 - **Goal:** Quantify failures avoided vs. wasted life vs. R (SPEC §11 policy simulation).
 - **Steps:**
@@ -701,13 +701,13 @@
   4. Figures: `policy_tradeoff_fd001.png` (failures and mean wasted cycles vs R, comparators as horizontal markers);
      `policy_cost_fd001.png` (total cost vs R for the three failure costs).
 - **Acceptance criteria:**
-  - [ ] Failures non-increasing in R (assert); JSON + 2 figures; tests pass.
+  - [x] Failures non-increasing in R (assert); JSON + 2 figures; tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_policy.py -q
   .\.venv\Scripts\python.exe -m aeroguard.run_policy
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Policy simulation on FD001 holdout (30 engines) verified 0 in-service failures across all R in POLICY_R_GRID (mean wasted life 16.17 cycles at R=1 vs. Oracle 15.00 and LightGBM 15.80 cycles) with optimal R*=1 across failure penalties {50, 150, 500}, valid metrics JSON, two 150-dpi figures, and 120/120 passing tests.
 
 ### [ ] T028 · Results summary and tables (`aeroguard/summarize.py`)
 - **Owner:** AGENT · **Target:** 22 Nov · **Depends on:** T022, T024, T027 · **Priority:** Must
