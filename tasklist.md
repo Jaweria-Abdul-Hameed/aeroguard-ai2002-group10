@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 12 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 13 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -369,7 +369,7 @@
 
 # Phase 2 · Metrics & baselines
 
-### [ ] T013 · Evaluation metrics (`aeroguard/metrics.py`)
+### [x] T013 · Evaluation metrics (`aeroguard/metrics.py`)
 - **Owner:** AGENT · **Target:** 14 Nov · **Depends on:** T003 · **Priority:** Must
 - **Goal:** SPEC §11 point and interval metrics, exactly as defined.
 - **Steps:**
@@ -382,12 +382,12 @@
      d = +10 → e−1; d = 0 → 0; sum vs mean; late rate of d = [−1, 0, 2] → 1/3 (d = 0 is **not** late);
      coverage boundaries inclusive; pinball for τ = 0.1: y=1, ŷ=0 → 0.1 and y=0, ŷ=1 → 0.9; errors on mismatched shapes.
 - **Acceptance criteria:**
-  - [ ] All formulas match SPEC §11 exactly; tests pass.
+  - [x] All formulas match SPEC §11 exactly; tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_metrics.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Evaluation metrics module aeroguard/metrics.py implements all 10 SPEC §11/§13 functions accurately, passing all 7 tests in tests/test_metrics.py, all 49 tests in the full suite, and ruff with 0 findings.
 
 ### [ ] T014 · Evaluation records and plotting helpers
 - **Owner:** AGENT · **Target:** 15 Nov · **Depends on:** T013 · **Priority:** Must

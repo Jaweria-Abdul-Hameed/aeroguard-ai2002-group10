@@ -81,3 +81,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Exploratory data analysis in `scripts/eda.py` and dataset documentation in `docs/DATASET.md` pass all checks, generating `reports/metrics/eda_summary.json` (FD001 train-split low-variance sensors `[1, 5, 6, 10, 16, 18, 19]` matching `FD001_DROP_SENSORS`, `100` FD001 lifetimes `128–362` cycles with mean `206.31`) and 6 readable 150-dpi figures while passing pytest (`42 passed`) and ruff (`All checks passed!`).
 - Build report: docs/runs/T012_build.md
 - Verification report: docs/runs/T012_verify.md
+
+## 11 Nov 2026 · T013 · Evaluation metrics (`aeroguard/metrics.py`) · DONE
+- Summary: Evaluation metrics module aeroguard/metrics.py implements all 10 SPEC §11/§13 functions accurately, passing all 7 tests in tests/test_metrics.py, all 49 tests in the full suite, and ruff with 0 findings.
+- Build report: docs/runs/T013_build.md
+- Verification report: docs/runs/T013_verify.md
