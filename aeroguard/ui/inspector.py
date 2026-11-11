@@ -145,6 +145,7 @@ def render(
             return
 
         df_raw = cleaned_df
+        st.session_state["last_uploaded_df"] = cleaned_df
         truth_df = None
 
     if df_raw is None or df_raw.empty:

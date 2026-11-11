@@ -434,20 +434,20 @@ class AeroGuardPredictor:
         out["action"] = actions
         return out
 
-    def predict_fleet(self, df_raw: pd.DataFrame, R: float) -> pd.DataFrame:  # noqa: N803
-        """Predict decision RUL and actions for all engines at their last available cycle.
+    def predict_fleet_quantiles(self, df_raw: pd.DataFrame) -> pd.DataFrame:
+        """Compute calibrated quantiles for all engines at their last available cycle.
 
         Extracts the final window per engine using ``last_only=True``, computes
-        calibrated quantiles on CPU, applies the cost-aware decision rule at cost
-        ratio ``R``, and returns rows sorted ascending by ``decision_rul``.
+        calibrated quantiles on CPU, and returns a DataFrame containing calibrated
+        quantiles without applying the cost-aware decision rule.
 
         Args:
             df_raw: Fleet trajectory DataFrame containing ``engine_id``, ``cycle``,
                 and required feature columns.
-            R: Asymmetric cost ratio for the decision rule.
 
         Returns:
-            DataFrame containing one row per engine sorted ascending by ``decision_rul``.
+            DataFrame containing one row per engine with ``engine_id``, ``cycle``,
+            ``q05``..``q95``, ``lo``, ``hi``, and ``cq05``..``cq50``.
 
         Raises:
             ValueError: If ``df_raw`` is empty or missing required columns.
@@ -508,7 +508,27 @@ class AeroGuardPredictor:
                 "cq50": lower_curve[0.50].astype(np.float64),
             }
         )
+        return fleet_df
 
+    def predict_fleet(self, df_raw: pd.DataFrame, R: float) -> pd.DataFrame:  # noqa: N803
+        """Predict decision RUL and actions for all engines at their last available cycle.
+
+        Extracts the final window per engine using ``last_only=True``, computes
+        calibrated quantiles on CPU, applies the cost-aware decision rule at cost
+        ratio ``R``, and returns rows sorted ascending by ``decision_rul``.
+
+        Args:
+            df_raw: Fleet trajectory DataFrame containing ``engine_id``, ``cycle``,
+                and required feature columns.
+            R: Asymmetric cost ratio for the decision rule.
+
+        Returns:
+            DataFrame containing one row per engine sorted ascending by ``decision_rul``.
+
+        Raises:
+            ValueError: If ``df_raw`` is empty or missing required columns.
+        """
+        fleet_df = self.predict_fleet_quantiles(df_raw)
         decided = self.decide(fleet_df, R)
         return decided.sort_values("decision_rul", ascending=True).reset_index(drop=True)
 

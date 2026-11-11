@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 39 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 40 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -957,7 +957,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Engine Inspector Tab 1 successfully verified with offline confirmation of all 3 maintenance actions (Holdout Eng 7 cycles 1/178/259), AppTests passing (8/8 in 5.92s), full test suite passing (193 passed in 34.88s), clean ruff lint, and sub-second interaction latency (40 ms).
 
-### [ ] T038 · Tab 2 — Fleet Overview
+### [x] T038 · Tab 2 — Fleet Overview
 - **Owner:** AGENT · **Target:** 27 Nov · **Depends on:** T037 · **Priority:** Must
 - **Goal:** Fleet-wide prioritisation view.
 - **Steps:**
@@ -968,12 +968,12 @@
   2. Changing R must re-rank instantly (no model rerun: cache quantile predictions, recompute decisions only).
   3. AppTest: tab renders a dataframe with 100 rows for the test fleet; counts sum to 100.
 - **Acceptance criteria:**
-  - [ ] AppTests pass; R change visibly moves engines between action groups (note an example in the log).
+  - [x] AppTests pass; R change visibly moves engines between action groups (note an example in the log).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_app.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Tab 2 Fleet Overview renders 100 test engines, re-ranks instantly on R change, exports maintenance plan CSV, and resolves finding 1 with all 196 tests and ruff lint passing cleanly.
 
 ### [ ] T039 · Tab 3 — Model Performance (evidence of evaluation)
 - **Owner:** AGENT · **Target:** 28 Nov · **Depends on:** T038, T028, T031, T033 · **Priority:** Must

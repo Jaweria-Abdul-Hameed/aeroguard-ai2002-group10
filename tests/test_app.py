@@ -86,16 +86,16 @@ def test_app_test_harness_renders_and_updates_slider() -> None:
     ]
     assert tab_labels == expected_labels
 
-    # Tab 1 is implemented; placeholder info messages for remaining tabs are present
+    # Tabs 1 and 2 are implemented; placeholder info messages for remaining tabs are present
     info_texts = [info.value for info in at.info]
-    assert any("Coming in T038" in text for text in info_texts)
     assert any("Coming in T039" in text for text in info_texts)
     assert any("Coming in T041" in text for text in info_texts)
 
-    # Tab 1 elements rendered: source radio and metric cards
-    assert len(at.radio) >= 1
+    # Radios rendered (Tab 1 Telemetry Data Source, Tab 2 Fleet Telemetry Source)
+    assert len(at.radio) >= 2
     assert at.radio[0].label == "Telemetry Data Source"
-    assert len(at.metric) == 4
+    # 4 metrics from Tab 1 + 3 metrics from Tab 2
+    assert len(at.metric) == 7
 
     # Sidebar slider exists and has default value 5.0
     sliders = at.sidebar.slider
@@ -217,3 +217,137 @@ def test_inspector_upload_csv_validation() -> None:
     assert not at.exception
     pull_badges = [m.value for m in at.markdown if "PULL NOW" in m.value]
     assert len(pull_badges) >= 1
+
+
+def test_fleet_overview_renders_100_engines_and_counts_sum_to_100() -> None:
+    """Verify Tab 2 renders 100 test engines, actions sum to 100, and download button exists."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception
+
+    # Check dataframe rendered
+    fleet_dfs = [df.value for df in at.dataframe if "Engine" in df.value.columns]
+    assert len(fleet_dfs) == 1
+    fleet_df = fleet_dfs[0]
+    assert len(fleet_df) == 100, f"Expected 100 engines in test fleet, got {len(fleet_df)}"
+
+    expected_cols = ["Engine", "Cycle", "Median RUL", "80 % interval", "Decision RUL", "Action"]
+    assert list(fleet_df.columns) == expected_cols
+
+    # Verify action counts sum to 100
+    # Tab 1 has 4 metrics, Tab 2 has 3 metrics (indices 4, 5, 6)
+    fleet_metrics = at.metric[4:7]
+    assert len(fleet_metrics) == 3
+    metric_labels = [m.label for m in fleet_metrics]
+    assert any("PULL NOW" in lbl for lbl in metric_labels)
+    assert any("PLAN SOON" in lbl for lbl in metric_labels)
+    assert any("SAFE TO FLY" in lbl for lbl in metric_labels)
+
+    # Extract numeric count values
+    pull_count = int(next(m.value for m in fleet_metrics if "PULL NOW" in m.label).split()[0])
+    plan_count = int(next(m.value for m in fleet_metrics if "PLAN SOON" in m.label).split()[0])
+    safe_count = int(next(m.value for m in fleet_metrics if "SAFE TO FLY" in m.label).split()[0])
+
+    assert pull_count + plan_count + safe_count == 100
+    assert pull_count == (fleet_df["Action"] == "PULL NOW").sum()
+    assert plan_count == (fleet_df["Action"] == "PLAN SOON").sum()
+    assert safe_count == (fleet_df["Action"] == "SAFE TO FLY").sum()
+
+    # Verify sorted ascending by Decision RUL
+    assert fleet_df["Decision RUL"].is_monotonic_increasing
+
+    # Verify download button exists
+    download_btns = [btn for btn in at.download_button if "Download maintenance plan" in btn.label]
+    assert len(download_btns) == 1
+
+
+def test_fleet_overview_r_slider_moves_engines_between_action_groups() -> None:
+    """Verify changing cost ratio R re-ranks fleet and moves engines between action groups."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception
+
+    # Default R = 5.0 counts
+    fleet_dfs_r5 = [df.value for df in at.dataframe if "Engine" in df.value.columns]
+    assert len(fleet_dfs_r5) == 1
+    df_r5 = fleet_dfs_r5[0].set_index("Engine")
+    pull_count_r5 = int(
+        next(m.value for m in at.metric[4:7] if "PULL NOW" in m.label).split()[0]
+    )
+    safe_count_r5 = int(
+        next(m.value for m in at.metric[4:7] if "SAFE TO FLY" in m.label).split()[0]
+    )
+    assert pull_count_r5 == 19
+    assert safe_count_r5 == 69
+
+    # Check Engine 40 is PLAN SOON at R=5, Engine 3 is SAFE TO FLY at R=5
+    assert df_r5.loc[40, "Action"] == "PLAN SOON"
+    assert df_r5.loc[3, "Action"] == "SAFE TO FLY"
+
+    # Set slider to R = 20.0 (more conservative / risk-averse)
+    cost_slider = at.sidebar.slider[0]
+    cost_slider.set_value(float(R_MAX)).run()
+    assert not at.exception
+
+    # R = 20.0 counts
+    fleet_dfs_r20 = [df.value for df in at.dataframe if "Engine" in df.value.columns]
+    assert len(fleet_dfs_r20) == 1
+    df_r20 = fleet_dfs_r20[0].set_index("Engine")
+    pull_count_r20 = int(
+        next(m.value for m in at.metric[4:7] if "PULL NOW" in m.label).split()[0]
+    )
+    safe_count_r20 = int(
+        next(m.value for m in at.metric[4:7] if "SAFE TO FLY" in m.label).split()[0]
+    )
+
+    # More conservative -> more engines pulled, fewer safe
+    assert pull_count_r20 == 24
+    assert safe_count_r20 == 61
+    assert pull_count_r20 > pull_count_r5
+    assert safe_count_r20 < safe_count_r5
+
+    # Specific engines visibly shifted into more conservative action groups:
+    # Engine 40 moved from PLAN SOON (21.6 cycles) to PULL NOW (13.1 cycles)
+    assert df_r20.loc[40, "Action"] == "PULL NOW"
+    # Engine 3 moved from SAFE TO FLY (43.1 cycles) to PLAN SOON (27.7 cycles)
+    assert df_r20.loc[3, "Action"] == "PLAN SOON"
+
+
+def test_fleet_overview_holdout_source_and_upload() -> None:
+    """Verify switching fleet source to Holdout engines and CSV upload."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception
+
+    # Switch Tab 2 source to Holdout run-to-failure engines
+    fleet_source_radios = [r for r in at.radio if r.label == "Fleet Telemetry Source"]
+    assert len(fleet_source_radios) == 1
+    fleet_source_radios[0].set_value("Holdout run-to-failure engines").run()
+    assert not at.exception
+
+    # Holdout fleet in FD001 has 30 engines
+    fleet_dfs_holdout = [df.value for df in at.dataframe if "Engine" in df.value.columns]
+    assert len(fleet_dfs_holdout) == 1
+    fleet_df = fleet_dfs_holdout[0]
+    assert len(fleet_df) == 30
+    pull_count = int(next(m.value for m in at.metric[4:7] if "PULL NOW" in m.label).split()[0])
+    plan_count = int(next(m.value for m in at.metric[4:7] if "PLAN SOON" in m.label).split()[0])
+    safe_count = int(next(m.value for m in at.metric[4:7] if "SAFE TO FLY" in m.label).split()[0])
+    assert pull_count + plan_count + safe_count == 30
+
+    # Switch to Upload CSV in Tab 2
+    fleet_source_radios[0].set_value("Upload CSV").run()
+    assert not at.exception
+    uploaders = [u for u in at.file_uploader if "fleet" in u.label.lower()]
+    assert len(uploaders) == 1
+
+    # Upload sample 5-engine fleet
+    sample_fleet_csv = ROOT / "data" / "sample" / "sample_fleet_5_engines.csv"
+    assert sample_fleet_csv.is_file()
+    uploaders[0].upload("sample_fleet.csv", sample_fleet_csv.read_bytes()).run()
+    assert not at.exception
+
+    fleet_dfs_upload = [df.value for df in at.dataframe if "Engine" in df.value.columns]
+    assert len(fleet_dfs_upload) == 1
+    fleet_upload_df = fleet_dfs_upload[0]
+    assert len(fleet_upload_df) == 5
