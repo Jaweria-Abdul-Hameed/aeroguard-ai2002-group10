@@ -241,3 +241,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Upload flow hardening complete; all 6 sample files match data/sample/README.md outcomes, edge cases return readable errors with no unhandled tracebacks, and all 219 tests pass.
 - Build report: docs/runs/T042_build.md
 - Verification report: docs/runs/T042_verify.md
+
+## 12 Nov 2026 · T043 · App QA pass and user guide · DONE
+- Summary: Task T043 verified: docs/APP_GUIDE.md is complete and accurate with exact verified demo engines, UI refinements across all 4 tabs pass cleanly, 31 app tests pass in 21.55s, and the full test suite of 219 tests passes in 59.35s with clean ruff check.
+- Build report: docs/runs/T043_build.md
+- Verification report: docs/runs/T043_verify.md

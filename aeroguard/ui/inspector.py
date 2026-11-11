@@ -351,7 +351,7 @@ def render(
     st.markdown(badge_html, unsafe_allow_html=True)
 
     # 2. Metric Cards (4 cards per SPEC §14)
-    m1, m2, m3, m4 = st.columns(4)
+    m1, m2, m3, m4 = st.columns([1.0, 1.25, 1.0, 0.75])
     with m1:
         st.metric(
             label="Median RUL (q50)",
@@ -484,7 +484,7 @@ def render(
         template="plotly_white",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
         hovermode="x",
-        margin=dict(l=40, r=40, t=60, b=40),
+        margin=dict(l=55, r=40, t=60, b=40),
     )
     st.plotly_chart(fig_rul, use_container_width=True)
 
@@ -545,7 +545,7 @@ def render(
             template="plotly_white",
             legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
             hovermode="x",
-            margin=dict(l=40, r=40, t=60, b=40),
+            margin=dict(l=55, r=40, t=60, b=40),
         )
         st.plotly_chart(fig_sensors, use_container_width=True)
     else:

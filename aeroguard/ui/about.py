@@ -301,11 +301,14 @@ def _render_decision_rule() -> None:
         st.markdown(
             "#### Asymmetric Risk Ratio ($R$)\n"
             f"The planner sets the risk parameter **$R \\in [{int(R_MIN)}, {int(R_MAX)}]$** "
-            f"(default $R = {R_DEFAULT:.1f}$):\n\n"
-            r"$$R = \frac{\text{Cost of late removal (over-estimation)}}"
+            f"(default $R = {R_DEFAULT:.1f}$):"
+        )
+        st.latex(
+            r"R = \frac{\text{Cost of late removal (over-estimation)}}"
             r"{\text{Cost of premature removal (under-estimation)}} = "
-            r"\frac{C_{\text{over}}}{C_{\text{under}}}$$"
-            "\n"
+            r"\frac{C_{\text{over}}}{C_{\text{under}}}"
+        )
+        st.markdown(
             "Minimizing expected linear asymmetric cost "
             r"$\mathbb{E}\left[R \cdot (\hat{y} - y)^+ + (y - \hat{y})^+\right]$ "
             "leads to the first-order optimality condition "

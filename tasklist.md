@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 44 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 45 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1053,7 +1053,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — Upload flow hardening complete; all 6 sample files match data/sample/README.md outcomes, edge cases return readable errors with no unhandled tracebacks, and all 219 tests pass.
 
-### [ ] T043 · App QA pass and user guide
+### [x] T043 · App QA pass and user guide
 - **Owner:** AGENT · **Target:** 30 Nov · **Depends on:** T042 · **Priority:** Must
 - **Goal:** A polished, fast, consistent app plus documentation.
 - **Steps:**
@@ -1066,12 +1066,12 @@
      verified this session).
   3. Stop the Streamlit process when done.
 - **Acceptance criteria:**
-  - [ ] Guide complete; QA findings + fixes listed in the log; AppTests pass.
+  - [x] Guide complete; QA findings + fixes listed in the log; AppTests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest -q
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Task T043 verified: docs/APP_GUIDE.md is complete and accurate with exact verified demo engines, UI refinements across all 4 tabs pass cleanly, 31 app tests pass in 21.55s, and the full test suite of 219 tests passes in 59.35s with clean ruff check.
 
 ### [ ] T043a · Audit checkpoint 3 (Phases 5–6)
 - **Owner:** AGENT (run this chat with a stronger model if available) · **Target:** 30 Nov · **Depends on:** T043 ·

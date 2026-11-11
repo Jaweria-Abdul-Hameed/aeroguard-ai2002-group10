@@ -176,7 +176,7 @@ def _build_fleet_histogram(
         line_dash="dash",
         line_color=ACTION_COLORS["PULL NOW"],
         line_width=2.0,
-        annotation_text=f"PULL NOW (≤ {PULL_THRESHOLD} cycles)",
+        annotation_text=f"PULL NOW (≤ {PULL_THRESHOLD} cyc)",
         annotation_position="top left",
     )
     fig.add_vline(
@@ -184,8 +184,8 @@ def _build_fleet_histogram(
         line_dash="dash",
         line_color=ACTION_COLORS["PLAN SOON"],
         line_width=2.0,
-        annotation_text=f"PLAN SOON (≤ {PLAN_THRESHOLD} cycles)",
-        annotation_position="top left",
+        annotation_text=f"PLAN SOON (≤ {PLAN_THRESHOLD} cyc)",
+        annotation_position="top right",
     )
     return fig
 
@@ -248,16 +248,16 @@ def _build_fleet_bar_chart(
         line_dash="dash",
         line_color=ACTION_COLORS["PULL NOW"],
         line_width=2.0,
-        annotation_text=f"PULL NOW (≤ {PULL_THRESHOLD} cycles)",
-        annotation_position="bottom right",
+        annotation_text=f"PULL NOW (≤ {PULL_THRESHOLD} cyc)",
+        annotation_position="top left",
     )
     fig.add_hline(
         y=PLAN_THRESHOLD,
         line_dash="dash",
         line_color=ACTION_COLORS["PLAN SOON"],
         line_width=2.0,
-        annotation_text=f"PLAN SOON (≤ {PLAN_THRESHOLD} cycles)",
-        annotation_position="bottom right",
+        annotation_text=f"PLAN SOON (≤ {PLAN_THRESHOLD} cyc)",
+        annotation_position="top left",
     )
     return fig
 
@@ -468,4 +468,18 @@ def render(
             }
         )
     )
-    st.dataframe(styled_df, use_container_width=True, hide_index=True)
+    st.dataframe(
+        styled_df,
+        use_container_width=True,
+        hide_index=True,
+        column_config={
+            "Median RUL": st.column_config.NumberColumn(
+                "Median RUL (cycles)",
+                help="Median Remaining Useful Life in cycles",
+            ),
+            "Decision RUL": st.column_config.NumberColumn(
+                "Decision RUL (cycles)",
+                help="Risk-adjusted Decision RUL in cycles",
+            ),
+        },
+    )

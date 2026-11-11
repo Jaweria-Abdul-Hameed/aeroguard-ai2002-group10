@@ -345,8 +345,8 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
         fig_tradeoff.update_layout(
             title="Operational Trade-off vs Cost Ratio R",
             xaxis_title="Cost Ratio R (Safety Penalty Multiplier)",
-            legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1},
-            margin={"l": 40, "r": 40, "t": 60, "b": 40},
+            legend={"orientation": "h", "yanchor": "bottom", "y": 1.08, "xanchor": "right", "x": 1},
+            margin={"l": 65, "r": 40, "t": 85, "b": 40},
             height=380,
         )
         fig_tradeoff.update_yaxes(title_text="Wasted Cycles (cycles/engine)", secondary_y=False)
@@ -393,7 +393,7 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
             title=f"Total Cost Curve per Engine (C_fail = {selected_cfail:.0f})",
             xaxis_title="Cost Ratio R",
             yaxis_title="Total Cost (units / engine)",
-            margin={"l": 40, "r": 40, "t": 60, "b": 40},
+            margin={"l": 65, "r": 40, "t": 75, "b": 40},
             height=380,
         )
         st.plotly_chart(fig_cost, use_container_width=True)
