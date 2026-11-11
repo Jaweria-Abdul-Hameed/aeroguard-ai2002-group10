@@ -181,3 +181,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Operating-regime clustering fitted on FD002 train split achieves silhouette score 0.9971 across 6 canonical clusters with 0.0018 mean transfer distance on FD004, passing 9 unit tests and all 141 suite tests.
 - Build report: docs/runs/T030_build.md
 - Verification report: docs/runs/T030_verify.md
+
+## 11 Nov 2026 · T031 · Cross-condition X2: regime-aware model on FD002 → FD002/FD004 · DONE
+- Summary: Task T031 is verified; regime-aware Quantile 1D-CNN and LightGBM models trained on FD002 successfully resolve zero-shot collapse (FD002 CNN RMSE drops from 7563.06 to 16.96 cycles, LightGBM from 48.57 to 14.23 cycles) and generalise honestly to FD004 compound shift (CNN RMSE 38.66 cycles, LightGBM 22.32 cycles) with all 7 artifacts saved in models/fd002_regime/, 150-dpi dual-panel comparison figure generated, and global test gates passing (147 passed, ruff clean).
+- Build report: docs/runs/T031_build.md
+- Verification report: docs/runs/T031_verify.md

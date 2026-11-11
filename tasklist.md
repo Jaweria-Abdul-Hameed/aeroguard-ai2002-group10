@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 32 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 33 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -788,7 +788,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Operating-regime clustering fitted on FD002 train split achieves silhouette score 0.9971 across 6 canonical clusters with 0.0018 mean transfer distance on FD004, passing 9 unit tests and all 141 suite tests.
 
-### [ ] T031 · Cross-condition X2: regime-aware model on FD002 → FD002/FD004
+### [x] T031 · Cross-condition X2: regime-aware model on FD002 → FD002/FD004
 - **Owner:** AGENT · **Target:** 24 Nov · **Depends on:** T029, T030 · **Priority:** Must
 - **Goal:** Show the fix for domain shift and test generalisation to an unseen fault mode.
 - **Steps:**
@@ -805,7 +805,7 @@
   5. Update "Cross-condition" bullets in `RESULTS_NOTES.md`; rerun `python -m aeroguard.summarize` and make summarize
      include a `cross_condition` block.
 - **Acceptance criteria:**
-  - [ ] Artifacts, JSON, figure exist; FD004 result reported honestly (expected worse than FD002 because of the second
+  - [x] Artifacts, JSON, figure exist; FD004 result reported honestly (expected worse than FD002 because of the second
     fault mode).
 - **Verify:**
   ```powershell
@@ -813,7 +813,7 @@
   .\.venv\Scripts\python.exe -m aeroguard.summarize
   Get-ChildItem models\fd002_regime | Select-Object Name, Length
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Task T031 is verified; regime-aware Quantile 1D-CNN and LightGBM models trained on FD002 successfully resolve zero-shot collapse (FD002 CNN RMSE drops from 7563.06 to 16.96 cycles, LightGBM from 48.57 to 14.23 cycles) and generalise honestly to FD004 compound shift (CNN RMSE 38.66 cycles, LightGBM 22.32 cycles) with all 7 artifacts saved in models/fd002_regime/, 150-dpi dual-panel comparison figure generated, and global test gates passing (147 passed, ruff clean).
 
 ### [ ] T032 · Explainability module (`aeroguard/explain.py`)
 - **Owner:** AGENT · **Target:** 24 Nov · **Depends on:** T016, T021 · **Priority:** Must

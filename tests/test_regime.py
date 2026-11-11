@@ -358,3 +358,20 @@ def test_cli_main_report_flag(tmp_path: pytest.TempPathFactory) -> None:
     assert metrics_file.exists()
     assert figure_file.exists()
 
+
+def test_apply_regime_scalers_handles_integer_columns() -> None:
+    """Verify apply_regime_scalers does not raise LossySetitemError on integer columns."""
+    df, _ = _make_synthetic_blobs(n_per_blob=30, noise_std=0.01, seed=42)
+    settings_scaler, kmeans = fit_regime_model(df, n_clusters=6, random_state=SEED)
+    assigned = assign_regimes(df, settings_scaler, kmeans)
+
+    # Cast one sensor feature to int64 (like sensor_17 in raw NASA C-MAPSS)
+    assigned["sensor_2"] = assigned["sensor_2"].astype(int)
+    scalers = fit_regime_scalers(assigned, ["sensor_2", "sensor_3"])
+
+    scaled = apply_regime_scalers(assigned, scalers, ["sensor_2", "sensor_3"])
+    assert scaled["sensor_2"].dtype == np.float32
+    assert scaled["sensor_3"].dtype == np.float32
+    assert np.all(np.isfinite(scaled["sensor_2"]))
+
+

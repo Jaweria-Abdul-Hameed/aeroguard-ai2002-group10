@@ -273,9 +273,9 @@ def apply_regime_scalers(
         raise ValueError("scalers dictionary cannot be empty.")
 
     out = df.copy()
+    for col in feature_cols:
+        out[col] = out[col].astype(np.float32)
     if out.empty:
-        for col in feature_cols:
-            out[col] = out[col].astype(np.float32)
         return out
 
     unique_regimes = out["regime"].unique()

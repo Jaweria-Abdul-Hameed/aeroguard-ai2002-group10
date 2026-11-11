@@ -846,7 +846,11 @@ def generate_results_notes(
     extra_sections = ""
     if target_path.exists():
         old_text = target_path.read_text(encoding="utf-8")
-        match = re.search(r"(## (?:Cross-condition|Explainability)[\s\S]*)", old_text)
+        match = re.search(
+            r"(## (?:Cross-[Cc]ondition|Cross-condition|Explainability)[\s\S]*)",
+            old_text,
+            re.IGNORECASE,
+        )
         if match:
             extra_sections = "\n\n" + match.group(1).strip()
 

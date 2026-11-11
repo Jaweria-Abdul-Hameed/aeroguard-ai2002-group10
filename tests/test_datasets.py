@@ -7,7 +7,12 @@ from sklearn.preprocessing import StandardScaler
 
 from aeroguard.config import EXPECTED_ROWS, FEATURES_14, RUL_CAP, WINDOW
 from aeroguard.data import get_splits, load_test_rul
-from aeroguard.datasets import PreparedData, build_standard_dataset
+from aeroguard.datasets import (
+    PreparedData,
+    build_regime_dataset,
+    build_regime_test_dataset,
+    build_standard_dataset,
+)
 from aeroguard.features import feature_columns
 
 
@@ -213,3 +218,79 @@ def test_build_standard_dataset_cross_subset_and_validation(
         build_standard_dataset(subset="FD999")
     with pytest.raises(ValueError):
         build_standard_dataset(fit_on="FD999")
+
+
+def test_regime_dataset_fd002_shapes_and_splits() -> None:
+    """Verify build_regime_dataset on FD002 and build_regime_test_dataset on FD004."""
+    start = time.perf_counter()
+    ds_fd002 = build_regime_dataset(subset="FD002", fit_on="FD002")
+    elapsed = time.perf_counter() - start
+
+    assert elapsed < 20.0
+    assert isinstance(ds_fd002, PreparedData)
+    assert ds_fd002.subset == "FD002"
+    assert ds_fd002.fit_on == "FD002"
+    assert ds_fd002.features == FEATURES_14
+
+    assert isinstance(ds_fd002.scaler, dict)
+    assert "settings_scaler" in ds_fd002.scaler
+    assert "kmeans" in ds_fd002.scaler
+    assert "regime_scalers" in ds_fd002.scaler
+    assert len(ds_fd002.scaler["regime_scalers"]) == 6
+
+    expected_split_names = {"train", "val", "calib", "test", "test_all"}
+    assert set(ds_fd002.splits.keys()) == expected_split_names
+
+    n_features = len(FEATURES_14)
+    for split_name, split_data in ds_fd002.splits.items():
+        assert set(split_data.keys()) == {"X", "y", "y_uncapped", "meta"}
+        x_arr = split_data["X"]
+        y_arr = split_data["y"]
+        y_uncapped = split_data["y_uncapped"]
+        meta = split_data["meta"]
+
+        assert x_arr.dtype == np.float32, split_name
+        assert y_arr.dtype == np.float32, split_name
+        assert y_uncapped.dtype == np.float32, split_name
+        assert x_arr.ndim == 3
+        assert x_arr.shape[1:] == (WINDOW, n_features)
+        assert y_arr.shape == (x_arr.shape[0],)
+        assert y_uncapped.shape == (x_arr.shape[0],)
+        assert len(meta) == x_arr.shape[0]
+        assert list(meta.columns) == ["engine_id", "cycle"]
+        assert np.isfinite(x_arr).all()
+        assert np.isfinite(y_arr).all()
+        assert np.isfinite(y_uncapped).all()
+
+    n_train = len(ds_fd002.splits["train"]["X"])
+    n_val = len(ds_fd002.splits["val"]["X"])
+    n_calib = len(ds_fd002.splits["calib"]["X"])
+    assert n_train + n_val + n_calib == EXPECTED_ROWS["FD002"]["train"]
+    assert len(ds_fd002.splits["test"]["X"]) == EXPECTED_ROWS["FD002"]["test_engines"]
+    assert len(ds_fd002.splits["test_all"]["X"]) == EXPECTED_ROWS["FD002"]["test"]
+
+    persisted_splits = get_splits("FD002")
+    split_engine_sets = {
+        name: set(ds_fd002.splits[name]["meta"]["engine_id"].unique().tolist())
+        for name in ("train", "val", "calib")
+    }
+    for name in ("train", "val", "calib"):
+        assert split_engine_sets[name] == set(persisted_splits[name])
+    assert split_engine_sets["train"].isdisjoint(split_engine_sets["val"])
+    assert split_engine_sets["train"].isdisjoint(split_engine_sets["calib"])
+    assert split_engine_sets["val"].isdisjoint(split_engine_sets["calib"])
+
+    # Test FD004 test set helper with pre-fitted regime bundle
+    ds_fd004 = build_regime_test_dataset("FD004", fit_on="FD002", regime_bundle=ds_fd002.scaler)
+    assert ds_fd004.subset == "FD004"
+    assert ds_fd004.fit_on == "FD002"
+    assert len(ds_fd004.splits["test"]["X"]) == EXPECTED_ROWS["FD004"]["test_engines"]
+    assert len(ds_fd004.splits["test_all"]["X"]) == EXPECTED_ROWS["FD004"]["test"]
+    assert ds_fd004.splits["test"]["X"].shape[1:] == (WINDOW, n_features)
+
+    # Test error handling
+    with pytest.raises(ValueError):
+        build_regime_dataset(subset="FD999")
+    with pytest.raises(ValueError):
+        build_regime_dataset(fit_on="FD999")
+
