@@ -196,3 +196,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Explainability reporting CLI and figures verified; consensus top sensor is sensor_4 (T50) with Spearman rho = 0.0901 across 14 sensors, 4 figures generated at 150 dpi, and all 160 tests passing in 34.97s.
 - Build report: docs/runs/T033_build.md
 - Verification report: docs/runs/T033_verify.md
+
+## 11 Nov 2026 · T034 · Inference layer (`aeroguard/inference.py`) · DONE
+- Summary: AeroGuard unified inference layer and high-level API in aeroguard/inference.py verified; 100-engine fleet prediction runs in 0.08 s (<< 3.0 s threshold), offline CNN test predictions reproduced within 0.00003 cycles (< 0.01 tolerance), and all 177 test suite tests and ruff lint pass cleanly.
+- Build report: docs/runs/T034_build.md
+- Verification report: docs/runs/T034_verify.md

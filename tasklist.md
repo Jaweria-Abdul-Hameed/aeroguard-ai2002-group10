@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 35 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 36 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -858,7 +858,7 @@
 
 # Phase 6 · Streamlit application
 
-### [ ] T034 · Inference layer (`aeroguard/inference.py`)
+### [x] T034 · Inference layer (`aeroguard/inference.py`)
 - **Owner:** AGENT · **Target:** 25 Nov · **Depends on:** T024, T025, T032 · **Priority:** Must
 - **Goal:** The single API the app uses; guaranteed consistent with offline evaluation.
 - **Steps:**
@@ -879,13 +879,13 @@
      `predict_fleet` sorted ascending and has 100 rows for the test fleet; `validate_upload` accepts a valid frame and
      rejects missing columns / non-numeric / non-increasing cycles with specific messages; short engine gives a warning.
 - **Acceptance criteria:**
-  - [ ] Tests pass; `predict_fleet` for 100 engines runs in < 3 s.
+  - [x] Tests pass; `predict_fleet` for 100 engines runs in < 3 s.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_inference.py -q
   .\.venv\Scripts\python.exe -c "import time; from aeroguard.inference import AeroGuardPredictor, load_demo_fleet; p=AeroGuardPredictor.from_artifacts('fd001'); df,_=load_demo_fleet('fd001','test'); t=time.time(); f=p.predict_fleet(df, 5.0); print(f.head(), round(time.time()-t,2), 's')"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — AeroGuard unified inference layer and high-level API in aeroguard/inference.py verified; 100-engine fleet prediction runs in 0.08 s (<< 3.0 s threshold), offline CNN test predictions reproduced within 0.00003 cycles (< 0.01 tolerance), and all 177 test suite tests and ruff lint pass cleanly.
 
 ### [ ] T035 · Sample input files (`scripts/make_samples.py`)
 - **Owner:** AGENT · **Target:** 26 Nov · **Depends on:** T034 · **Priority:** Must
