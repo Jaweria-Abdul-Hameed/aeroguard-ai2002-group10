@@ -146,3 +146,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: CQR interval and lower-quantile calibration (`aeroguard/calibrate.py`) passes all verification checks on FD001 (`n_calib=3064`, CNN `s_interval=1.8597`, LightGBM `s_interval=2.2063`, `test_last` calibrated coverage `0.8600` for both models, 92/92 pytest tests passing, and ruff clean).
 - Build report: docs/runs/T024_build.md
 - Verification report: docs/runs/T024_verify.md
+
+## 11 Nov 2026 · T025 · Cost-aware decision rule (`aeroguard/decision.py`) · DONE
+- Summary: Cost-aware decision rule (`aeroguard/decision.py`) and 14 behavioral tests (`tests/test_decision.py`) pass all SPEC §10/§13 checks (`14 passed in 0.22s`, full suite `106 passed in 27.84s`, `ruff` clean).
+- Build report: docs/runs/T025_build.md
+- Verification report: docs/runs/T025_verify.md

@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 25 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 26 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -648,7 +648,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — CQR interval and lower-quantile calibration (`aeroguard/calibrate.py`) passes all verification checks on FD001 (`n_calib=3064`, CNN `s_interval=1.8597`, LightGBM `s_interval=2.2063`, `test_last` calibrated coverage `0.8600` for both models, 92/92 pytest tests passing, and ruff clean).
 
-### [ ] T025 · Cost-aware decision rule (`aeroguard/decision.py`)
+### [x] T025 · Cost-aware decision rule (`aeroguard/decision.py`)
 - **Owner:** AGENT · **Target:** 20 Nov · **Depends on:** T003 · **Priority:** Must
 - **Goal:** SPEC §10 implemented and exhaustively tested.
 - **Steps:**
@@ -660,12 +660,12 @@
      decision RUL non-increasing in R over a grid for random monotone curves; action never becomes less
      conservative as R increases; R < 1 raises `ValueError`.
 - **Acceptance criteria:**
-  - [ ] Tests pass; module docstring states the newsvendor justification in 3–5 lines.
+  - [x] Tests pass; module docstring states the newsvendor justification in 3–5 lines.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_decision.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Cost-aware decision rule (`aeroguard/decision.py`) and 14 behavioral tests (`tests/test_decision.py`) pass all SPEC §10/§13 checks (`14 passed in 0.22s`, full suite `106 passed in 27.84s`, `ruff` clean).
 
 ### [ ] T026 · Decision-level evaluation (`aeroguard/evaluate_decisions.py`)
 - **Owner:** AGENT · **Target:** 21 Nov · **Depends on:** T024, T025 · **Priority:** Must
