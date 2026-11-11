@@ -96,3 +96,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Mean and Ridge baselines in aeroguard/models/baselines.py and aeroguard/train_baselines.py persist FD001 artifacts and pass all checks (FD001 test_last RMSE: mean_baseline=41.9148 inside SPEC §11 35-50, ridge alpha=0.1=16.1956 vs SPEC §11 17-26 due to 56 window features with zero leakage; pytest 59 passed, ruff All checks passed!).
 - Build report: docs/runs/T015_build.md
 - Verification report: docs/runs/T015_verify.md
+
+## 11 Nov 2026 · T016 · LightGBM point benchmark (`aeroguard/train_lgbm.py`) · DONE
+- Summary: LightGBM point benchmark (`M2`) passes all checks on FD001 in 1.94 s (`num_leaves=15`, `min_child_samples=50`, `best_iteration=115`, `val` RMSE `12.5136`, `test_last` RMSE `13.3045` inside SPEC §11 `13–18` range, `test_all` RMSE `12.5881`), with `5/5` task tests, `64/64` full pytest tests, and `ruff` clean.
+- Build report: docs/runs/T016_build.md
+- Verification report: docs/runs/T016_verify.md

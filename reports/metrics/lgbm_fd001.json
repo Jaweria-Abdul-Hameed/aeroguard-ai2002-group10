@@ -1,0 +1,88 @@
+{
+  "subset": "FD001",
+  "best_params": {
+    "objective": "regression",
+    "learning_rate": 0.05,
+    "n_estimators": 3000,
+    "subsample": 0.8,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "num_leaves": 15,
+    "min_child_samples": 50,
+    "random_state": 42,
+    "verbose": -1
+  },
+  "best_iteration": 115,
+  "grid": [
+    {
+      "num_leaves": 15,
+      "min_child_samples": 20,
+      "best_iteration": 121,
+      "train_rmse": 8.6883,
+      "val_rmse": 12.6863,
+      "val_mae": 9.376
+    },
+    {
+      "num_leaves": 15,
+      "min_child_samples": 50,
+      "best_iteration": 115,
+      "train_rmse": 8.7907,
+      "val_rmse": 12.5136,
+      "val_mae": 9.2604
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 20,
+      "best_iteration": 109,
+      "train_rmse": 6.5715,
+      "val_rmse": 12.8235,
+      "val_mae": 9.3172
+    },
+    {
+      "num_leaves": 31,
+      "min_child_samples": 50,
+      "best_iteration": 105,
+      "train_rmse": 6.858,
+      "val_rmse": 12.6931,
+      "val_mae": 9.2802
+    }
+  ],
+  "records": [
+    {
+      "model": "lgbm",
+      "subset": "FD001",
+      "split": "val",
+      "n": 3160,
+      "rmse": 12.5136,
+      "mae": 9.2604,
+      "nasa_score_sum": 8193.6278,
+      "nasa_score_mean": 2.5929,
+      "late_rate": 0.4215
+    },
+    {
+      "model": "lgbm",
+      "subset": "FD001",
+      "split": "test_last",
+      "n": 100,
+      "rmse": 13.3045,
+      "mae": 9.963,
+      "nasa_score_sum": 277.794,
+      "nasa_score_mean": 2.7779,
+      "late_rate": 0.62,
+      "rmse_uncapped": 14.4129
+    },
+    {
+      "model": "lgbm",
+      "subset": "FD001",
+      "split": "test_all",
+      "n": 13096,
+      "rmse": 12.5881,
+      "mae": 9.0756,
+      "nasa_score_sum": 33169.6918,
+      "nasa_score_mean": 2.5328,
+      "late_rate": 0.3484,
+      "rmse_uncapped": 56.72
+    }
+  ],
+  "created": "2026-11-11T06:00:46+00:00"
+}

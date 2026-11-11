@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 15 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 16 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -435,7 +435,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Mean and Ridge baselines in aeroguard/models/baselines.py and aeroguard/train_baselines.py persist FD001 artifacts and pass all checks (FD001 test_last RMSE: mean_baseline=41.9148 inside SPEC §11 35-50, ridge alpha=0.1=16.1956 vs SPEC §11 17-26 due to 56 window features with zero leakage; pytest 59 passed, ruff All checks passed!).
 
-### [ ] T016 · LightGBM point benchmark (`aeroguard/train_lgbm.py`)
+### [x] T016 · LightGBM point benchmark (`aeroguard/train_lgbm.py`)
 - **Owner:** AGENT · **Target:** 16 Nov · **Depends on:** T015 · **Priority:** Must
 - **Goal:** Strong tabular benchmark M2 (SPEC §8) with a small validation grid.
 - **Steps:**
@@ -448,13 +448,13 @@
      `lgbm_pred_vs_true_fd001.png`, `lgbm_feature_importance_fd001.png` (top 20 by gain).
   3. `tests/test_lgbm.py`: fit on a small synthetic dataset; saved booster reloads and predicts identically.
 - **Acceptance criteria:**
-  - [ ] Model + JSON + 2 figures exist; runtime < 5 min; test RMSE logged vs sanity range.
+  - [x] Model + JSON + 2 figures exist; runtime < 5 min; test RMSE logged vs sanity range.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.train_lgbm
   .\.venv\Scripts\python.exe -m pytest tests\test_lgbm.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — LightGBM point benchmark (`M2`) passes all checks on FD001 in 1.94 s (`num_leaves=15`, `min_child_samples=50`, `best_iteration=115`, `val` RMSE `12.5136`, `test_last` RMSE `13.3045` inside SPEC §11 `13–18` range, `test_all` RMSE `12.5881`), with `5/5` task tests, `64/64` full pytest tests, and `ruff` clean.
 
 ### [ ] T017 · LightGBM quantile models (interval benchmark)
 - **Owner:** AGENT · **Target:** 16 Nov · **Depends on:** T016 · **Priority:** Must
