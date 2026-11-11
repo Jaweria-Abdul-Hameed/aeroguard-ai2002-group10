@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 18 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 19 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -489,7 +489,7 @@
 
 # Phase 3 · Core model: quantile 1D-CNN
 
-### [ ] T018 · CNN architecture and pinball loss (`aeroguard/models/cnn.py`)
+### [x] T018 · CNN architecture and pinball loss (`aeroguard/models/cnn.py`)
 - **Owner:** AGENT · **Target:** 16 Nov · **Depends on:** T003 · **Priority:** Must
 - **Goal:** `QuantileCNN`, `PointCNN`, `pinball_loss` exactly as SPEC §8.
 - **Steps:**
@@ -504,13 +504,13 @@
      (all params get non-None grad); tiny overfit — 64 random windows, 300 Adam steps → loss drops ≥ 50 %;
      save/load round-trip gives identical outputs in eval mode.
 - **Acceptance criteria:**
-  - [ ] Tests pass in < 30 s; parameter count printed in the log.
+  - [x] Tests pass in < 30 s; parameter count printed in the log.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_cnn.py -q
   .\.venv\Scripts\python.exe -c "from aeroguard.models.cnn import QuantileCNN, count_parameters; print(count_parameters(QuantileCNN(14)))"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — CNN architectures (`QuantileCNN` with 41447 params, `PointCNN` with 41057 params), `pinball_loss`, and CPU-safe checkpoint helpers in `aeroguard/models/cnn.py` match SPEC §8 and §13, passing all 8 tests in `tests/test_cnn.py` (`4.28s`), full `pytest -q` (`74 passed in 22.01s`), and `ruff check .` (`All checks passed!`).
 
 ### [ ] T019 · CNN training loop and CLI (`aeroguard/train_cnn.py`)
 - **Owner:** AGENT · **Target:** 17 Nov · **Depends on:** T018, T011 · **Priority:** Must

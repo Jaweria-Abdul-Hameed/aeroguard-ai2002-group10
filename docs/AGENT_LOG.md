@@ -111,3 +111,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Independent audit checkpoint T017a confirms all 16 AGENT tasks in T001-T017 (plus T004 spot-check) match their logged metrics and commit scopes with zero reopened tasks, passing global pytest (66 passed in 18.28s) and ruff (All checks passed!).
 - Build report: docs/runs/T017a_build.md
 - Verification report: docs/runs/T017a_verify.md
+
+## 11 Nov 2026 · T018 · CNN architecture and pinball loss (`aeroguard/models/cnn.py`) · DONE
+- Summary: CNN architectures (`QuantileCNN` with 41447 params, `PointCNN` with 41057 params), `pinball_loss`, and CPU-safe checkpoint helpers in `aeroguard/models/cnn.py` match SPEC §8 and §13, passing all 8 tests in `tests/test_cnn.py` (`4.28s`), full `pytest -q` (`74 passed in 22.01s`), and `ruff check .` (`All checks passed!`).
+- Build report: docs/runs/T018_build.md
+- Verification report: docs/runs/T018_verify.md
