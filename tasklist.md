@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 41 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 42 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -994,7 +994,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Tab 3 (Model Performance) fully verified with all 6 evaluation sections loading dynamically from metrics JSONs, interactive Plotly charts, graceful missing-file fallback warnings, and 13 passing AppTests (198 passed in full test suite).
 
-### [ ] T040 · Pipeline, architecture and decision-flow diagrams (`scripts/make_diagrams.py`)
+### [x] T040 · Pipeline, architecture and decision-flow diagrams (`scripts/make_diagrams.py`)
 - **Owner:** AGENT · **Target:** 28 Nov · **Depends on:** T003 · **Priority:** Must
 - **Goal:** "Proper pipeline diagram" required by the course, plus CNN and decision diagrams, as PNGs.
 - **Steps:**
@@ -1009,7 +1009,7 @@
      - `reports/figures/decision_flow.png`: quantiles → calibrated lower curve → τ*(R) → decision RUL → thresholds → badge.
   2. Labels must match SPEC terms exactly.
 - **Acceptance criteria:**
-  - [ ] 3 PNGs, legible text (min font 10 pt at 100 % zoom), no overlapping boxes — open each image file and check visually
+  - [x] 3 PNGs, legible text (min font 10 pt at 100 % zoom), no overlapping boxes — open each image file and check visually
     (read the image) before marking done. If you cannot view images, add "check the 3 diagrams" to
     `docs/HUMAN_REVIEW.md`.
 - **Verify:**
@@ -1017,7 +1017,7 @@
   .\.venv\Scripts\python.exe scripts\make_diagrams.py
   Get-ChildItem reports\figures\pipeline_diagram.png, reports\figures\cnn_architecture.png, reports\figures\decision_flow.png
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — scripts/make_diagrams.py generated 3 publication-quality PNG diagrams (pipeline_diagram.png, cnn_architecture.png, decision_flow.png; all >= 1600 px wide at 150 dpi) with verified visual legibility, zero overlaps, and 201/201 pytest tests passing.
 
 ### [ ] T041 · Tab 4 — How it works / About
 - **Owner:** AGENT · **Target:** 29 Nov · **Depends on:** T039, T040 · **Priority:** Must

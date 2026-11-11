@@ -226,3 +226,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Tab 3 (Model Performance) fully verified with all 6 evaluation sections loading dynamically from metrics JSONs, interactive Plotly charts, graceful missing-file fallback warnings, and 13 passing AppTests (198 passed in full test suite).
 - Build report: docs/runs/T039_build.md
 - Verification report: docs/runs/T039_verify.md
+
+## 12 Nov 2026 · T040 · Pipeline, architecture and decision-flow diagrams (`scripts/make_diagrams.py`) · DONE
+- Summary: scripts/make_diagrams.py generated 3 publication-quality PNG diagrams (pipeline_diagram.png, cnn_architecture.png, decision_flow.png; all >= 1600 px wide at 150 dpi) with verified visual legibility, zero overlaps, and 201/201 pytest tests passing.
+- Build report: docs/runs/T040_build.md
+- Verification report: docs/runs/T040_verify.md
