@@ -166,3 +166,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Successfully verified summary.json generation across 6 models and 3 top-level blocks, 5 Markdown tables in reports/tables/, and RESULTS_NOTES.md with 14 factual bullets and 55 citations traceable to summary.json with zero mismatches; all 126 pytest tests and ruff linting passed cleanly.
 - Build report: docs/runs/T028_build.md
 - Verification report: docs/runs/T028_verify.md
+
+## 11 Nov 2026 · T028a · Audit checkpoint 2 (Phases 3–4) · DONE
+- Summary: Independent audit checkpoint 2 (T028a) verifies all 11 AGENT tasks in Phases 3–4 (T018–T028), confirming zero test-set misuse across aeroguard/*.py, exact independent reproduction of 4 summary metrics (RMSE 17.3194, coverage 0.8200, NASA sum 493.0772, policy wasted 16.1667), and zero defects with 126/126 pytest tests and ruff passing cleanly.
+- Build report: docs/runs/T028a_build.md
+- Verification report: docs/runs/T028a_verify.md

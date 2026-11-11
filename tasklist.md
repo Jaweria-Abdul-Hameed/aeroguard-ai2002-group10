@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 29 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 30 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -731,7 +731,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Successfully verified summary.json generation across 6 models and 3 top-level blocks, 5 Markdown tables in reports/tables/, and RESULTS_NOTES.md with 14 factual bullets and 55 citations traceable to summary.json with zero mismatches; all 126 pytest tests and ruff linting passed cleanly.
 
-### [ ] T028a · Audit checkpoint 2 (Phases 3–4)
+### [x] T028a · Audit checkpoint 2 (Phases 3–4)
 - **Owner:** AGENT (run this chat with a stronger model if available) · **Target:** 22 Nov · **Depends on:** T028 ·
   **Priority:** Must
 - **Goal:** Re-verify the core model, calibration, decision and policy results before the app is built on them.
@@ -740,8 +740,8 @@
   `Select-String -Path aeroguard\*.py -Pattern "test"` and read every hit); re-derive 3 numbers of
   `reports/metrics/summary.json` with a short independent script (not the project's own `metrics.py`).
 - **Acceptance criteria:**
-  - [ ] Audit rows for T018–T028; test-set check documented; 3 numbers independently reproduced; gates pass.
-- **Completion note:**
+  - [x] Audit rows for T018–T028; test-set check documented; 3 numbers independently reproduced; gates pass.
+- **Completion note:** 11 Nov 2026 — Independent audit checkpoint 2 (T028a) verifies all 11 AGENT tasks in Phases 3–4 (T018–T028), confirming zero test-set misuse across aeroguard/*.py, exact independent reproduction of 4 summary metrics (RMSE 17.3194, coverage 0.8200, NASA sum 493.0772, policy wasted 16.1667), and zero defects with 126/126 pytest tests and ruff passing cleanly.
 
 ---
 
