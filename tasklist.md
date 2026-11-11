@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 13 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 14 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -389,7 +389,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Evaluation metrics module aeroguard/metrics.py implements all 10 SPEC §11/§13 functions accurately, passing all 7 tests in tests/test_metrics.py, all 49 tests in the full suite, and ruff with 0 findings.
 
-### [ ] T014 · Evaluation records and plotting helpers
+### [x] T014 · Evaluation records and plotting helpers
 - **Owner:** AGENT · **Target:** 15 Nov · **Depends on:** T013 · **Priority:** Must
 - **Goal:** Uniform metric records/JSON files and reusable figures for all models.
 - **Steps:**
@@ -405,12 +405,12 @@
   3. `tests/test_evaluation.py`: record keys and rounding; markdown table has header + n rows; pct formatting;
      plot functions create non-empty PNG files in tmp_path.
 - **Acceptance criteria:**
-  - [ ] Tests pass; helpers documented.
+  - [x] Tests pass; helpers documented.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_evaluation.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Evaluation record/table helpers in aeroguard/evaluation.py and headless Agg plotting helpers in aeroguard/plotting.py match T014 and SPEC §12, passing 5/5 task tests, 54/54 full-suite pytest tests, and ruff with 0 findings.
 
 ### [ ] T015 · Mean and Ridge baselines (`aeroguard/train_baselines.py`)
 - **Owner:** AGENT · **Target:** 15 Nov · **Depends on:** T011, T014 · **Priority:** Must

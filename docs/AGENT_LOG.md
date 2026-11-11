@@ -86,3 +86,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Evaluation metrics module aeroguard/metrics.py implements all 10 SPEC §11/§13 functions accurately, passing all 7 tests in tests/test_metrics.py, all 49 tests in the full suite, and ruff with 0 findings.
 - Build report: docs/runs/T013_build.md
 - Verification report: docs/runs/T013_verify.md
+
+## 11 Nov 2026 · T014 · Evaluation records and plotting helpers · DONE
+- Summary: Evaluation record/table helpers in aeroguard/evaluation.py and headless Agg plotting helpers in aeroguard/plotting.py match T014 and SPEC §12, passing 5/5 task tests, 54/54 full-suite pytest tests, and ruff with 0 findings.
+- Build report: docs/runs/T014_build.md
+- Verification report: docs/runs/T014_verify.md
