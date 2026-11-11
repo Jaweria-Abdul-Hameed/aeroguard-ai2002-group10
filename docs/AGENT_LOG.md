@@ -136,3 +136,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: MSE CNN ablation (cnn_mse, seed 42, best epoch 1/13) passes all checks with cnn.pt unchanged (SHA256 150742FA...6021), test_last RMSE cnn_quantile q50 17.3194 vs cnn_mse 22.1918 (delta +4.8724; val 18.7495, test_all 18.0597), 84/84 pytest passing, and ruff clean.
 - Build report: docs/runs/T022_build.md
 - Verification report: docs/runs/T022_verify.md
+
+## 11 Nov 2026 · T023 · Conformal calibration module (`aeroguard/calibration.py`) · DONE
+- Summary: Conformal calibration module (`aeroguard/calibration.py`) and 6 unit tests pass all checks (N(0,1) CQR coverage 0.7961 for both narrow [-0.5, 0.5] and wide [-3.0, 3.0] intervals, lower-quantile empirical rates 0.0457/0.0945/0.2530, 90/90 pytest tests passing, and ruff clean).
+- Build report: docs/runs/T023_build.md
+- Verification report: docs/runs/T023_verify.md

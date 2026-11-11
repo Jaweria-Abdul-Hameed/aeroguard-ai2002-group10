@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 23 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 24 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -607,7 +607,7 @@
 
 # Phase 4 · Uncertainty, decisions and cost
 
-### [ ] T023 · Conformal calibration module (`aeroguard/calibration.py`)
+### [x] T023 · Conformal calibration module (`aeroguard/calibration.py`)
 - **Owner:** AGENT · **Target:** 19 Nov · **Depends on:** T013 · **Priority:** Must
 - **Goal:** Two-sided CQR and one-sided lower-quantile shifts exactly as SPEC §9.
 - **Steps:**
@@ -618,12 +618,12 @@
      [−0.5, 0.5] → after CQR the eval coverage is 0.80 ± 0.02; too-wide interval [−3, 3] → s negative and coverage
      ≈ 0.80; lower shifts give P(y < q̃_τ) ≈ τ ± 0.02; outputs monotone; lo ≤ median ≤ hi always.
 - **Acceptance criteria:**
-  - [ ] Tests pass; formulas commented with references to SPEC §9 and Romano et al. (2019).
+  - [x] Tests pass; formulas commented with references to SPEC §9 and Romano et al. (2019).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_calibration.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Conformal calibration module (`aeroguard/calibration.py`) and 6 unit tests pass all checks (N(0,1) CQR coverage 0.7961 for both narrow [-0.5, 0.5] and wide [-3.0, 3.0] intervals, lower-quantile empirical rates 0.0457/0.0945/0.2530, 90/90 pytest tests passing, and ruff clean).
 
 ### [ ] T024 · Calibrate CNN and LightGBM intervals (`aeroguard/calibrate.py`)
 - **Owner:** AGENT · **Target:** 20 Nov · **Depends on:** T023, T021, T017 · **Priority:** Must
