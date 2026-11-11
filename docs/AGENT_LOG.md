@@ -141,3 +141,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Conformal calibration module (`aeroguard/calibration.py`) and 6 unit tests pass all checks (N(0,1) CQR coverage 0.7961 for both narrow [-0.5, 0.5] and wide [-3.0, 3.0] intervals, lower-quantile empirical rates 0.0457/0.0945/0.2530, 90/90 pytest tests passing, and ruff clean).
 - Build report: docs/runs/T023_build.md
 - Verification report: docs/runs/T023_verify.md
+
+## 11 Nov 2026 · T024 · Calibrate CNN and LightGBM intervals (`aeroguard/calibrate.py`) · DONE
+- Summary: CQR interval and lower-quantile calibration (`aeroguard/calibrate.py`) passes all verification checks on FD001 (`n_calib=3064`, CNN `s_interval=1.8597`, LightGBM `s_interval=2.2063`, `test_last` calibrated coverage `0.8600` for both models, 92/92 pytest tests passing, and ruff clean).
+- Build report: docs/runs/T024_build.md
+- Verification report: docs/runs/T024_verify.md

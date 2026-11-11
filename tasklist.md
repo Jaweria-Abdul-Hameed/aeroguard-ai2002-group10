@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 24 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 25 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -625,7 +625,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Conformal calibration module (`aeroguard/calibration.py`) and 6 unit tests pass all checks (N(0,1) CQR coverage 0.7961 for both narrow [-0.5, 0.5] and wide [-3.0, 3.0] intervals, lower-quantile empirical rates 0.0457/0.0945/0.2530, 90/90 pytest tests passing, and ruff clean).
 
-### [ ] T024 · Calibrate CNN and LightGBM intervals (`aeroguard/calibrate.py`)
+### [x] T024 · Calibrate CNN and LightGBM intervals (`aeroguard/calibrate.py`)
 - **Owner:** AGENT · **Target:** 20 Nov · **Depends on:** T023, T021, T017 · **Priority:** Must
 - **Goal:** Calibrated intervals and decision curve; before/after evidence.
 - **Steps:**
@@ -639,14 +639,14 @@
   3. Figures: `calibration_coverage_fd001.png` (grouped bars raw vs calibrated, both models, test_last and test_all,
      dashed line at 0.80); `quantile_reliability_fd001.png` (empirical vs nominal τ, diagonal reference).
 - **Acceptance criteria:**
-  - [ ] Both calibration files exist; JSON + 2 figures exist; test coverage (calibrated) reported honestly
+  - [x] Both calibration files exist; JSON + 2 figures exist; test coverage (calibrated) reported honestly
     (target 0.80; if far off, discuss engine-level correlation in the log notes).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.calibrate
   Get-Content models\fd001\calibration.json
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — CQR interval and lower-quantile calibration (`aeroguard/calibrate.py`) passes all verification checks on FD001 (`n_calib=3064`, CNN `s_interval=1.8597`, LightGBM `s_interval=2.2063`, `test_last` calibrated coverage `0.8600` for both models, 92/92 pytest tests passing, and ruff clean).
 
 ### [ ] T025 · Cost-aware decision rule (`aeroguard/decision.py`)
 - **Owner:** AGENT · **Target:** 20 Nov · **Depends on:** T003 · **Priority:** Must
