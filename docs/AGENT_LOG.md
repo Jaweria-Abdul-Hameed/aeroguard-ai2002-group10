@@ -201,3 +201,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: AeroGuard unified inference layer and high-level API in aeroguard/inference.py verified; 100-engine fleet prediction runs in 0.08 s (<< 3.0 s threshold), offline CNN test predictions reproduced within 0.00003 cycles (< 0.01 tolerance), and all 177 test suite tests and ruff lint pass cleanly.
 - Build report: docs/runs/T034_build.md
 - Verification report: docs/runs/T034_verify.md
+
+## 11 Nov 2026 · T035 · Sample input files (`scripts/make_samples.py`) · DONE
+- Summary: scripts/make_samples.py successfully generated 6 representative C-MAPSS sample CSVs and README.md in data/sample/, validated cleanly via validate_upload and AeroGuardPredictor at R=5.0, with 8 new unit tests passing and all global gates green.
+- Build report: docs/runs/T035_build.md
+- Verification report: docs/runs/T035_verify.md

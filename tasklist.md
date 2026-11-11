@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 36 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 37 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -887,7 +887,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — AeroGuard unified inference layer and high-level API in aeroguard/inference.py verified; 100-engine fleet prediction runs in 0.08 s (<< 3.0 s threshold), offline CNN test predictions reproduced within 0.00003 cycles (< 0.01 tolerance), and all 177 test suite tests and ruff lint pass cleanly.
 
-### [ ] T035 · Sample input files (`scripts/make_samples.py`)
+### [x] T035 · Sample input files (`scripts/make_samples.py`)
 - **Owner:** AGENT · **Target:** 26 Nov · **Depends on:** T034 · **Priority:** Must
 - **Goal:** Representative CSV inputs for the upload flow, demo and tests.
 - **Steps:**
@@ -899,13 +899,13 @@
   2. Run every sample through `validate_upload` + predictor and print the resulting action at R = 5; record the outcomes
      in `data/sample/README.md` (schema, purpose of each file, expected outcome — from the actual run).
 - **Acceptance criteria:**
-  - [ ] 6 files; malformed file produces errors, others validate; README documents actual outcomes.
+  - [x] 6 files; malformed file produces errors, others validate; README documents actual outcomes.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe scripts\make_samples.py
   Get-ChildItem data\sample | Select-Object Name, Length
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — scripts/make_samples.py successfully generated 6 representative C-MAPSS sample CSVs and README.md in data/sample/, validated cleanly via validate_upload and AeroGuardPredictor at R=5.0, with 8 new unit tests passing and all global gates green.
 
 ### [ ] T036 · App skeleton, sidebar, theme and AppTest harness
 - **Owner:** AGENT · **Target:** 26 Nov · **Depends on:** T034 · **Priority:** Must
