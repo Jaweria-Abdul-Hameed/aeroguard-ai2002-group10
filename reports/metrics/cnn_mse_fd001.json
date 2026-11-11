@@ -1,0 +1,45 @@
+{
+  "subset": "FD001",
+  "model": "cnn_mse",
+  "seed": 42,
+  "best_epoch": 1,
+  "val_loss": 0.0225,
+  "records": [
+    {
+      "model": "cnn_mse",
+      "subset": "FD001",
+      "split": "val",
+      "n": 3160,
+      "rmse": 18.7495,
+      "mae": 14.1399,
+      "nasa_score_sum": 30127.0363,
+      "nasa_score_mean": 9.5339,
+      "late_rate": 0.413
+    },
+    {
+      "model": "cnn_mse",
+      "subset": "FD001",
+      "split": "test_last",
+      "n": 100,
+      "rmse": 22.1918,
+      "mae": 16.4149,
+      "nasa_score_sum": 3152.8521,
+      "nasa_score_mean": 31.5285,
+      "late_rate": 0.62,
+      "rmse_uncapped": 23.0179
+    },
+    {
+      "model": "cnn_mse",
+      "subset": "FD001",
+      "split": "test_all",
+      "n": 13096,
+      "rmse": 18.0597,
+      "mae": 12.9186,
+      "nasa_score_sum": 294608.2368,
+      "nasa_score_mean": 22.496,
+      "late_rate": 0.3651,
+      "rmse_uncapped": 58.4606
+    }
+  ],
+  "created": "2026-11-11T07:09:18+00:00"
+}

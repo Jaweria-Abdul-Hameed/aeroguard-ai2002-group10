@@ -417,10 +417,15 @@ def test_run_train_cnn_persists_artifacts_and_selects_by_val_loss(
 def test_run_train_cnn_mse_does_not_overwrite_quantile_artifacts(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     x_tr, y_tr, x_va, y_va = _make_synthetic_windows(n_train=32, n_val=16)
     x_te = x_va[:6]
     y_te = y_va[:6]
+    y_te_uncapped = y_te + np.float32(15.0)
+    x_te_all = x_va[:10]
+    y_te_all = y_va[:10]
+    y_te_all_uncapped = y_te_all + np.float32(25.0)
 
     fake_prepared = SimpleNamespace(
         subset="FD001",
@@ -428,7 +433,8 @@ def test_run_train_cnn_mse_does_not_overwrite_quantile_artifacts(
         splits={
             "train": {"X": x_tr, "y": y_tr},
             "val": {"X": x_va, "y": y_va},
-            "test": {"X": x_te, "y": y_te, "y_uncapped": y_te},
+            "test": {"X": x_te, "y": y_te, "y_uncapped": y_te_uncapped},
+            "test_all": {"X": x_te_all, "y": y_te_all, "y_uncapped": y_te_all_uncapped},
         },
     )
     monkeypatch.setattr("aeroguard.train_cnn.build_standard_dataset", lambda **_: fake_prepared)
@@ -459,12 +465,67 @@ def test_run_train_cnn_mse_does_not_overwrite_quantile_artifacts(
     assert (model_dir / "cnn_mse.pt").is_file()
     assert (tmp_path / "metrics" / "cnn_mse_history_fd001.json").is_file()
     assert (tmp_path / "metrics" / "cnn_mse_seeds_fd001.json").is_file()
+    eval_path = tmp_path / "metrics" / "cnn_mse_fd001.json"
+    assert eval_path.is_file()
     assert (figures_dir / "cnn_mse_training_curves_fd001.png").is_file()
 
     metadata = json.loads((model_dir / "metadata.json").read_text(encoding="utf-8"))
     assert metadata["cnn_selected_seed"] == 2026
     assert metadata["cnn_mse_selected_seed"] == SEED
     assert result["aggregate"]["rmse"]["std"] == 0.0
+
+    loaded_mse, mse_cfg = load_cnn(model_dir / "cnn_mse.pt")
+    assert isinstance(loaded_mse, PointCNN)
+    assert mse_cfg["kind"] == "mse"
+    assert mse_cfg["seed"] == SEED
+
+    eval_payload = json.loads(eval_path.read_text(encoding="utf-8"))
+    assert eval_payload["subset"] == "FD001"
+    assert eval_payload["model"] == "cnn_mse"
+    assert eval_payload["seed"] == SEED
+    records = eval_payload["records"]
+    assert [rec["split"] for rec in records] == ["val", "test_last", "test_all"]
+    assert all(rec["model"] == "cnn_mse" for rec in records)
+
+    split_lookup = {
+        "val": (x_va, y_va, None),
+        "test_last": (x_te, y_te, y_te_uncapped),
+        "test_all": (x_te_all, y_te_all, y_te_all_uncapped),
+    }
+    for rec in records:
+        x_sp, y_sp, y_unc = split_lookup[rec["split"]]
+        preds_sp = predict_point(loaded_mse, x_sp)
+        expected_rmse = rmse(y_sp, preds_sp)
+        expected_mae = mae(y_sp, preds_sp)
+        expected_nasa = nasa_score_sum(y_sp, preds_sp)
+        expected_late = late_rate(y_sp, preds_sp)
+        assert rec["rmse"] == pytest.approx(round(expected_rmse, 4), abs=1e-4)
+        assert rec["mae"] == pytest.approx(round(expected_mae, 4), abs=1e-4)
+        assert rec["nasa_score_sum"] == pytest.approx(round(expected_nasa, 4), abs=1e-4)
+        assert rec["late_rate"] == pytest.approx(round(expected_late, 4), abs=1e-4)
+        assert "coverage" not in rec
+        assert "pinball" not in rec
+        if y_unc is not None:
+            assert rec["rmse_uncapped"] == pytest.approx(round(rmse(y_unc, preds_sp), 4), abs=1e-4)
+        else:
+            assert "rmse_uncapped" not in rec
+
+    # Verify CLI output prints MSE evaluation table and comparison line when cnn_fd001.json exists.
+    (tmp_path / "metrics" / "cnn_fd001.json").write_text(
+        json.dumps({"records": [{"model": "cnn_quantile", "split": "test_last", "rmse": 17.3194}]}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        "aeroguard.train_cnn.run_train_cnn",
+        lambda **_: {
+            **result,
+            "eval_metrics_path": str(eval_path),
+        },
+    )
+    assert main(["--subset", "FD001", "--kind", "mse", "--seeds", str(SEED)]) == 0
+    cli_out = capsys.readouterr().out
+    assert "Selected MSE CNN evaluation (FD001, seed=42):" in cli_out
+    assert "cnn_quantile q50 RMSE=17.3194 vs cnn_mse RMSE=" in cli_out
 
     with pytest.raises(ValueError, match="duplicates"):
         run_train_cnn(seeds=[SEED, SEED], max_epochs=1, no_save=True)

@@ -131,3 +131,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Full FD001 Quantile 1D-CNN evaluation passes all checks (`test_last` RMSE=17.3194, raw [q10, q90] coverage=0.8200, NASA sum=493.0772, 100-row CSV and 3 150-dpi figures verified; 84/84 pytest tests and ruff clean).
 - Build report: docs/runs/T021_build.md
 - Verification report: docs/runs/T021_verify.md
+
+## 11 Nov 2026 · T022 · Ablation: MSE-trained CNN · DONE
+- Summary: MSE CNN ablation (cnn_mse, seed 42, best epoch 1/13) passes all checks with cnn.pt unchanged (SHA256 150742FA...6021), test_last RMSE cnn_quantile q50 17.3194 vs cnn_mse 22.1918 (delta +4.8724; val 18.7495, test_all 18.0597), 84/84 pytest passing, and ruff clean.
+- Build report: docs/runs/T022_build.md
+- Verification report: docs/runs/T022_verify.md

@@ -101,5 +101,6 @@
   },
   "ridge_best_alpha": 0.1,
   "timestamp": "2026-11-11T06:20:48+00:00",
-  "cnn_selected_seed": 7
+  "cnn_selected_seed": 7,
+  "cnn_mse_selected_seed": 42
 }

@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 22 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 23 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -585,7 +585,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Full FD001 Quantile 1D-CNN evaluation passes all checks (`test_last` RMSE=17.3194, raw [q10, q90] coverage=0.8200, NASA sum=493.0772, 100-row CSV and 3 150-dpi figures verified; 84/84 pytest tests and ruff clean).
 
-### [ ] T022 · Ablation: MSE-trained CNN
+### [x] T022 · Ablation: MSE-trained CNN
 - **Owner:** AGENT · **Target:** 19 Nov · **Depends on:** T021 · **Priority:** Should
 - **Goal:** Show whether quantile training costs point accuracy (fallback model from the risk plan, SPEC M3m).
 - **Steps:**
@@ -594,14 +594,14 @@
   2. Evaluate on `val`, `test_last`, `test_all` → `reports/metrics/cnn_mse_fd001.json` (model id `cnn_mse`).
   3. Add a short comparison line to the log (quantile-q50 vs MSE RMSE on test_last).
 - **Acceptance criteria:**
-  - [ ] `cnn.pt` unchanged (compare file hash before/after with `Get-FileHash`); new JSON exists.
+  - [x] `cnn.pt` unchanged (compare file hash before/after with `Get-FileHash`); new JSON exists.
 - **Verify:**
   ```powershell
   Get-FileHash models\fd001\cnn.pt
   .\.venv\Scripts\python.exe -m aeroguard.train_cnn --subset FD001 --kind mse --seeds 42
   Get-FileHash models\fd001\cnn.pt
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — MSE CNN ablation (cnn_mse, seed 42, best epoch 1/13) passes all checks with cnn.pt unchanged (SHA256 150742FA...6021), test_last RMSE cnn_quantile q50 17.3194 vs cnn_mse 22.1918 (delta +4.8724; val 18.7495, test_all 18.0597), 84/84 pytest passing, and ruff clean.
 
 ---
 

@@ -50,6 +50,8 @@ from aeroguard.evaluation import (  # noqa: E402
 from aeroguard.metrics import coverage as compute_coverage  # noqa: E402
 from aeroguard.metrics import point_metrics  # noqa: E402
 from aeroguard.models.cnn import (  # noqa: E402
+    PointCNN,
+    load_cnn,
     predict_point,
     predict_quantiles,
     save_cnn,
@@ -57,6 +59,7 @@ from aeroguard.models.cnn import (  # noqa: E402
 )
 from aeroguard.utils import (  # noqa: E402
     ensure_dir,
+    load_json,
     round_floats,
     save_json,
     timestamp,
@@ -125,10 +128,42 @@ def _artifact_layout(
         "checkpoint_path": target_model_dir / "cnn_mse.pt",
         "history_path": target_metrics_dir / f"cnn_mse_history_{sub_lower}.json",
         "seeds_metrics_name": f"cnn_mse_seeds_{sub_lower}",
+        "eval_metrics_name": f"cnn_mse_{sub_lower}",
         "figure_path": target_figures_dir / f"cnn_mse_training_curves_{sub_lower}.png",
         "model_id": "cnn_mse",
         "metadata_seed_key": "cnn_mse_selected_seed",
     }
+
+
+def _evaluate_mse_splits(
+    model: PointCNN,
+    prepared: Any,
+    subset: str,
+    model_id: str,
+) -> list[dict[str, Any]]:
+    """Evaluate the selected MSE CNN checkpoint on ``val``, ``test_last``, and ``test_all``."""
+    eval_specs = (
+        ("val", "val", False),
+        ("test", "test_last", True),
+        ("test_all", "test_all", True),
+    )
+    records: list[dict[str, Any]] = []
+    for prepared_key, split_label, include_uncapped in eval_specs:
+        split_data = prepared.splits[prepared_key]
+        yhat = predict_point(model, split_data["X"])
+        y_true = split_data["y"]
+        y_uncapped = split_data["y_uncapped"] if include_uncapped else None
+        records.append(
+            make_record(
+                model=model_id,
+                subset=subset,
+                split=split_label,
+                y=y_true,
+                yhat=yhat,
+                y_uncapped=y_uncapped,
+            )
+        )
+    return records
 
 
 def _aggregate_seed_metrics(
@@ -373,7 +408,8 @@ def run_train_cnn(
     Returns:
         Dictionary containing training configuration, per-seed models and
         histories (``seed_runs``), ``best_seed``, ``elapsed_seconds``, and
-        (when ``no_save=False``) ``records``, ``aggregate``, and saved paths.
+        (when ``no_save=False``) ``records``, ``aggregate``, ``eval_records``
+        (for ``kind="mse"``), and saved paths.
 
     Raises:
         ValueError: If ``seeds`` is empty, contains duplicates, ``kind`` is
@@ -424,6 +460,7 @@ def run_train_cnn(
     best_seed = min(seed_list, key=lambda seed: seed_runs[seed]["best_val_loss"])
 
     records: list[dict[str, Any]] = []
+    eval_records: list[dict[str, Any]] = []
     aggregate: dict[str, dict[str, float]] = {}
     artifact_paths: dict[str, str] = {}
 
@@ -489,6 +526,37 @@ def run_train_cnn(
             )
             logger.info("Saved metrics JSON to %s", seeds_metrics_path)
 
+        eval_metrics_path: Path | None = None
+        if kind_norm == "mse":
+            eval_model, _ = load_cnn(checkpoint_path)
+            if not isinstance(eval_model, PointCNN):
+                raise ValueError(
+                    f"Expected a PointCNN checkpoint at {checkpoint_path}, "
+                    f"got {type(eval_model).__name__}."
+                )
+            eval_records = _evaluate_mse_splits(
+                model=eval_model,
+                prepared=prepared,
+                subset=subset,
+                model_id=layout["model_id"],
+            )
+            eval_payload: dict[str, Any] = {
+                "subset": subset,
+                "model": layout["model_id"],
+                "seed": int(best_seed),
+                "best_epoch": int(best_run["best_epoch"]),
+                "val_loss": round_floats(float(best_run["best_val_loss"])),
+                "records": eval_records,
+            }
+            if metrics_dir is None:
+                eval_metrics_path = save_metrics(layout["eval_metrics_name"], eval_payload)
+            else:
+                eval_metrics_path = save_json(
+                    {**eval_payload, "created": timestamp()},
+                    layout["metrics_dir"] / f"{layout['eval_metrics_name']}.json",
+                )
+                logger.info("Saved metrics JSON to %s", eval_metrics_path)
+
         figure_path = plot_training_curves(
             seed_runs,
             best_seed=best_seed,
@@ -503,6 +571,8 @@ def run_train_cnn(
             "seeds_metrics_path": str(seeds_metrics_path),
             "figure_path": str(figure_path),
         }
+        if eval_metrics_path is not None:
+            artifact_paths["eval_metrics_path"] = str(eval_metrics_path)
 
     elapsed = round(time.perf_counter() - t0, 4)
     return {
@@ -514,6 +584,7 @@ def run_train_cnn(
         "best_seed": best_seed,
         "seed_runs": seed_runs,
         "records": records,
+        "eval_records": eval_records,
         "aggregate": aggregate,
         "elapsed_seconds": elapsed,
         **artifact_paths,
@@ -655,11 +726,68 @@ def main(argv: Sequence[str] | None = None) -> int:
         for metric_name, stats in result["aggregate"].items():
             print(f"  {metric_name}: {stats['mean']:.4f} +/- {stats['std']:.4f}")
 
+    if result.get("eval_records"):
+        eval_md = records_to_markdown(
+            result["eval_records"],
+            columns=[
+                "model",
+                "split",
+                "n",
+                "rmse",
+                "mae",
+                "rmse_uncapped",
+                "nasa_score_sum",
+                "nasa_score_mean",
+                "late_rate",
+            ],
+            headers=[
+                "Model",
+                "Split",
+                "N",
+                "RMSE",
+                "MAE",
+                "RMSE (uncapped)",
+                "NASA Sum",
+                "NASA Mean",
+                "Late Rate",
+            ],
+            pct_columns=("late_rate",),
+        )
+        print(f"\nSelected MSE CNN evaluation ({result['subset']}, seed={best_seed}):")
+        print(eval_md)
+
     if "checkpoint_path" in result:
         print(f"\nSaved checkpoint: {result['checkpoint_path']}")
         print(f"Updated metadata: {result['metadata_path']}")
         print(f"Saved histories: {result['history_path']}")
         print(f"Saved seed metrics: {result['seeds_metrics_path']}")
+        if "eval_metrics_path" in result:
+            print(f"Saved evaluation metrics: {result['eval_metrics_path']}")
+            q_eval_path = (
+                Path(result["eval_metrics_path"]).parent
+                / f"cnn_{result['subset'].lower()}.json"
+            )
+            if q_eval_path.is_file() and result.get("eval_records"):
+                try:
+                    q_payload = load_json(q_eval_path)
+                    q_rec = next(
+                        rec
+                        for rec in q_payload.get("records", [])
+                        if rec.get("split") == "test_last"
+                    )
+                    m_rec = next(
+                        rec for rec in result["eval_records"] if rec.get("split") == "test_last"
+                    )
+                    q_rmse = float(q_rec["rmse"])
+                    m_rmse = float(m_rec["rmse"])
+                    diff = m_rmse - q_rmse
+                    print(
+                        f"\nComparison on test_last ({result['subset']}): "
+                        f"cnn_quantile q50 RMSE={q_rmse:.4f} vs cnn_mse RMSE={m_rmse:.4f} "
+                        f"(delta={diff:+.4f})"
+                    )
+                except (OSError, KeyError, TypeError, ValueError, StopIteration):
+                    pass
         print(f"Saved figure: {result['figure_path']}")
 
     return 0
