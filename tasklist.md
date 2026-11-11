@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 42 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 43 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1019,7 +1019,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — scripts/make_diagrams.py generated 3 publication-quality PNG diagrams (pipeline_diagram.png, cnn_architecture.png, decision_flow.png; all >= 1600 px wide at 150 dpi) with verified visual legibility, zero overlaps, and 201/201 pytest tests passing.
 
-### [ ] T041 · Tab 4 — How it works / About
+### [x] T041 · Tab 4 — How it works / About
 - **Owner:** AGENT · **Target:** 29 Nov · **Depends on:** T039, T040 · **Priority:** Must
 - **Goal:** Self-explanatory app for examiners.
 - **Steps:**
@@ -1028,12 +1028,12 @@
      team table parsed from `docs/TEAM.md` (fallback text if missing); course/version footer.
   2. AppTest for the tab.
 - **Acceptance criteria:**
-  - [ ] Renders with diagram and formulas; AppTests pass.
+  - [x] Renders with diagram and formulas; AppTests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_app.py -q
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Tab 4 (How It Works / About) successfully implemented with interactive diagrams, LaTeX mathematical derivations, SPEC §4 limitations, dynamic team parsing, and full AppTest verification (15/15 app tests and 203/203 global tests passing).
 
 ### [ ] T042 · Upload flow hardening and app input tests
 - **Owner:** AGENT · **Target:** 29 Nov · **Depends on:** T041 · **Priority:** Must

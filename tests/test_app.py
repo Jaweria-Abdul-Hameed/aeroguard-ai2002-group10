@@ -6,10 +6,13 @@ tab placeholders, and reusable presentation components per ``docs/SPEC.md`` §14
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from aeroguard.config import ACTION_COLORS, R_DEFAULT, R_MAX, ROOT
+from aeroguard.ui.about import FALLBACK_MEMBERS, FALLBACK_METADATA, load_team_info
 from aeroguard.ui.components import action_badge, fmt_interval
 from aeroguard.ui.sidebar import DISCLAIMER_TEXT
 
@@ -87,10 +90,10 @@ def test_app_test_harness_renders_and_updates_slider() -> None:
     ]
     assert tab_labels == expected_labels
 
-    # Tabs 1, 2, and 3 are implemented; placeholder info messages for remaining tabs are present
+    # All 4 tabs are implemented; placeholder info messages are gone
     info_texts = [info.value for info in at.info]
     assert not any("Coming in T039" in text for text in info_texts)
-    assert any("Coming in T041" in text for text in info_texts)
+    assert not any("Coming in T041" in text for text in info_texts)
 
     # Radios rendered (Tab 1 Telemetry Data Source, Tab 2 Fleet Telemetry Source)
     assert len(at.radio) >= 2
@@ -435,4 +438,82 @@ def test_performance_tab_graceful_missing_files(monkeypatch: pytest.MonkeyPatch)
     perf._render_policy_simulation(None)
     perf._render_cross_condition(None)
     perf._render_explainability(None)
+
+
+def test_about_tab_renders_all_sections_and_evidence() -> None:
+    """Verify Tab 4: How it works / About renders all sections, formulas, and diagrams."""
+    app_path = ROOT / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    assert not at.exception, f"App execution failed with exceptions: {at.exception}"
+
+    # Verify all 6 section subheaders are present
+    subheader_texts = [sh.value for sh in at.subheader]
+    expected_subheaders = [
+        "1. Problem Statement & Target Persona",
+        "2. End-to-End System Pipeline",
+        "3. How the Model Works (Quantile 1D-CNN)",
+        "4. Cost-Aware Maintenance Decision Rule",
+        "5. NASA C-MAPSS Dataset & Limitations (SPEC §4)",
+        "6. Project Team & Academic Credits",
+    ]
+    for expected in expected_subheaders:
+        assert any(expected in text for text in subheader_texts), f"Missing subheader: {expected}"
+
+    # Verify LaTeX formulas are rendered (tau*, decision thresholds,
+    # monotonic offsets, pinball loss, CQR)
+    assert len(at.latex) >= 5, f"Expected at least 5 latex formulas, got {len(at.latex)}"
+    latex_values = [lx.value for lx in at.latex]
+    assert any(r"\tau^*(R)" in val for val in latex_values), "Missing tau* formula"
+    assert any(r"\text{Action}" in val for val in latex_values), "Missing action thresholds formula"
+    assert any(r"q_{50} = m" in val for val in latex_values), "Missing monotonic head offset"
+    assert any(r"\mathcal{L}_\tau" in val for val in latex_values), "Missing pinball loss formula"
+    assert any("E_i" in val for val in latex_values), "Missing CQR calibration formula"
+
+    # Verify pipeline diagram is rendered
+    pipeline_images = [
+        img
+        for img in at.image
+        if img.proto.imgs and "pipeline" in img.proto.imgs[0].caption.lower()
+    ]
+    assert len(pipeline_images) >= 1, "Expected pipeline diagram to be rendered in about tab"
+
+    # Verify team members table rendered in dataframes
+    team_dfs = [
+        df.value
+        for df in at.dataframe
+        if "Name" in df.value.columns and "Roll number" in df.value.columns
+    ]
+    assert len(team_dfs) == 1, "Expected team members dataframe"
+    team_df = team_dfs[0]
+    names = team_df["Name"].tolist()
+    assert "Jaweria Abdul Hameed" in names
+    assert "Mohsin Khan" in names
+    assert "Abdul Rafay Jamil" in names
+
+    # Verify airworthiness disclaimer warning exists
+    warning_texts = [w.value for w in at.warning]
+    assert any("Airworthiness Disclaimer" in text for text in warning_texts)
+
+    # Verify footer caption exists
+    caption_texts = [c.value for c in at.caption]
+    assert any("AeroGuard v1.0.0" in text for text in caption_texts)
+    assert any("FAST-NUCES" in text for text in caption_texts)
+
+
+def test_about_tab_load_team_info_fallback(tmp_path: pytest.TempPathFactory) -> None:
+    """Verify load_team_info returns graceful fallback data when file is missing or corrupted."""
+    # 1. Non-existent path returns fallback
+    non_existent = Path("non/existent/path/TEAM.md")
+    meta, df = load_team_info(non_existent)
+    assert meta["Project"] == FALLBACK_METADATA["Project"]
+    assert len(df) == len(FALLBACK_MEMBERS)
+    assert df.loc[0, "Name"] == "Jaweria Abdul Hameed"
+
+    # 2. Corrupted file with no member table returns fallback
+    corrupt_file = Path(str(tmp_path)) / "corrupt_team.md"
+    corrupt_file.write_text("# Not a valid table\nJust plain text", encoding="utf-8")
+    meta_corrupt, df_corrupt = load_team_info(corrupt_file)
+    assert meta_corrupt["Group ID"] == "10"
+    assert len(df_corrupt) == len(FALLBACK_MEMBERS)
+
 

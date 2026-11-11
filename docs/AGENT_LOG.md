@@ -231,3 +231,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: scripts/make_diagrams.py generated 3 publication-quality PNG diagrams (pipeline_diagram.png, cnn_architecture.png, decision_flow.png; all >= 1600 px wide at 150 dpi) with verified visual legibility, zero overlaps, and 201/201 pytest tests passing.
 - Build report: docs/runs/T040_build.md
 - Verification report: docs/runs/T040_verify.md
+
+## 12 Nov 2026 · T041 · Tab 4 — How it works / About · DONE
+- Summary: Tab 4 (How It Works / About) successfully implemented with interactive diagrams, LaTeX mathematical derivations, SPEC §4 limitations, dynamic team parsing, and full AppTest verification (15/15 app tests and 203/203 global tests passing).
+- Build report: docs/runs/T041_build.md
+- Verification report: docs/runs/T041_verify.md
