@@ -206,3 +206,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: scripts/make_samples.py successfully generated 6 representative C-MAPSS sample CSVs and README.md in data/sample/, validated cleanly via validate_upload and AeroGuardPredictor at R=5.0, with 8 new unit tests passing and all global gates green.
 - Build report: docs/runs/T035_build.md
 - Verification report: docs/runs/T035_verify.md
+
+## 11 Nov 2026 · T036 · App skeleton, sidebar, theme and AppTest harness · DONE
+- Summary: Streamlit application skeleton, config.toml theme, sidebar controls, 4 tab placeholders, reusable HTML badge/interval components, and AppTest suite verified with 190 tests passing and clean ruff check.
+- Build report: docs/runs/T036_build.md
+- Verification report: docs/runs/T036_verify.md

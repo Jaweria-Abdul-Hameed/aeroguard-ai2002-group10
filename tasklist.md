@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 37 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 38 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -907,7 +907,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — scripts/make_samples.py successfully generated 6 representative C-MAPSS sample CSVs and README.md in data/sample/, validated cleanly via validate_upload and AeroGuardPredictor at R=5.0, with 8 new unit tests passing and all global gates green.
 
-### [ ] T036 · App skeleton, sidebar, theme and AppTest harness
+### [x] T036 · App skeleton, sidebar, theme and AppTest harness
 - **Owner:** AGENT · **Target:** 26 Nov · **Depends on:** T034 · **Priority:** Must
 - **Goal:** Running Streamlit app frame with the four tabs and global controls (SPEC §14).
 - **Steps:**
@@ -924,12 +924,12 @@
   4. `tests/test_app.py`: `AppTest.from_file("app.py", default_timeout=120).run()` → no exception, 4 tabs exist, slider
      exists with default 5; setting slider to 20 and rerunning raises no exception.
 - **Acceptance criteria:**
-  - [ ] AppTest passes; manual `streamlit run app.py` starts without errors (stop it afterwards).
+  - [x] AppTest passes; manual `streamlit run app.py` starts without errors (stop it afterwards).
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_app.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Streamlit application skeleton, config.toml theme, sidebar controls, 4 tab placeholders, reusable HTML badge/interval components, and AppTest suite verified with 190 tests passing and clean ruff check.
 
 ### [ ] T037 · Tab 1 — Engine Inspector
 - **Owner:** AGENT · **Target:** 27 Nov · **Depends on:** T036, T035 · **Priority:** Must
