@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 10 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 11 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -309,7 +309,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Vectorised tabular window feature extraction in `aeroguard/features.py` matches SPEC §7.6 and §13, extracts 56 feature-major summary columns across all 20,631 FD001 train windows in 0.1001 s (< 2 s), and passes all pytest (5/5 task tests, 37/37 full suite) and ruff checks.
 
-### [ ] T011 · Prepared dataset builder (`aeroguard/datasets.py`)
+### [x] T011 · Prepared dataset builder (`aeroguard/datasets.py`)
 - **Owner:** AGENT · **Target:** 14 Nov · **Depends on:** T010 · **Priority:** Must
 - **Goal:** One call that returns every split ready for modelling (standard track), shared by all training tasks.
 - **Steps:**
@@ -325,13 +325,13 @@
      std ≈ 1 (tolerance 1e-3) while val means are **not** forced to 0; `y` ≤ 125; `test` `y_uncapped` equals the RUL
      file values. Mark the dataset fixture `scope="module"` to keep tests fast.
 - **Acceptance criteria:**
-  - [ ] `build_standard_dataset()` runs in < 10 s; tests pass.
+  - [x] `build_standard_dataset()` runs in < 10 s; tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_datasets.py -q
   .\.venv\Scripts\python.exe -c "from aeroguard.datasets import build_standard_dataset as b; p=b(); print({k: v['X'].shape for k, v in p.splits.items()})"
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Prepared dataset builder in `aeroguard/datasets.py` (`PreparedData` and `build_standard_dataset`) matches SPEC §6, §7, and §13, runs in 0.2054 s (< 10 s) producing FD001 splits `train=(14407, 30, 14)`, `val=(3160, 30, 14)`, `calib=(3064, 30, 14)`, `test=(100, 30, 14)`, and `test_all=(13096, 30, 14)`, and passes all pytest (5/5 task tests, 42/42 full suite) and ruff gates.
 
 ### [ ] T012 · Exploratory data analysis and dataset documentation
 - **Owner:** AGENT · **Target:** 14 Nov · **Depends on:** T008 · **Priority:** Must

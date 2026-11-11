@@ -71,3 +71,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Vectorised tabular window feature extraction in `aeroguard/features.py` matches SPEC §7.6 and §13, extracts 56 feature-major summary columns across all 20,631 FD001 train windows in 0.1001 s (< 2 s), and passes all pytest (5/5 task tests, 37/37 full suite) and ruff checks.
 - Build report: docs/runs/T010_build.md
 - Verification report: docs/runs/T010_verify.md
+
+## 11 Nov 2026 · T011 · Prepared dataset builder (`aeroguard/datasets.py`) · DONE
+- Summary: Prepared dataset builder in `aeroguard/datasets.py` (`PreparedData` and `build_standard_dataset`) matches SPEC §6, §7, and §13, runs in 0.2054 s (< 10 s) producing FD001 splits `train=(14407, 30, 14)`, `val=(3160, 30, 14)`, `calib=(3064, 30, 14)`, `test=(100, 30, 14)`, and `test_all=(13096, 30, 14)`, and passes all pytest (5/5 task tests, 42/42 full suite) and ruff gates.
+- Build report: docs/runs/T011_build.md
+- Verification report: docs/runs/T011_verify.md
