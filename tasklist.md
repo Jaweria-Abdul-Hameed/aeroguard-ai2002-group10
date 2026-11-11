@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 33 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 34 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -815,7 +815,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Task T031 is verified; regime-aware Quantile 1D-CNN and LightGBM models trained on FD002 successfully resolve zero-shot collapse (FD002 CNN RMSE drops from 7563.06 to 16.96 cycles, LightGBM from 48.57 to 14.23 cycles) and generalise honestly to FD004 compound shift (CNN RMSE 38.66 cycles, LightGBM 22.32 cycles) with all 7 artifacts saved in models/fd002_regime/, 150-dpi dual-panel comparison figure generated, and global test gates passing (147 passed, ruff clean).
 
-### [ ] T032 · Explainability module (`aeroguard/explain.py`)
+### [x] T032 · Explainability module (`aeroguard/explain.py`)
 - **Owner:** AGENT · **Target:** 24 Nov · **Depends on:** T016, T021 · **Priority:** Must
 - **Goal:** SHAP for LightGBM, permutation importance and occlusion for the CNN (SPEC §11 explainability).
 - **Steps:**
@@ -825,12 +825,12 @@
      sums columns by sensor; permutation importance of an untrained CNN returns one value per sensor (finite);
      occlusion of a channel the model ignores (zero weights) gives ≈ 0 change.
 - **Acceptance criteria:**
-  - [ ] Tests pass in < 60 s.
+  - [x] Tests pass in < 60 s.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_explain.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Explainability module aeroguard/explain.py and unit test suite verified; all 6 behavioral tests pass in 3.55s and full test suite passes with 153 passing tests.
 
 ### [ ] T033 · Explainability report (`aeroguard/explain_report.py`)
 - **Owner:** AGENT · **Target:** 25 Nov · **Depends on:** T032 · **Priority:** Must

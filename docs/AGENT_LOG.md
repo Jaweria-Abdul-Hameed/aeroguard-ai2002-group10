@@ -186,3 +186,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Task T031 is verified; regime-aware Quantile 1D-CNN and LightGBM models trained on FD002 successfully resolve zero-shot collapse (FD002 CNN RMSE drops from 7563.06 to 16.96 cycles, LightGBM from 48.57 to 14.23 cycles) and generalise honestly to FD004 compound shift (CNN RMSE 38.66 cycles, LightGBM 22.32 cycles) with all 7 artifacts saved in models/fd002_regime/, 150-dpi dual-panel comparison figure generated, and global test gates passing (147 passed, ruff clean).
 - Build report: docs/runs/T031_build.md
 - Verification report: docs/runs/T031_verify.md
+
+## 11 Nov 2026 · T032 · Explainability module (`aeroguard/explain.py`) · DONE
+- Summary: Explainability module aeroguard/explain.py and unit test suite verified; all 6 behavioral tests pass in 3.55s and full test suite passes with 153 passing tests.
+- Build report: docs/runs/T032_build.md
+- Verification report: docs/runs/T032_verify.md
