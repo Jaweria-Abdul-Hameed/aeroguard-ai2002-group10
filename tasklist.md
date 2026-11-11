@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 19 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 20 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -512,7 +512,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — CNN architectures (`QuantileCNN` with 41447 params, `PointCNN` with 41057 params), `pinball_loss`, and CPU-safe checkpoint helpers in `aeroguard/models/cnn.py` match SPEC §8 and §13, passing all 8 tests in `tests/test_cnn.py` (`4.28s`), full `pytest -q` (`74 passed in 22.01s`), and `ruff check .` (`All checks passed!`).
 
-### [ ] T019 · CNN training loop and CLI (`aeroguard/train_cnn.py`)
+### [x] T019 · CNN training loop and CLI (`aeroguard/train_cnn.py`)
 - **Owner:** AGENT · **Target:** 17 Nov · **Depends on:** T018, T011 · **Priority:** Must
 - **Goal:** Reproducible training with early stopping, LR scheduling and history, verified by a smoke run.
 - **Steps:**
@@ -530,14 +530,14 @@
      extra test trains 1 epoch on `cuda` and checks the returned model is on CPU (skip with `pytest.mark.skipif` when
      no GPU).
 - **Acceptance criteria:**
-  - [ ] Smoke run works; tests pass; nothing written to `models/` by the smoke run.
+  - [x] Smoke run works; tests pass; nothing written to `models/` by the smoke run.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.train_cnn --seeds 42 --max-epochs 2 --no-save
   .\.venv\Scripts\python.exe -m pytest tests\test_train_cnn.py -q
   git status --short models
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — CNN training loop (`aeroguard/models/cnn.py`) and CLI (`aeroguard/train_cnn.py`) pass the 2-epoch FD001 smoke run (`device=cuda`, `seed=42`, `final_val_loss=0.035568`, `best_val_loss=0.035449`, nothing written to `models/`), all 6 tests in `tests/test_train_cnn.py`, and global gates (`80 passed`, `ruff` clean).
 
 ### [ ] T020 · Full CNN training on FD001 (3 seeds)
 - **Owner:** AGENT · **Target:** 18 Nov · **Depends on:** T019 · **Priority:** Must

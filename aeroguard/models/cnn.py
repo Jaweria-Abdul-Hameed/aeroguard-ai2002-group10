@@ -8,16 +8,20 @@ and §13, along with vectorised pinball loss and CPU-safe checkpoint helpers.
 from __future__ import annotations
 
 import logging
+import math
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.nn import functional
+from torch.utils.data import DataLoader, TensorDataset
 
-from aeroguard.config import QUANTILES
-from aeroguard.utils import ensure_dir
+from aeroguard.config import QUANTILES, RUL_CAP, SEED
+from aeroguard.utils import ensure_dir, get_device, set_seed
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +31,10 @@ __all__ = [
     "count_parameters",
     "load_cnn",
     "pinball_loss",
+    "predict_point",
+    "predict_quantiles",
     "save_cnn",
+    "train_cnn",
 ]
 
 
@@ -354,3 +361,408 @@ def load_cnn(path: str | Path) -> tuple[QuantileCNN | PointCNN, dict[str, Any]]:
     model.to("cpu")
     model.eval()
     return model, config
+
+
+def _validate_sequence_array(values: np.ndarray, name: str) -> np.ndarray:
+    """Validate and convert a 3D sequence window array to contiguous float32."""
+    arr = np.ascontiguousarray(values, dtype=np.float32)
+    if arr.ndim != 3:
+        raise ValueError(f"{name} must be a 3D array (N, W, F), got shape {arr.shape}.")
+    if arr.shape[0] < 1:
+        raise ValueError(f"{name} must contain at least one window, got shape {arr.shape}.")
+    if arr.shape[1] < 6:
+        raise ValueError(f"{name} window length W must be >= 6, got {arr.shape[1]}.")
+    if arr.shape[2] < 1:
+        raise ValueError(f"{name} feature count F must be >= 1, got {arr.shape[2]}.")
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must contain only finite values.")
+    return arr
+
+
+def _validate_targets_array(values: np.ndarray, expected_rows: int, name: str) -> np.ndarray:
+    """Validate and convert a 1D RUL target array to contiguous float32."""
+    arr = np.ascontiguousarray(values, dtype=np.float32)
+    if arr.ndim != 1:
+        raise ValueError(f"{name} must be a 1D array, got shape {arr.shape}.")
+    if arr.shape[0] != expected_rows:
+        raise ValueError(
+            f"Sample count mismatch for {name}: got {arr.shape[0]}, expected {expected_rows}."
+        )
+    if not np.all(np.isfinite(arr)):
+        raise ValueError(f"{name} must contain only finite values.")
+    return arr
+
+
+def train_cnn(
+    X_train: np.ndarray,  # noqa: N803
+    y_train: np.ndarray,
+    X_val: np.ndarray,  # noqa: N803
+    y_val: np.ndarray,
+    seed: int = SEED,
+    kind: str = "quantile",
+    max_epochs: int = 80,
+    batch_size: int = 256,
+    lr: float = 1e-3,
+    weight_decay: float = 1e-4,
+    lr_factor: float = 0.5,
+    lr_patience: int = 5,
+    early_stopping_patience: int = 12,
+    device: str | torch.device | None = None,
+) -> tuple[QuantileCNN | PointCNN, dict[str, Any]]:
+    """Train a quantile or MSE 1D-CNN with LR scheduling and early stopping.
+
+    Targets ``y_train`` and ``y_val`` are expected in cycles and scaled by
+    ``1 / RUL_CAP`` for training and loss evaluation. The best validation
+    checkpoint weights are restored and returned on CPU in evaluation mode.
+
+    Args:
+        X_train: Training windows of shape ``(N_train, W, F)``.
+        y_train: Training RUL targets in cycles of shape ``(N_train,)``.
+        X_val: Validation windows of shape ``(N_val, W, F)``.
+        y_val: Validation RUL targets in cycles of shape ``(N_val,)``.
+        seed: Random seed applied before model creation and shuffling.
+        kind: Model objective, either ``"quantile"`` (M3) or ``"mse"`` (M3m).
+        max_epochs: Maximum number of training epochs (default ``80``).
+        batch_size: Mini-batch size for training (default ``256``).
+        lr: Initial Adam learning rate (default ``1e-3``).
+        weight_decay: Adam L2 weight decay (default ``1e-4``).
+        lr_factor: Multiplicative factor for ``ReduceLROnPlateau`` (default ``0.5``).
+        lr_patience: Epochs without validation improvement before reducing LR
+            (default ``5``).
+        early_stopping_patience: Consecutive epochs without validation improvement
+            before stopping early (default ``12``).
+        device: Optional compute device override (``"cpu"``, ``"cuda"``, or
+            ``torch.device``). Defaults to :func:`aeroguard.utils.get_device`.
+
+    Returns:
+        Tuple ``(model, history)`` where ``model`` is on CPU in ``eval()`` mode
+        with the best validation weights restored, and ``history`` contains
+        per-epoch ``train_loss``, ``val_loss``, ``lr``, ``seconds`` lists plus
+        ``best_epoch``, ``best_val_loss``, ``epochs_ran``, ``device``, ``kind``,
+        and ``seed``.
+
+    Raises:
+        ValueError: If ``kind``, hyperparameters, or input shapes/values are invalid.
+        RuntimeError: If training fails to produce a finite validation loss.
+    """
+    kind_norm = str(kind).strip().lower()
+    if kind_norm not in ("quantile", "mse"):
+        raise ValueError(f"Unsupported CNN kind {kind!r}; expected 'quantile' or 'mse'.")
+    if max_epochs < 1:
+        raise ValueError(f"max_epochs must be >= 1, got {max_epochs}.")
+    if batch_size < 1:
+        raise ValueError(f"batch_size must be >= 1, got {batch_size}.")
+    if lr <= 0.0:
+        raise ValueError(f"lr must be > 0, got {lr}.")
+    if weight_decay < 0.0:
+        raise ValueError(f"weight_decay must be >= 0, got {weight_decay}.")
+    if lr_patience < 0:
+        raise ValueError(f"lr_patience must be >= 0, got {lr_patience}.")
+    if early_stopping_patience < 1:
+        raise ValueError(
+            f"early_stopping_patience must be >= 1, got {early_stopping_patience}."
+        )
+
+    x_tr = _validate_sequence_array(X_train, "X_train")
+    x_va = _validate_sequence_array(X_val, "X_val")
+    if x_va.shape[2] != x_tr.shape[2]:
+        raise ValueError(
+            f"Feature count mismatch: X_train has {x_tr.shape[2]}, X_val has {x_va.shape[2]}."
+        )
+    y_tr = _validate_targets_array(y_train, x_tr.shape[0], "y_train")
+    y_va = _validate_targets_array(y_val, x_va.shape[0], "y_val")
+
+    rul_scale = np.float32(RUL_CAP)
+    y_tr_scaled = y_tr / rul_scale
+    y_va_scaled = y_va / rul_scale
+
+    seed_int = int(seed)
+    set_seed(seed_int)
+    target_device = torch.device(device) if device else get_device()
+    logger.info(
+        "Training %s CNN on device=%s (seed=%d, n_train=%d, n_val=%d, max_epochs=%d)",
+        kind_norm,
+        target_device,
+        seed_int,
+        x_tr.shape[0],
+        x_va.shape[0],
+        max_epochs,
+    )
+
+    n_features = int(x_tr.shape[2])
+    model: QuantileCNN | PointCNN
+    if kind_norm == "quantile":
+        model = QuantileCNN(n_features=n_features, n_quantiles=len(QUANTILES))
+        taus_tensor: torch.Tensor | None = torch.tensor(
+            QUANTILES, device=target_device, dtype=torch.float32
+        )
+    else:
+        model = PointCNN(n_features=n_features)
+        taus_tensor = None
+    model.to(target_device)
+
+    use_pin_memory = target_device.type == "cuda"
+    cpu_generator = torch.Generator(device="cpu")
+    cpu_generator.manual_seed(seed_int)
+
+    train_dataset = TensorDataset(torch.from_numpy(x_tr), torch.from_numpy(y_tr_scaled))
+    val_dataset = TensorDataset(torch.from_numpy(x_va), torch.from_numpy(y_va_scaled))
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=batch_size,
+        shuffle=True,
+        generator=cpu_generator,
+        pin_memory=use_pin_memory,
+    )
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=max(batch_size, 1024),
+        shuffle=False,
+        pin_memory=use_pin_memory,
+    )
+
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer,
+        mode="min",
+        factor=lr_factor,
+        patience=lr_patience,
+    )
+
+    train_losses: list[float] = []
+    val_losses: list[float] = []
+    lrs: list[float] = []
+    seconds_list: list[float] = []
+
+    best_val_loss = float("inf")
+    best_epoch = 0
+    best_state_dict: dict[str, torch.Tensor] | None = None
+    epochs_no_improve = 0
+
+    for epoch in range(1, max_epochs + 1):
+        epoch_start = time.perf_counter()
+        current_lr = float(optimizer.param_groups[0]["lr"])
+
+        model.train()
+        train_loss_sum = 0.0
+        train_count = 0
+        for xb, yb in train_loader:
+            xb_dev = xb.to(target_device, non_blocking=use_pin_memory)
+            yb_dev = yb.to(target_device, non_blocking=use_pin_memory)
+            optimizer.zero_grad()
+            pred = model(xb_dev)
+            loss = (
+                pinball_loss(pred, yb_dev, taus_tensor)
+                if taus_tensor is not None
+                else functional.mse_loss(pred, yb_dev)
+            )
+            loss.backward()
+            optimizer.step()
+            batch_n = int(xb_dev.shape[0])
+            train_loss_sum += float(loss.detach().item()) * batch_n
+            train_count += batch_n
+
+        train_loss = train_loss_sum / float(train_count)
+
+        model.eval()
+        val_loss_sum = 0.0
+        val_count = 0
+        with torch.no_grad():
+            for xb, yb in val_loader:
+                xb_dev = xb.to(target_device, non_blocking=use_pin_memory)
+                yb_dev = yb.to(target_device, non_blocking=use_pin_memory)
+                pred = model(xb_dev)
+                loss = (
+                    pinball_loss(pred, yb_dev, taus_tensor)
+                    if taus_tensor is not None
+                    else functional.mse_loss(pred, yb_dev)
+                )
+                batch_n = int(xb_dev.shape[0])
+                val_loss_sum += float(loss.detach().item()) * batch_n
+                val_count += batch_n
+
+        val_loss = val_loss_sum / float(val_count)
+        elapsed = time.perf_counter() - epoch_start
+
+        train_losses.append(train_loss)
+        val_losses.append(val_loss)
+        lrs.append(current_lr)
+        seconds_list.append(elapsed)
+
+        logger.info(
+            "Seed %d | Epoch %02d/%02d | train_loss=%.6f | val_loss=%.6f | lr=%.2e | %.2fs",
+            seed_int,
+            epoch,
+            max_epochs,
+            train_loss,
+            val_loss,
+            current_lr,
+            elapsed,
+        )
+
+        if math.isfinite(val_loss) and val_loss < best_val_loss:
+            best_val_loss = val_loss
+            best_epoch = epoch
+            best_state_dict = {
+                key: tensor.detach().cpu().clone() for key, tensor in model.state_dict().items()
+            }
+            epochs_no_improve = 0
+        else:
+            epochs_no_improve += 1
+
+        scheduler.step(val_loss)
+        if epochs_no_improve >= early_stopping_patience:
+            logger.info(
+                "Early stopping for seed %d at epoch %d (best_epoch=%d, best_val_loss=%.6f)",
+                seed_int,
+                epoch,
+                best_epoch,
+                best_val_loss,
+            )
+            break
+
+    if best_state_dict is None:
+        raise RuntimeError("Training failed to produce a finite validation loss.")
+
+    model.to("cpu")
+    model.load_state_dict(best_state_dict)
+    model.eval()
+
+    history: dict[str, Any] = {
+        "train_loss": train_losses,
+        "val_loss": val_losses,
+        "lr": lrs,
+        "seconds": seconds_list,
+        "best_epoch": best_epoch,
+        "best_val_loss": best_val_loss,
+        "epochs_ran": len(train_losses),
+        "device": str(target_device),
+        "kind": kind_norm,
+        "seed": seed_int,
+    }
+    return model, history
+
+
+def _predict_cycles(
+    model: nn.Module,
+    X: np.ndarray,  # noqa: N803
+    batch_size: int = 1024,
+    device: str | torch.device | None = None,
+) -> np.ndarray:
+    """Run batched forward inference and convert scaled predictions back to cycles."""
+    if batch_size < 1:
+        raise ValueError(f"batch_size must be >= 1, got {batch_size}.")
+
+    x_arr = np.ascontiguousarray(X, dtype=np.float32)
+    if x_arr.ndim != 3:
+        raise ValueError(f"X must be a 3D array (N, W, F), got shape {x_arr.shape}.")
+    if x_arr.shape[1] < 6:
+        raise ValueError(f"X window length W must be >= 6, got {x_arr.shape[1]}.")
+    if hasattr(model, "n_features") and x_arr.shape[2] != int(model.n_features):
+        raise ValueError(
+            f"Expected {model.n_features} features in last dimension, got {x_arr.shape[2]}."
+        )
+    if not np.all(np.isfinite(x_arr)):
+        raise ValueError("X must contain only finite values.")
+
+    orig_device = next((param.device for param in model.parameters()), torch.device("cpu"))
+    target_device = torch.device(device) if device else orig_device
+    was_training = model.training
+
+    try:
+        if target_device != orig_device:
+            model.to(target_device)
+        model.eval()
+        outputs: list[np.ndarray] = []
+        with torch.no_grad():
+            for start in range(0, x_arr.shape[0], batch_size):
+                xb = torch.from_numpy(x_arr[start : start + batch_size]).to(target_device)
+                pred_cycles = model(xb) * float(RUL_CAP)
+                outputs.append(pred_cycles.detach().cpu().numpy())
+    finally:
+        if target_device != orig_device:
+            model.to(orig_device)
+        model.train(was_training)
+
+    return np.concatenate(outputs, axis=0)
+
+
+def predict_quantiles(
+    model: QuantileCNN,
+    X: np.ndarray,  # noqa: N803
+    batch_size: int = 1024,
+    device: str | torch.device | None = None,
+) -> np.ndarray:
+    """Predict RUL quantiles in flight cycles for sequence windows ``X``.
+
+    Args:
+        model: Trained :class:`QuantileCNN` model.
+        X: Input windows of shape ``(N, W, F)``.
+        batch_size: Inference batch size (default ``1024``).
+        device: Optional inference device override. Defaults to ``model``'s
+            current device (typically CPU).
+
+    Returns:
+        NumPy array of shape ``(N, K)`` in cycles.
+
+    Raises:
+        ValueError: If ``X`` is invalid or ``model`` does not emit 2D quantile
+            outputs.
+    """
+    x_arr = np.asarray(X)
+    if x_arr.ndim == 3 and x_arr.shape[0] == 0:
+        if x_arr.shape[1] < 6:
+            raise ValueError(f"X window length W must be >= 6, got {x_arr.shape[1]}.")
+        if hasattr(model, "n_features") and x_arr.shape[2] != int(model.n_features):
+            raise ValueError(
+                f"Expected {model.n_features} features in last dimension, got {x_arr.shape[2]}."
+            )
+        n_quantiles = int(getattr(model, "n_quantiles", len(QUANTILES)))
+        return np.empty((0, n_quantiles), dtype=np.float32)
+
+    preds = _predict_cycles(model, X, batch_size=batch_size, device=device)
+    if preds.ndim != 2:
+        raise ValueError(
+            f"predict_quantiles expected 2D model output (N, K), got shape {preds.shape}."
+        )
+    return preds
+
+
+def predict_point(
+    model: PointCNN,
+    X: np.ndarray,  # noqa: N803
+    batch_size: int = 1024,
+    device: str | torch.device | None = None,
+) -> np.ndarray:
+    """Predict point RUL estimates in flight cycles for sequence windows ``X``.
+
+    Args:
+        model: Trained :class:`PointCNN` model.
+        X: Input windows of shape ``(N, W, F)``.
+        batch_size: Inference batch size (default ``1024``).
+        device: Optional inference device override. Defaults to ``model``'s
+            current device (typically CPU).
+
+    Returns:
+        1D NumPy array of shape ``(N,)`` in cycles.
+
+    Raises:
+        ValueError: If ``X`` is invalid or ``model`` does not emit 1D point
+            outputs.
+    """
+    x_arr = np.asarray(X)
+    if x_arr.ndim == 3 and x_arr.shape[0] == 0:
+        if x_arr.shape[1] < 6:
+            raise ValueError(f"X window length W must be >= 6, got {x_arr.shape[1]}.")
+        if hasattr(model, "n_features") and x_arr.shape[2] != int(model.n_features):
+            raise ValueError(
+                f"Expected {model.n_features} features in last dimension, got {x_arr.shape[2]}."
+            )
+        return np.empty((0,), dtype=np.float32)
+
+    preds = _predict_cycles(model, X, batch_size=batch_size, device=device)
+    if preds.ndim != 1:
+        raise ValueError(
+            f"predict_point expected 1D model output (N,), got shape {preds.shape}."
+        )
+    return preds

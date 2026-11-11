@@ -116,3 +116,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: CNN architectures (`QuantileCNN` with 41447 params, `PointCNN` with 41057 params), `pinball_loss`, and CPU-safe checkpoint helpers in `aeroguard/models/cnn.py` match SPEC §8 and §13, passing all 8 tests in `tests/test_cnn.py` (`4.28s`), full `pytest -q` (`74 passed in 22.01s`), and `ruff check .` (`All checks passed!`).
 - Build report: docs/runs/T018_build.md
 - Verification report: docs/runs/T018_verify.md
+
+## 11 Nov 2026 · T019 · CNN training loop and CLI (`aeroguard/train_cnn.py`) · DONE
+- Summary: CNN training loop (`aeroguard/models/cnn.py`) and CLI (`aeroguard/train_cnn.py`) pass the 2-epoch FD001 smoke run (`device=cuda`, `seed=42`, `final_val_loss=0.035568`, `best_val_loss=0.035449`, nothing written to `models/`), all 6 tests in `tests/test_train_cnn.py`, and global gates (`80 passed`, `ruff` clean).
+- Build report: docs/runs/T019_build.md
+- Verification report: docs/runs/T019_verify.md
