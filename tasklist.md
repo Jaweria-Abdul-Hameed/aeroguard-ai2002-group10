@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 30 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 31 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -747,7 +747,7 @@
 
 # Phase 5 · Stress tests & explainability
 
-### [ ] T029 · Cross-condition X1: zero-shot transfer (`aeroguard/cross_condition.py`)
+### [x] T029 · Cross-condition X1: zero-shot transfer (`aeroguard/cross_condition.py`)
 - **Owner:** AGENT · **Target:** 22 Nov · **Depends on:** T028 · **Priority:** Must
 - **Goal:** Document how FD001-trained models break on unseen conditions/fault modes (SPEC §11 X1).
 - **Steps:**
@@ -759,12 +759,12 @@
      `domain_shift_sensor11.png` (histograms of standardised sensor_11 for FD001 vs FD002 test, showing the shift).
   3. Add bullets to `reports/tables/RESULTS_NOTES.md` under a "Cross-condition" heading (numbers from JSON).
 - **Acceptance criteria:**
-  - [ ] JSON + 2 figures; results reported honestly even if catastrophic.
+  - [x] JSON + 2 figures; results reported honestly even if catastrophic.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m aeroguard.cross_condition
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Verified cross-condition zero-shot transfer evaluation (SPEC §11 X1) across FD001-FD004 with honest reporting of operating regime collapse (FD002 CNN RMSE 7563.06 cycles vs. FD001 17.32 cycles, LightGBM 48.57 cycles vs. 13.30 cycles), valid metrics JSON, two 150-dpi figures, RESULTS_NOTES.md updates, and 132/132 passing tests.
 
 ### [ ] T030 · Operating-regime clustering (`aeroguard/regime.py`)
 - **Owner:** AGENT · **Target:** 23 Nov · **Depends on:** T011 · **Priority:** Must
