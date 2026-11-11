@@ -61,3 +61,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Engine-level split utilities in aeroguard/data.py match SPEC §6 and §13, persisted splits_fd001.json (70/15/15) and splits_fd002.json (182/39/39) are verified on disk and trackable in git, and all 26 pytest tests (6 in tests/test_splits.py) and ruff checks pass.
 - Build report: docs/runs/T008_build.md
 - Verification report: docs/runs/T008_verify.md
+
+## 11 Nov 2026 · T009 · Scaling and sliding windows (`aeroguard/preprocessing.py`) · DONE
+- Summary: Scaling and per-engine vectorised sliding-window preprocessing in `aeroguard/preprocessing.py` matches SPEC §7 and §13, builds all 20,631 FD001 train windows of shape `(20631, 30, 14)` (`float32`) in 0.0512 s (< 5 s), and passes all pytest (6/6 task tests, 32/32 full suite) and ruff checks.
+- Build report: docs/runs/T009_build.md
+- Verification report: docs/runs/T009_verify.md

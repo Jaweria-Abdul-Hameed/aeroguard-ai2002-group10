@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 8 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 9 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -267,7 +267,7 @@
   ```
 - **Completion note:** 11 Nov 2026 — Engine-level split utilities in aeroguard/data.py match SPEC §6 and §13, persisted splits_fd001.json (70/15/15) and splits_fd002.json (182/39/39) are verified on disk and trackable in git, and all 26 pytest tests (6 in tests/test_splits.py) and ruff checks pass.
 
-### [ ] T009 · Scaling and sliding windows (`aeroguard/preprocessing.py`)
+### [x] T009 · Scaling and sliding windows (`aeroguard/preprocessing.py`)
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T008 · **Priority:** Must
 - **Goal:** Implement SPEC §7 items 3 and 5.
 - **Steps:**
@@ -284,12 +284,12 @@
      (c) windows never mix engines (two toy engines); (d) FD001 train all-cycle windows count == number of rows;
      (e) `last_only` count == number of engines and its window ends at the last cycle; (f) dtype float32.
 - **Acceptance criteria:**
-  - [ ] Building FD001 train windows takes < 5 s; tests pass.
+  - [x] Building FD001 train windows takes < 5 s; tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest tests\test_preprocessing.py -q
   ```
-- **Completion note:**
+- **Completion note:** 11 Nov 2026 — Scaling and per-engine vectorised sliding-window preprocessing in `aeroguard/preprocessing.py` matches SPEC §7 and §13, builds all 20,631 FD001 train windows of shape `(20631, 30, 14)` (`float32`) in 0.0512 s (< 5 s), and passes all pytest (6/6 task tests, 32/32 full suite) and ruff checks.
 
 ### [ ] T010 · Tabular window features (`aeroguard/features.py`)
 - **Owner:** AGENT · **Target:** 13 Nov · **Depends on:** T009 · **Priority:** Must
