@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 54 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 55 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1247,7 +1247,7 @@
   - [x] All algorithms explained with input → output → how it supports the decision; formulas match SPEC.
 - **Completion note:** 12 Nov 2026 — Round-2 fixes resolve all eight Round-1 findings in report/report_template.md Part 2 (3,168 words across Sections 7-10), preserving Part 1 byte-identical to HEAD with 0/35 unresolved placeholders, clean Pandoc 3.9 HTML/DOCX builds, 232 passing tests, and clean ruff gates.
 
-### [ ] T052 · Report template, part 3 — testing, results, discussion, limitations, conclusion
+### [x] T052 · Report template, part 3 — testing, results, discussion, limitations, conclusion
 - **Owner:** AGENT · **Target:** 03 Dec · **Depends on:** T051, T045, T049 · **Priority:** Must
 - **Steps:** add 11 Testing (unit/app/scenario/reproducibility from `docs/TEST_EVIDENCE.md`, counts, coverage),
   12 Results — quantitative (tables via `{{table:...}}`, figures) and qualitative (screenshots with captions, an example
@@ -1257,8 +1257,8 @@
   (SPEC §16), B how to run, C team contributions (from TEAM.md), D statement on tools used (libraries and AI coding
   assistants used under the team's supervision, stated plainly and honestly).
 - **Acceptance criteria:**
-  - [ ] Complete report source; total ≈ 6000–9000 words; no invented numbers.
-- **Completion note:**
+  - [x] Complete report source; total ≈ 6000–9000 words; no invented numbers.
+- **Completion note:** 12 Nov 2026 — Complete report template verified with all 15 sections, IEEE references, and Appendices A-D totaling 8,979 raw words (2,588 words in Part 3) with zero invented numbers, all 39 figures and 5 tables valid, all 253 placeholders resolved, and clean test/lint gates (232 passed, ruff clean).
 
 ### [ ] T053 · Report builder (`report/build_report.py`) → DOCX
 - **Owner:** AGENT · **Target:** 03 Dec · **Depends on:** T052 · **Priority:** Must

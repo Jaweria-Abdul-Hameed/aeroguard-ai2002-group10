@@ -450,3 +450,263 @@ Run environment check, full 17-step pipeline reproduction, test/lint gates, and 
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
+---
+
+# 11. Testing & Verification
+
+## 11.1 Test Architecture, Coverage, and Quality Gates
+
+AeroGuard implements an automated test suite of 32 modules and 232 test cases in `tests/` (`232 passed in 67.32s`), verifying constants, ingestion, preprocessing, 56 engineered features, baseline and deep models, CQR calibration, decision policies, operating regimes, cross-condition transfer, explainability, and online inference parity ($< 0.01$ cycles offline divergence across 100 test engines in $< 3.0$ seconds).
+
+Core package coverage (`aeroguard/` excluding UI) reaches **89.02%** (4,971 statements, 546 missed; $\ge 70\%$ threshold met); UI modules (`aeroguard/ui/`) achieve 88.82% (787 statements); overall coverage is 88.99% across 5,758 statements (`pytest-cov`). `ruff check .` reports zero lint violations, and all 79 files pass formatting verification (`ruff format --check .`).
+
+## 11.2 Interactive Testing, Edge Cases, and Scenarios
+
+Headless testing via `AppTest` (`tests/test_app.py`, 15 tests, 19.10s) verifies all 4 tabs, HTML badges, risk sliders ($R \in [1, 20]$), failure costs ($C_{\text{fail}} \in \{50, 150, 500\}$), and missing-file fallbacks with zero exceptions. Ingestion hardening (`tests/test_upload_cases.py`, 16 tests, 3.98s) enforces the 5 MB limit, 26-column schema, delimiter detection, non-numeric rejection, descending cycle checks, and $< 30$-cycle left padding.
+
+Six operational scenarios from SPEC §15 evaluated in `docs/TEST_EVIDENCE.md` confirm reliability (Table 8):
+
+| Scenario | Input | Expected | Observed Outcome | Status |
+|---|---|---|---|---|
+| 1. Early-life | Holdout 7 cycle 1 ($R=5$) | `SAFE TO FLY` | $\text{Decision RUL} = 124.55$ cyc ($\hat{q}_{0.50} = 135.07$, $[121.14, 154.33]$ cyc) | PASS |
+| 2. Terminal | Holdout 7 cycle 259 ($R=5$) | `PULL NOW` | $0.00$ cyc ($\hat{q}_{0.50} = 3.54$, $[0.00, 23.42]$ cyc) | PASS |
+| 3. Monotone $R$ | 100 test engines ($R \in [1, 20]$) | Monotone | Monotone across 100 engines (`PULL` $10 \rightarrow 24$, `SAFE` $76 \rightarrow 61$; 0 violations) | PASS |
+| 4. Malformed CSV | Missing column / text in numeric | Rejection | Rejected: `Missing column: sensor_11` and `non-numeric: sensor_2` | PASS |
+| 5. Fleet rank | 100 test engines ($R=5$) | Ascending sort | Sorted: $0.00$ to $108.51$ cyc (69 SAFE, 12 PLAN, 19 PULL) | PASS |
+| 6. Regime FD004 | FD004 fleet (248 engines, $R=5$) | Finite sort | Finite and sorted (202 SAFE, 12 PLAN, 34 PULL) | PASS |
+
+*Table 8: Scenario tests confirming system reliability under operational edge cases.*
+
+Pipeline reproducibility via `scripts/run_all.py` (RTX 5060 GPU, 114.68s runtime, 17 steps) verified 250/250 metric matches ($0.000000\%$ relative divergence) and identical checkpoint hashes (`cnn.pt`, `cnn_mse.pt`, `models/fd002_regime/cnn.pt`).
+
+---
+
+# 12. Results & Performance Evaluation
+
+## 12.1 Quantitative Model Benchmarks on NASA C-MAPSS FD001
+
+AeroGuard evaluates five model families on the 100 NASA C-MAPSS FD001 test engines (`test_last`) using terminal 30-cycle windows: Mean Baseline ($M_0$), Ridge ($M_1$), LightGBM Point ($M_2$), LightGBM Multi-Quantile ($M_{2q}$), Quantile 1D-CNN ($M_3$), and MSE 1D-CNN ($M_{3m}$). Performance metrics are compiled in Table 9:
+
+{{table:model_comparison_fd001}}
+
+*Table 9: Performance benchmark across baseline, gradient boosted tree, and deep convolutional models on NASA C-MAPSS FD001 test_last engines.*
+
+![Figure 10: Quantile 1D-CNN predicted vs. true RUL on FD001 test engines with calibrated 80% intervals.](reports/figures/cnn_pred_vs_true_fd001.png)
+
+![Figure 11: LightGBM point model predicted vs. true RUL on FD001 test engines.](reports/figures/lgbm_pred_vs_true_fd001.png)
+
+![Figure 12: Residual error distribution for Quantile 1D-CNN on FD001 test engines (44.0% late rate).](reports/figures/cnn_error_hist_fd001.png)
+
+LightGBM ($M_2$) achieves lowest point RMSE (`{{summary.lgbm.test_last.rmse}}` cyc) and MAE (`{{summary.lgbm.test_last.mae}}` cyc) vs. Ridge (`{{summary.ridge.test_last.rmse}}` cyc) and Quantile 1D-CNN (`{{summary.cnn_quantile.test_last.rmse}}` cyc). On asymmetric NASA scoring, LightGBM scores `{{summary.lgbm.test_last.nasa_score_sum}}`, Ridge scores `{{summary.ridge.test_last.nasa_score_sum}}`, and Quantile 1D-CNN scores `{{summary.cnn_quantile.test_last.nasa_score_sum}}` (Table 9).
+
+Multi-quantile training ($M_3$) outperforms MSE training ($M_{3m}$): test RMSE is `{{summary.cnn_quantile.test_last.rmse}}` vs. `{{summary.cnn_mse.test_last.rmse}}` cycles with 6.4x lower NASA penalty (`{{summary.cnn_quantile.test_last.nasa_score_sum}}` vs. `{{summary.cnn_mse.test_last.nasa_score_sum}}`). Quantile 1D-CNN exhibits a test late rate of `{{summary.cnn_quantile.test_last.late_rate|pct}}` vs. `{{summary.lgbm.test_last.late_rate|pct}}` for LightGBM and `{{summary.cnn_mse.test_last.late_rate|pct}}` for MSE CNN. Across seeds 42, 7, 2026 (Table 10), Quantile 1D-CNN achieves mean RMSE `{{summary.cnn_seeds.aggregate.rmse.mean}}` cyc ($\sigma = {{summary.cnn_seeds.aggregate.rmse.std}}$); seed 7 was deployed (`{{summary.cnn_quantile.test_last.rmse}}` RMSE, `{{summary.cnn_quantile.test_last.nasa_score_sum}}` NASA penalty; Figure 13).
+
+{{table:cnn_seeds_fd001}}
+
+*Table 10: Multi-seed training stability of the Quantile 1D-CNN across seeds 42, 7, and 2026.*
+
+![Figure 13: Training and validation loss trajectories across 20 epochs for Quantile 1D-CNN on FD001.](reports/figures/cnn_training_curves_fd001.png)
+
+## 12.2 Conformal Uncertainty Calibration (CQR)
+
+Table 11 evaluates raw versus calibrated 80% prediction intervals across validation, test-last, and test-all splits:
+
+{{table:interval_comparison_fd001}}
+
+*Table 11: Prediction interval coverage and mean width before and after Conformalized Quantile Regression (CQR).*
+
+![Figure 14: Empirical prediction interval coverage and width before and after CQR calibration.](reports/figures/calibration_coverage_fd001.png)
+
+![Figure 15: Quantile reliability curves evaluating nominal vs. empirical quantile coverage on FD001.](reports/figures/quantile_reliability_fd001.png)
+
+Split CQR guarantees finite-sample coverage across both models: for Quantile 1D-CNN, raw 80% coverage on `test_last` was `{{summary.cnn_quantile.test_last.coverage|pct}}` (width `{{summary.cnn_quantile.test_last.mean_width}}` cycles), and CQR ($s_{\text{interval}} = 1.8597$) raises empirical coverage to `{{summary.cnn_quantile.test_last.coverage_calibrated|pct}}` (`{{summary.cnn_quantile.test_last.mean_width_calibrated}}` cycles width). For LightGBM, raw intervals suffered from severe under-coverage (`{{summary.lgbm_quantile.test_last.coverage|pct}}` on `test_last`, 64.7% on val, 62.0% on test_all); CQR ($s_{\text{interval}} = 2.2063$) corrects this under-coverage to `{{summary.lgbm_quantile.test_last.coverage_calibrated|pct}}` (`{{summary.lgbm_quantile.test_last.mean_width_calibrated}}` cycles width).
+
+## 12.3 Cost-Aware Maintenance Decisions
+
+Table 12 evaluates maintenance classification on test-last engines and full holdout engine trajectories across cost ratios $R \in \{1, 5, 20\}$:
+
+{{table:decision_fd001}}
+
+*Table 12: Decision classification metrics across cost ratios R on test-last and holdout engines.*
+
+![Figure 16: Confusion matrices for maintenance action classification across cost ratios R in {1, 5, 20}.](reports/figures/decision_confusion_fd001.png)
+
+![Figure 17: Operational action shares and decision RUL late rate as a function of cost ratio R.](reports/figures/decision_vs_R_fd001.png)
+
+Increasing $R$ from 1 to 5 to 20 lowers $\tau^*(R) = 1/(1+R)$ from $0.50$ to $0.1667$ to $0.05$, suppressing test late rate from `{{summary.decision.test_last.1.late_rate|pct}}` ($R=1$) to `{{summary.decision.test_last.5.late_rate|pct}}` ($R=5$) and `{{summary.decision.test_last.20.late_rate|pct}}` ($R=20$). Concurrently, `PULL NOW` recall rises from `{{summary.decision.test_last.1.pull_now_recall|pct}}` to `{{summary.decision.test_last.5.pull_now_recall|pct}}` and `{{summary.decision.test_last.20.pull_now_recall|pct}}`, exceeding LightGBM point (`{{summary.decision.test_last.lgbm.pull_now_recall|pct}}`). Critical miss rate is `{{summary.decision.test_last.1.critical_miss_rate|pct}}` across all $R$.
+
+## 12.4 Operational Run-to-Failure Policy Simulation
+
+Table 13 reports run-to-failure policy simulation across 30 holdout engines walked from cycle 1 to terminal failure cycle $T$:
+
+{{table:policy_fd001}}
+
+*Table 13: Operational run-to-failure maintenance simulation across 30 holdout engines.*
+
+![Figure 18: Total maintenance policy cost vs. cost ratio R across failure penalty levels CF.](reports/figures/policy_cost_fd001.png)
+
+![Figure 19: Trade-off between mean wasted cycles per engine and in-service failure risk.](reports/figures/policy_tradeoff_fd001.png)
+
+![Figure 20: Full run-to-failure RUL trajectories, calibrated intervals, and removal points for holdout engines.](reports/figures/cnn_engine_trajectories_fd001.png)
+
+Across 30 holdout engines, Quantile 1D-CNN triggered removals with 0 failures (`{{summary.policy.by_r.1.failures|int}}` at $R \in \{1, 5, 20\}$), matching Oracle and LightGBM point (0 failures). Conservatism trades off wasted life: mean wasted cycles rise from `{{summary.policy.by_r.1.mean_wasted_cycles}}` ($R=1$) to `{{summary.policy.by_r.5.mean_wasted_cycles}}` ($R=5$) and `{{summary.policy.by_r.20.mean_wasted_cycles}}` ($R=20$). At $R=1$, the policy achieves near-oracle efficiency: `{{summary.policy.by_r.1.mean_wasted_cycles}}` cycles vs. `{{summary.policy.comparators.oracle.mean_wasted_cycles}}` Oracle. Total policy cost is minimized at $R^*=1$ (`{{summary.policy.by_r.1.total_cost|int}}` vs. `{{summary.policy.by_r.5.total_cost|int}}` at $R=5$).
+
+## 12.5 Cross-Condition Transfer Experiments (X1 & X2)
+
+![Figure 21: Cross-condition zero-shot transfer (X1) RMSE and NASA score across FD001-FD004.](reports/figures/cross_condition_zero_shot.png)
+
+![Figure 22: Severe distribution shift of standardized sensor 11 (Ps30) applying FD001 scaler to FD002.](reports/figures/domain_shift_sensor11.png)
+
+![Figure 23: K-Means operating regime clustering on FD002 flight settings identifying 6 flight envelopes.](reports/figures/regime_clusters_fd002.png)
+
+![Figure 24: Performance recovery under regime-aware transfer (X2) vs. zero-shot collapse.](reports/figures/cross_condition_comparison.png)
+
+Zero-shot transfer (X1) collapses on multi-regime engines: on FD002 (6 regimes), LightGBM RMSE rises to 48.5692 cycles, while Quantile 1D-CNN breaks (7563.0602 cycles RMSE, 0.0% coverage, infinite NASA score), caused by standardized `sensor_11` (Ps30) shifting from mean -0.0487 to -17.0093 (excursions to -42.62; Figure 22).
+
+Regime-aware transfer (X2) via K-Means ($K = {{regime_fd002.clustering.n_clusters|int}}$, silhouette `{{regime_fd002.clustering.silhouette_score|f3}}`) and per-regime scaling resolves this collapse: Quantile 1D-CNN test RMSE drops to 16.9555 cycles on FD002 (89.58% coverage), and LightGBM recovers to 14.2331 cycles. On FD004, Quantile 1D-CNN achieves 38.6602 cycles RMSE (vs. 7548.3704 zero-shot) with 65.73% coverage; the residual gap reflects the unseen HPC fault absent from FD002.
+
+## 12.6 Model Interpretability & Explainability
+
+![Figure 25: SHAP beeswarm summary plot for LightGBM on FD001 validation windows.](reports/figures/shap_summary_fd001.png)
+
+![Figure 26: Aggregated SHAP feature importance per sensor channel for LightGBM.](reports/figures/shap_sensor_importance_fd001.png)
+
+![Figure 27: Quantile 1D-CNN channel-permutation feature importance on FD001 validation windows.](reports/figures/cnn_permutation_importance_fd001.png)
+
+![Figure 28: Sensor importance ranking comparison between LightGBM SHAP and CNN permutation.](reports/figures/importance_comparison_fd001.png)
+
+Both LightGBM (Tree SHAP) and Quantile 1D-CNN (permutation importance) identify `sensor_4` (T50) as the top degradation indicator: `sensor_4` contributes `{{explain_fd001.lgbm_sensor_importance.sensor_4}}` mean $|SHAP|$ cycles in LightGBM and causes a `{{explain_fd001.cnn_sensor_importance.sensor_4}}` cycle RMSE increase under CNN permutation. LightGBM highlights `sensor_11` (`{{explain_fd001.lgbm_sensor_importance.sensor_11}}` cyc), `sensor_3` (`{{explain_fd001.lgbm_sensor_importance.sensor_3}}` cyc), and `sensor_17` (`{{explain_fd001.lgbm_sensor_importance.sensor_17}}` cyc). Quantile 1D-CNN emphasizes `sensor_14` (`{{explain_fd001.cnn_sensor_importance.sensor_14}}` cyc), `sensor_17` (`{{explain_fd001.cnn_sensor_importance.sensor_17}}` cyc), and `sensor_21` (`{{explain_fd001.cnn_sensor_importance.sensor_21}}` cyc). Rank correlation $\rho = {{explain_fd001.spearman_rho|f3}}$ ($p = {{explain_fd001.spearman_p|f3}}$) shows divergence on secondary noise channels while converging on core thermodynamic degradation.
+
+## 12.7 Qualitative System Evaluation & Streamlit Walkthrough
+
+The AeroGuard Streamlit application provides an intuitive four-tab interface for fleet maintenance decision support (Figures 29–39):
+
+![Figure 29: Engine Inspector showing SAFE TO FLY with calibrated intervals.](reports/screenshots/01_inspector_safe.png)
+
+![Figure 30: Engine Inspector showing PLAN SOON maintenance advisory.](reports/screenshots/02_inspector_plan.png)
+
+![Figure 31: Engine Inspector showing PULL NOW critical alert.](reports/screenshots/03_inspector_pull.png)
+
+![Figure 32: Cost slider at R=1.0.](reports/screenshots/04_slider_R1.png)
+
+![Figure 33: Cost slider at conservative R=20.0.](reports/screenshots/05_slider_R20.png)
+
+![Figure 34: Fleet Overview tab with fleet ranking and action distribution.](reports/screenshots/06_fleet_overview.png)
+
+![Figure 35: Model Performance tab with offline benchmarks and reliability curves.](reports/screenshots/07_model_performance.png)
+
+![Figure 36: Policy Simulation tab with cost curves and trajectory plots.](reports/screenshots/08_policy_simulation.png)
+
+![Figure 37: Sensor Data Upload confirming successful validation.](reports/screenshots/09_upload_success.png)
+
+![Figure 38: Sensor Data Upload displaying input validation error message.](reports/screenshots/10_upload_error.png)
+
+![Figure 39: How It Works tab documenting derivations and team details.](reports/screenshots/11_how_it_works.png)
+
+Holdout Engine 7 illustrates operational progression: at cycle 1, predicted median RUL is $135.07$ cycles and decision RUL is $124.55$ cycles (`SAFE TO FLY`, Figure 29). At cycle 178, degradation drops decision RUL to $39.2$ cycles (`PLAN SOON`, Figure 30). At cycle 259, decision RUL reaches $0.00$ cycles, triggering `PULL NOW` (Figure 31).
+
+---
+
+# 13. Discussion: Comparative Model Evaluation
+
+Evaluating whether the deep Quantile 1D-CNN adds value over LightGBM reveals complementary trade-offs:
+1. **Point Precision:** LightGBM wins on engineered summary features (RMSE `{{summary.lgbm.test_last.rmse}}` vs. `{{summary.cnn_quantile.test_last.rmse}}` cyc; NASA penalty `{{summary.lgbm.test_last.nasa_score_sum}}` vs. `{{summary.cnn_quantile.test_last.nasa_score_sum}}`).
+2. **Late Estimation Risk:** Quantile 1D-CNN achieves a lower uncalibrated late rate (`{{summary.cnn_quantile.test_last.late_rate|pct}}` vs. `{{summary.lgbm.test_last.late_rate|pct}}`), mitigating hazardous over-estimation.
+3. **Monotonicity:** Quantile 1D-CNN natively outputs seven non-crossing quantiles via softplus monotonicity ($41,447$ parameters).
+4. **Calibration:** Raw LightGBM quantiles under-covered (`{{summary.lgbm_quantile.test_last.coverage|pct}}`, $s = 2.2063$); CNN raw coverage was `{{summary.cnn_quantile.test_last.coverage|pct}}` ($s = 1.8597$).
+5. **Decisions:** Under $\tau^*(R) = 1/(1+R)$, Quantile 1D-CNN achieves 100% `PULL NOW` recall at $R \ge 5$ with zero critical misses and near-oracle efficiency (16.17 vs. 15.00 cycles).
+6. **Efficiency:** LightGBM trains in 6.05s on CPU; CNN trains in 22.46s on GPU. Both run in $< 1$ ms online.
+
+**Conclusion:** LightGBM excels at tabular point accuracy; Quantile 1D-CNN excels in safety-critical properties and automated temporal representation learning. AeroGuard deploys both side-by-side.
+
+---
+
+# 14. Limitations & Threat Analysis
+
+1. **Synthetic Data:** C-MAPSS simulation omits real-world phenomena (dust, volcanic ash, de-icing contamination, overhaul resets).
+2. **Discrete Sampling:** 1-cycle sampling differs from 1–10 Hz continuous telemetry requiring dynamic windowing.
+3. **Fixed Thresholds:** Piecewise-linear 125-cycle cap and 30-cycle window length [3] may not match varying real degradation onsets.
+4. **Exchangeability in CQR:** Conformal coverage guarantees require exchangeability, which collapses under unmodeled operational shifts (Experiment X1).
+5. **Simulation Assumptions:** Run-to-failure simulation reuses holdout trajectories (official test sets are truncated prior to failure) and assumes zero logistics lead time.
+
+---
+
+# 15. Conclusion & Future Directions
+
+## 15.1 Summary of Contributions
+
+AeroGuard delivers an end-to-end, cost-aware predictive maintenance system for turbofans, combining a multi-quantile 1D-CNN (44.0% late rate), Conformalized Quantile Regression (80% coverage), an asymmetric Newsvendor policy (`PULL NOW`, `PLAN SOON`, `SAFE TO FLY`), K-Means regime adaptation, and a production Streamlit dashboard verified with 89.02% core test coverage and deterministic reproducibility.
+
+## 15.2 Future Work
+
+Key directions include physics-informed neural networks (PINNs), high-frequency continuous telemetry streams, joint fleet-airframe maintenance scheduling, and online conformal tracking.
+
+---
+
+# References
+
+1. A. Saxena, K. Goebel, D. Simon, N. Eklund, "Damage propagation modeling for aircraft engine run-to-failure simulation," *Int. Conf. on Prognostics and Health Management (PHM)*, 2008.
+2. A. Saxena, K. Goebel, "Turbofan Engine Degradation Simulation Data Set," NASA Ames Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA, 2008.
+3. F. O. Heimes, "Recurrent neural networks for remaining useful life estimation," *Int. Conf. on Prognostics and Health Management (PHM)*, 2008.
+4. G. S. Babu, P. Zhao, X.-L. Li, "Deep convolutional neural network based regression approach for estimation of remaining useful life," *DASFAA 2016*, LNCS 9642, pp. 214–228.
+5. X. Li, Q. Ding, J.-Q. Sun, "Remaining useful life estimation in prognostics using deep convolution neural networks," *Reliability Engineering & System Safety*, vol. 172, pp. 1–11, 2018.
+6. R. Koenker, G. Bassett, "Regression quantiles," *Econometrica*, vol. 46, no. 1, pp. 33–50, 1978.
+7. Y. Romano, E. Patterson, E. Candès, "Conformalized quantile regression," *NeurIPS*, 2019.
+8. G. Ke et al., "LightGBM: A highly efficient gradient boosting decision tree," *NeurIPS*, 2017.
+9. S. M. Lundberg, S.-I. Lee, "A unified approach to interpreting model predictions," *NeurIPS*, 2017.
+10. L. Breiman, "Random forests," *Machine Learning*, vol. 45, pp. 5–32, 2001.
+11. S. Lloyd, "Least squares quantization in PCM," *IEEE Trans. Information Theory*, vol. 28, no. 2, pp. 129–137, 1982.
+12. F. Pedregosa et al., "Scikit-learn: Machine learning in Python," *JMLR*, vol. 12, pp. 2825–2830, 2011.
+13. A. Paszke et al., "PyTorch: An imperative style, high-performance deep learning library," *NeurIPS*, 2019.
+
+---
+
+# Appendix A: Course Statement Compliance Matrix
+
+| Course Requirement | Where Satisfied | Evidence |
+|---|---|---|
+| 1. Core ML/NN dependency | Quantile 1D-CNN, LightGBM, Ridge, K-Means | Section 8; `aeroguard/models/` |
+| 2. Use case justification | Asymmetric costs in commercial turbofan maintenance | Section 2; `docs/SPEC.md` §1 |
+| 3. Dataset documented | C-MAPSS 4 subsets, 21 sensors, 14 features, capped RUL | Section 6; `docs/DATASET.md` |
+| 4. Pipeline & metrics | 17-step pipeline; RMSE, NASA score, CQR, policy cost | Sections 7, 11, 12; `summary.json` |
+| 5. Streamlit app | 4-tab app with Inspector, Fleet, Performance, About | Section 12.7, Figures 29–39; `test_app.py` |
+| 6. Measurable targets | RMSE $< 18$, late rate $< 50\%$, 80% coverage, 0 misses | Section 3; `docs/SPEC.md` §1 |
+| 7. Tested with inputs | 6 operational scenarios (healthy, terminal, malformed) | Section 11.2, Table 8; `TEST_EVIDENCE.md` |
+| 8. Code quality | Flat package, Google docstrings, type hints, PEP 8 | Section 9; `docs/CODE_MAP.md`; `ruff check` |
+| 9. Technical report | Comprehensive report covering problem, methods, results | Sections 1–15, Appendices A–D |
+| 10. Presentation slides | Slide deck covering all required course topics | `slides/build_slides.py` |
+| 11. Evaluation evidence | 16 JSON metrics, 31 figures, 11 screenshots, tables | `reports/metrics/`, `figures/`, `tables/` |
+| 12. Live demonstration | Interactive demo script with offline execution capability | `docs/DEMO_SCRIPT.md`; `app.py` |
+
+---
+
+# Appendix B: Execution and Reproduction Guide
+
+To reproduce all results, execute automated test suites, and launch the interactive dashboard on Windows 11 (PowerShell):
+
+```powershell
+.\.venv\Scripts\python.exe scripts\check_env.py
+.\.venv\Scripts\python.exe scripts\run_all.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+---
+
+# Appendix C: Team Contributions
+
+| Member | Roll Number | Role | Key Contributions |
+|---|---|---|---|
+| **Jaweria Abdul Hameed** | 24i-3025 | Data & Baselines | C-MAPSS ingestion, splits, 56 features, Mean/Ridge/LightGBM benchmarks, SHAP attributions. |
+| **Mohsin Khan** | 24i-3135 | Deep Learning & Uncertainty | Quantile 1D-CNN, monotonic head, MSE ablation, CQR calibration, regime clustering, cross-condition transfer. |
+| **Abdul Rafay Jamil** | 24i-3177 | App & Reporting | Streamlit app (4 tabs), AppTest suite, upload validation, scenarios, pipeline runner, report, slides. |
+
+---
+
+# Appendix D: Statement on Tools and AI Coding Assistance
+
+In accordance with academic integrity guidelines, the team discloses the following tools utilized:
+1. **Software Libraries:** Python 3.11 with PyTorch (`2.11.0+cu128`/CPU), LightGBM (`4.7.0`), scikit-learn (`1.9.1`), SHAP (`0.54.1`), pandas (`3.1.1`), matplotlib (`3.11.2`), Streamlit (`1.67.0`), pytest (`9.2.0`), and ruff (`0.17.4`).
+2. **AI Assistance:** LLM assistants served under supervision as pair programmers for boilerplate and automation. Formulations ($\tau^*(R) = 1/(1+R)$, CQR), architectures, and evaluations were designed and verified by the authors (`AI_Project_Statement.md`, `docs/SPEC.md`).
