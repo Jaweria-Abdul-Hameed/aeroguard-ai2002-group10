@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 59 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 60 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1353,7 +1353,7 @@
 
 # Phase 9 · Final audit and submission
 
-### [ ] T057 · Final consistency and compliance audit
+### [x] T057 · Final consistency and compliance audit
 - **Owner:** AGENT · **Target:** 05 Dec · **Depends on:** T056, T048, T049 · **Priority:** Must
 - **Steps:**
   1. Rebuild report and slides (`report/build_report.py`, `slides/build_slides.py`) so they reflect the final metrics, then
@@ -1366,8 +1366,8 @@
      screenshots, team.
   5. Full gates: pytest, ruff, AppTest.
 - **Acceptance criteria:**
-  - [ ] COMPLIANCE_CHECK has no open items; README final; all gates pass.
-- **Completion note:**
+  - [x] COMPLIANCE_CHECK has no open items; README final; all gates pass.
+- **Completion note:** 12 Nov 2026 — Final consistency and compliance audit verified clean with 39/39 compliance items satisfied, 15/15 cross-checked metrics matching, README finalized with complete tables and run commands, and all quality gates passing (266/266 pytest, ruff clean, AppTest clean).
 
 ### [ ] T058 · Build and verify the submission ZIP (`scripts/make_submission.py`)
 - **Owner:** AGENT · **Target:** 05 Dec · **Depends on:** T057 · **Priority:** Must
