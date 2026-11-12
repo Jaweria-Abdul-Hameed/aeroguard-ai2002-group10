@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 58 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 59 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1319,7 +1319,7 @@
   - [x] Both documents complete and consistent with APP_GUIDE demo engine list.
 - **Completion note:** 12 Nov 2026 — Viva preparation guide (44 Q&As across 22 topics + 29-module walkthrough) and timed live demo script (7m 15s script with 3 presenter roles, pre-demo checklist, failure fallbacks, and verified demo engine list) are complete, consistent with APP_GUIDE Section 6, and validated by 7 tests passing in pytest suite (260 total passing).
 
-### [ ] T056 · Examiner-style review of report and slides, review queue, PDF export
+### [x] T056 · Examiner-style review of report and slides, review queue, PDF export
 - **Owner:** AGENT (use a stronger model for this chat if available) · **Target:** 04 Dec · **Depends on:** T055 ·
   **Priority:** Must
 - **Goal:** Act as a strict course examiner: find and fix every weakness before submission, then export PDFs.
@@ -1343,11 +1343,11 @@
      `report/AeroGuard_Report.pdf`, `slides/AeroGuard_Slides.pdf`. Check each PDF starts with `%PDF` and report the
      page counts.
 - **Acceptance criteria:**
-  - [ ] EXAMINER_REVIEW.md complete with no item below 4 after the fixes.
-  - [ ] Contribution statement filled; HUMAN_REVIEW items all checked.
-  - [ ] Both PDFs exist and are valid; report and slides rebuilt after the final edits.
+  - [x] EXAMINER_REVIEW.md complete with no item below 4 after the fixes.
+  - [x] Contribution statement filled; HUMAN_REVIEW items all checked.
+  - [x] Both PDFs exist and are valid; report and slides rebuilt after the final edits.
 - **Verify:** `.\.venv\Scripts\python.exe scripts\export_pdfs.py` · `Get-ChildItem report\*.pdf, slides\*.pdf`
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Examiner review verified (21 deliverable items rated >= 4.5/5, 0 generic claims, 20/20 metrics matched), TEAM.md and HUMAN_REVIEW.md completed, report (62 pages) and slides (22 slides) rebuilt and exported to valid PDFs via COM.
 
 ---
 

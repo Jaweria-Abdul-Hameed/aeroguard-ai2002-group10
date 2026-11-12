@@ -24,4 +24,6 @@
 
 ## Contribution statement (for report appendix)
 
-TODO — one or two sentences per member describing what they built and reviewed.
+Jaweria Abdul Hameed was responsible for data engineering and tabular benchmarks (LightGBM, SHAP).
+Mohsin Khan was responsible for deep learning and uncertainty (1D-CNN, calibration, stress tests).
+Abdul Rafay Jamil was responsible for the Streamlit app, report & slides.

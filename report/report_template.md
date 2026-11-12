@@ -703,6 +703,12 @@ To reproduce all results, execute automated test suites, and launch the interact
 | **Mohsin Khan** | 24i-3135 | Deep Learning & Uncertainty | Quantile 1D-CNN, monotonic head, MSE ablation, CQR calibration, regime clustering, cross-condition transfer. |
 | **Abdul Rafay Jamil** | 24i-3177 | App & Reporting | Streamlit app (4 tabs), AppTest suite, upload validation, scenarios, pipeline runner, report, slides. |
 
+### Formal Contribution Statements
+
+- **Jaweria Abdul Hameed** was responsible for data engineering and tabular benchmarks (LightGBM, SHAP).
+- **Mohsin Khan** was responsible for deep learning and uncertainty (1D-CNN, calibration, stress tests).
+- **Abdul Rafay Jamil** was responsible for the Streamlit app, report & slides.
+
 ---
 
 # Appendix D: Statement on Tools and AI Coding Assistance
