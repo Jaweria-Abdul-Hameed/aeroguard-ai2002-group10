@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 52 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 53 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1217,7 +1217,7 @@
 
 # Phase 8 · Report and slides
 
-### [ ] T050 · Report template, part 1 — front matter, problem, dataset
+### [x] T050 · Report template, part 1 — front matter, problem, dataset
 - **Owner:** AGENT · **Target:** 02 Dec · **Depends on:** T028, T004 · **Priority:** Must
 - **Goal:** First half of `report/report_template.md` (course-required sections).
 - **Placeholder syntax (used by T053):** `{{file.key.path}}` → value from `reports/metrics/<file>.json` (2 decimals);
@@ -1230,9 +1230,9 @@
   (users, inputs, processing, outputs, impact), 5 Background & Related Work (short, refs SPEC §17 only), 6 Dataset
   (adapt `docs/DATASET.md`; EDA figures; limitations).
 - **Acceptance criteria:**
-  - [ ] Sections present; every number is a placeholder or comes from a cited JSON; ≈ 2500–3500 words so far.
+  - [x] Sections present; every number is a placeholder or comes from a cited JSON; ≈ 2500–3500 words so far.
 - **Verify:** `Select-String -Path report\report_template.md -Pattern "^#"` lists the headings.
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Task T050 passes verification with all required front-matter through Section 6 headings (26 headings, 3,309 resolved split words, 199-word Abstract), 142/142 valid placeholders (0 missing), 6 visually verified EDA figures with fixed Figure 4/5/6 cross-references, consistent decision thresholds, zero Pandoc warnings, and clean gates (232 passed, ruff check and format clean).
 
 ### [ ] T051 · Report template, part 2 — methodology, algorithms, architecture, implementation
 - **Owner:** AGENT · **Target:** 03 Dec · **Depends on:** T050, T040 · **Priority:** Must

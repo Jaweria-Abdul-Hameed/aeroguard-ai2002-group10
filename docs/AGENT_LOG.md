@@ -281,3 +281,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Task T049 verified with all 11 chrome-free 1600x1240 screenshots (01_inspector_safe.png through 11_how_it_works.png, 102,159-464,313 bytes) visually confirmed against live app inference and metrics JSON, reproducible Playwright capture via scripts/capture_screenshots.py (pinned playwright==1.65.1 in requirements-dev.txt), zero lingering server/browser processes, and global gates passing (232 passed in 50.69s, ruff check clean, 79 files formatted).
 - Build report: docs/runs/T049_build.md
 - Verification report: docs/runs/T049_verify.md
+
+## 12 Nov 2026 · T050 · Report template, part 1 — front matter, problem, dataset · DONE
+- Summary: Task T050 passes verification with all required front-matter through Section 6 headings (26 headings, 3,309 resolved split words, 199-word Abstract), 142/142 valid placeholders (0 missing), 6 visually verified EDA figures with fixed Figure 4/5/6 cross-references, consistent decision thresholds, zero Pandoc warnings, and clean gates (232 passed, ruff check and format clean).
+- Build report: docs/runs/T050_build.md
+- Verification report: docs/runs/T050_verify.md
