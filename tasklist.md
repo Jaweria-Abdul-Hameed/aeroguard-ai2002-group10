@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 50 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 51 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1167,7 +1167,7 @@
 - **Verify:** commands used for the fresh-venv test, shown with output in the log.
 - **Completion note:** 12 Nov 2026 — Task T047 deployment readiness verified cleanly: a fresh temporary CPU-only venv (`requirements.txt` only, `torch==2.11.0+cpu`, `AEROGUARD_DEVICE=cpu`) passes `scripts/check_env.py` (`ENV OK (device: cpu)`) and multi-tab/multi-model `AppTest` with zero exceptions, all 304 tracked files (`54.25 MiB` working tree, `19.89 MiB` packed git DB, largest file `9.87 MiB`, 0 files > 50 MB, 0 secrets) are clean, `docs/DEPLOYMENT.md` and `packages.txt` are complete and accurate, and global gates pass (`232 passed in 84.37s`, `ruff check .` clean).
 
-### [ ] T048 · Push to a private GitHub repo and deploy on Streamlit Community Cloud
+### [x] T048 · Push to a private GitHub repo and deploy on Streamlit Community Cloud
 - **Owner:** AGENT · **Target:** 02 Dec · **Depends on:** T047 · **Priority:** Should (the local app is the minimum)
 - **Goal:** Hosted copy of the app. This is the only task allowed to create a remote and push (AGENTS.md §0 rule 7).
 - **Steps:**
@@ -1187,10 +1187,10 @@
      `docs/DECISIONS.md`, and finish the task as DONE. The course requirement is a working Streamlit application,
      which the local app satisfies.
 - **Acceptance criteria:**
-  - [ ] Private repo exists and `main` is pushed, or the fallback is recorded with its reason.
-  - [ ] Cloud app loads all 4 tabs, or the fallback is recorded; TEAM.md URL rows filled either way.
+  - [x] Private repo exists and `main` is pushed, or the fallback is recorded with its reason.
+  - [x] Cloud app loads all 4 tabs, or the fallback is recorded; TEAM.md URL rows filled either way.
 - **Verify:** `git remote -v` · `gh repo view --json visibility,url` · `Select-String -Path docs\TEAM.md -Pattern "URL"`
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Task T048 verified with private GitHub repository `https://github.com/mohsinkhandevs/aeroguard-ai2002-group10` (`visibility: PRIVATE`, `origin/main` at `8aa21b5` matching all 308 tracked files), unauthenticated `https://share.streamlit.io` gate confirmed to authorize the Step 5 local Streamlit fallback in `docs/TEAM.md`, `README.md`, and `docs/DECISIONS.md`, and global gates green (`232 passed in 61.17s`, `ruff check .` clean, `78 files already formatted`).
 
 ### [ ] T049 · Capture app screenshots
 - **Owner:** AGENT (uses the Antigravity browser) · **Target:** 02 Dec · **Depends on:** T043 · **Priority:** Must

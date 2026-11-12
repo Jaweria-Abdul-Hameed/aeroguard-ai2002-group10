@@ -95,6 +95,9 @@ See reports/tables/ — filled in T057.
 
 Group 10 (Section SE-A) — FAST-NUCES Islamabad, `AI2002 Artificial Intelligence` (Fall 2026). See [docs/TEAM.md](docs/TEAM.md) for member roles and project metadata.
 
+- **GitHub repository URL (private):** `https://github.com/mohsinkhandevs/aeroguard-ai2002-group10`
+- **Streamlit app URL:** Local Streamlit deployment (`streamlit run app.py`); cloud deployment not available (see [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+
 ## Disclaimer
 
 AeroGuard is an academic semester project created for FAST-NUCES AI2002 (Fall 2026). All models are trained and evaluated solely on the simulated NASA C-MAPSS benchmark dataset rather than operational airline sensor streams or maintenance logs. This software is an educational research prototype and is not certified or intended for real-world aviation maintenance, airworthiness, or flight-release decisions.
