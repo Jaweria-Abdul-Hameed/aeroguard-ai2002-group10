@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 57 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 58 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1304,7 +1304,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — slides/build_slides.py successfully compiles slides/AeroGuard_Slides.pptx with 22 16:9 widescreen slides, full speaker notes on every slide, dynamic metrics matching summary.json, and all 253 pytest tests passing.
 
-### [ ] T055 · Viva preparation and demo script
+### [x] T055 · Viva preparation and demo script
 - **Owner:** AGENT · **Target:** 04 Dec · **Depends on:** T054 · **Priority:** Must
 - **Steps:**
   1. `docs/VIVA_PREP.md`: ≥ 40 questions with concise model answers grouped by topic (problem, data, leakage, capping,
@@ -1316,8 +1316,8 @@
      pre-demo checklist (venv, app launched before the slot, browser zoom, offline fallback), and failure fallbacks
      (cloud down → local; local crash → screenshots in slides).
 - **Acceptance criteria:**
-  - [ ] Both documents complete and consistent with APP_GUIDE demo engine list.
-- **Completion note:**
+  - [x] Both documents complete and consistent with APP_GUIDE demo engine list.
+- **Completion note:** 12 Nov 2026 — Viva preparation guide (44 Q&As across 22 topics + 29-module walkthrough) and timed live demo script (7m 15s script with 3 presenter roles, pre-demo checklist, failure fallbacks, and verified demo engine list) are complete, consistent with APP_GUIDE Section 6, and validated by 7 tests passing in pytest suite (260 total passing).
 
 ### [ ] T056 · Examiner-style review of report and slides, review queue, PDF export
 - **Owner:** AGENT (use a stronger model for this chat if available) · **Target:** 04 Dec · **Depends on:** T055 ·

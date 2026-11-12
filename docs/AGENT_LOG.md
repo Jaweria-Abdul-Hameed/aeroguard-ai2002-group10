@@ -306,3 +306,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: slides/build_slides.py successfully compiles slides/AeroGuard_Slides.pptx with 22 16:9 widescreen slides, full speaker notes on every slide, dynamic metrics matching summary.json, and all 253 pytest tests passing.
 - Build report: docs/runs/T054_build.md
 - Verification report: docs/runs/T054_verify.md
+
+## 12 Nov 2026 · T055 · Viva preparation and demo script · DONE
+- Summary: Viva preparation guide (44 Q&As across 22 topics + 29-module walkthrough) and timed live demo script (7m 15s script with 3 presenter roles, pre-demo checklist, failure fallbacks, and verified demo engine list) are complete, consistent with APP_GUIDE Section 6, and validated by 7 tests passing in pytest suite (260 total passing).
+- Build report: docs/runs/T055_build.md
+- Verification report: docs/runs/T055_verify.md
