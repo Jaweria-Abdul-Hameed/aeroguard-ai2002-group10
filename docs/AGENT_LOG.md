@@ -251,3 +251,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Audit checkpoint 3 (Phases 5–6, T029–T043) verified with all 15 task Verify commands passing, 100% numerical consistency across all 6 Model Performance sections, clean R-sweep across R in {1, 5, 20}, and global gates green (pytest 219 passed, ruff clean).
 - Build report: docs/runs/T043a_build.md
 - Verification report: docs/runs/T043a_verify.md
+
+## 12 Nov 2026 · T044 · End-to-end pipeline runner and reproducibility check (`scripts/run_all.py`) · DONE
+- Summary: scripts/run_all.py executes all 17 pipeline steps end-to-end in 222.76 s with 250/250 exact metric matches (0.000000% max relative diff across 16 JSONs), identical CNN checkpoint hashes, verified docs/TEST_EVIDENCE.md, and all gates green (226 passed, ruff clean).
+- Build report: docs/runs/T044_build.md
+- Verification report: docs/runs/T044_verify.md

@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 46 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 47 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1089,7 +1089,7 @@
 
 # Phase 7 · Testing, reproducibility and deployment
 
-### [ ] T044 · End-to-end pipeline runner and reproducibility check (`scripts/run_all.py`)
+### [x] T044 · End-to-end pipeline runner and reproducibility check (`scripts/run_all.py`)
 - **Owner:** AGENT · **Target:** 30 Nov · **Depends on:** T043 · **Priority:** Must
 - **Goal:** One command regenerates every artifact; results reproduce.
 - **Steps:**
@@ -1103,14 +1103,14 @@
      "Reproducibility") — create the file if it does not exist.
   3. If differences exceed tolerance, find the source of non-determinism and fix it (document in DECISIONS.md).
 - **Acceptance criteria:**
-  - [ ] `run_all.py --list` prints all steps; full run succeeds; reproducibility table written.
+  - [x] `run_all.py --list` prints all steps; full run succeeds; reproducibility table written.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe scripts\run_all.py --list
   .\.venv\Scripts\python.exe scripts\run_all.py
   .\.venv\Scripts\python.exe -m pytest -q
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — scripts/run_all.py executes all 17 pipeline steps end-to-end in 222.76 s with 250/250 exact metric matches (0.000000% max relative diff across 16 JSONs), identical CNN checkpoint hashes, verified docs/TEST_EVIDENCE.md, and all gates green (226 passed, ruff clean).
 
 ### [ ] T045 · Representative-input scenario tests and test evidence report
 - **Owner:** AGENT · **Target:** 01 Dec · **Depends on:** T044 · **Priority:** Must
