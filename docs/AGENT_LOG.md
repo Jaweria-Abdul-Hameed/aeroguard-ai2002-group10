@@ -301,3 +301,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: AeroGuard_Report.docx compiled successfully (8,493,109 bytes) with TOC, 39 embedded figures, 5 markdown tables, zero unresolved placeholders, and 245/245 tests passing.
 - Build report: docs/runs/T053_build.md
 - Verification report: docs/runs/T053_verify.md
+
+## 12 Nov 2026 · T054 · Presentation slides (`slides/build_slides.py`) → PPTX · DONE
+- Summary: slides/build_slides.py successfully compiles slides/AeroGuard_Slides.pptx with 22 16:9 widescreen slides, full speaker notes on every slide, dynamic metrics matching summary.json, and all 253 pytest tests passing.
+- Build report: docs/runs/T054_build.md
+- Verification report: docs/runs/T054_verify.md

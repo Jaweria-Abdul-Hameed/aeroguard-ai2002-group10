@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 56 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 57 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1279,7 +1279,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — AeroGuard_Report.docx compiled successfully (8,493,109 bytes) with TOC, 39 embedded figures, 5 markdown tables, zero unresolved placeholders, and 245/245 tests passing.
 
-### [ ] T054 · Presentation slides (`slides/build_slides.py`) → PPTX
+### [x] T054 · Presentation slides (`slides/build_slides.py`) → PPTX
 - **Owner:** AGENT · **Target:** 04 Dec · **Depends on:** T053 · **Priority:** Must
 - **Goal:** Course-required topics: problem, motivation, proposed solution, AI/ML technique, implementation, testing,
   results (qualitative + quantitative), limitations, conclusion.
@@ -1296,13 +1296,13 @@
   4. Verify by re-opening the PPTX with python-pptx: slide count 22, every picture shape has an existing image, no text
      box overflows (estimate: ≤ 90 words per content slide).
 - **Acceptance criteria:**
-  - [ ] `slides/AeroGuard_Slides.pptx` exists with 22 slides and notes; numbers match `summary.json`.
+  - [x] `slides/AeroGuard_Slides.pptx` exists with 22 slides and notes; numbers match `summary.json`.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe slides\build_slides.py
   .\.venv\Scripts\python.exe -c "from pptx import Presentation; p=Presentation('slides/AeroGuard_Slides.pptx'); print(len(p.slides))"
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — slides/build_slides.py successfully compiles slides/AeroGuard_Slides.pptx with 22 16:9 widescreen slides, full speaker notes on every slide, dynamic metrics matching summary.json, and all 253 pytest tests passing.
 
 ### [ ] T055 · Viva preparation and demo script
 - **Owner:** AGENT · **Target:** 04 Dec · **Depends on:** T054 · **Priority:** Must
