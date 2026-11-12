@@ -276,3 +276,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Task T048 verified with private GitHub repository `https://github.com/mohsinkhandevs/aeroguard-ai2002-group10` (`visibility: PRIVATE`, `origin/main` at `8aa21b5` matching all 308 tracked files), unauthenticated `https://share.streamlit.io` gate confirmed to authorize the Step 5 local Streamlit fallback in `docs/TEAM.md`, `README.md`, and `docs/DECISIONS.md`, and global gates green (`232 passed in 61.17s`, `ruff check .` clean, `78 files already formatted`).
 - Build report: docs/runs/T048_build.md
 - Verification report: docs/runs/T048_verify.md
+
+## 12 Nov 2026 · T049 · Capture app screenshots · DONE
+- Summary: Task T049 verified with all 11 chrome-free 1600x1240 screenshots (01_inspector_safe.png through 11_how_it_works.png, 102,159-464,313 bytes) visually confirmed against live app inference and metrics JSON, reproducible Playwright capture via scripts/capture_screenshots.py (pinned playwright==1.65.1 in requirements-dev.txt), zero lingering server/browser processes, and global gates passing (232 passed in 50.69s, ruff check clean, 79 files formatted).
+- Build report: docs/runs/T049_build.md
+- Verification report: docs/runs/T049_verify.md

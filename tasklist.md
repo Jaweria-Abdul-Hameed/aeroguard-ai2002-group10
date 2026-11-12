@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 51 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 52 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1192,7 +1192,7 @@
 - **Verify:** `git remote -v` · `gh repo view --json visibility,url` · `Select-String -Path docs\TEAM.md -Pattern "URL"`
 - **Completion note:** 12 Nov 2026 — Task T048 verified with private GitHub repository `https://github.com/mohsinkhandevs/aeroguard-ai2002-group10` (`visibility: PRIVATE`, `origin/main` at `8aa21b5` matching all 308 tracked files), unauthenticated `https://share.streamlit.io` gate confirmed to authorize the Step 5 local Streamlit fallback in `docs/TEAM.md`, `README.md`, and `docs/DECISIONS.md`, and global gates green (`232 passed in 61.17s`, `ruff check .` clean, `78 files already formatted`).
 
-### [ ] T049 · Capture app screenshots
+### [x] T049 · Capture app screenshots
 - **Owner:** AGENT (uses the Antigravity browser) · **Target:** 02 Dec · **Depends on:** T043 · **Priority:** Must
 - **Steps:** Start the app in the **background** (`Start-Process -FilePath ".\.venv\Scripts\python.exe" -ArgumentList
   "-m streamlit run app.py --server.port 8501 --server.headless true" -PassThru`, keep the process id), open
@@ -1209,9 +1209,9 @@
   drives each screen (tabs, selectors, slider, upload) with Playwright, saves the same file names and stops the app.
   Then view every image.
 - **Acceptance criteria:**
-  - [ ] Files 01–11 present (12 optional), each viewed and matching its name; Streamlit process stopped.
+  - [x] Files 01–11 present (12 optional), each viewed and matching its name; Streamlit process stopped.
 - **Verify:** `Get-ChildItem reports\screenshots\*.png | Select-Object Name, Length` (11 or 12 files, none 0 bytes).
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Task T049 verified with all 11 chrome-free 1600x1240 screenshots (01_inspector_safe.png through 11_how_it_works.png, 102,159-464,313 bytes) visually confirmed against live app inference and metrics JSON, reproducible Playwright capture via scripts/capture_screenshots.py (pinned playwright==1.65.1 in requirements-dev.txt), zero lingering server/browser processes, and global gates passing (232 passed in 50.69s, ruff check clean, 79 files formatted).
 
 ---
 
