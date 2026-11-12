@@ -266,3 +266,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Task T046 code quality pass verified across all 46 source modules (`0` missing docstrings or type hints, `46/46` modules in `docs/CODE_MAP.md`), with `ruff check .`, `ruff format --check .` (`78 files already formatted`), and `pytest -q` (`232 passed in 54.78s`) all passing cleanly.
 - Build report: docs/runs/T046_build.md
 - Verification report: docs/runs/T046_verify.md
+
+## 12 Nov 2026 · T047 · Deployment readiness (Streamlit Community Cloud) · DONE
+- Summary: Task T047 deployment readiness verified cleanly: a fresh temporary CPU-only venv (`requirements.txt` only, `torch==2.11.0+cpu`, `AEROGUARD_DEVICE=cpu`) passes `scripts/check_env.py` (`ENV OK (device: cpu)`) and multi-tab/multi-model `AppTest` with zero exceptions, all 304 tracked files (`54.25 MiB` working tree, `19.89 MiB` packed git DB, largest file `9.87 MiB`, 0 files > 50 MB, 0 secrets) are clean, `docs/DEPLOYMENT.md` and `packages.txt` are complete and accurate, and global gates pass (`232 passed in 84.37s`, `ruff check .` clean).
+- Build report: docs/runs/T047_build.md
+- Verification report: docs/runs/T047_verify.md
