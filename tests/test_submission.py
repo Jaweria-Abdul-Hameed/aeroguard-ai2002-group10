@@ -88,6 +88,7 @@ def test_whitelist_and_exclusions() -> None:
     assert is_whitelisted_file(".venv/pyvenv.cfg", ROOT) is False
     assert is_whitelisted_file("dist/AeroGuard_Group10.zip", ROOT) is False
     assert is_whitelisted_file("docs/runs/T057_build.md", ROOT) is False
+    assert is_whitelisted_file("docs/FINAL_HANDOFF.md", ROOT) is False
 
 
 def test_collect_submission_files() -> None:
@@ -120,6 +121,7 @@ def test_collect_submission_files() -> None:
             "tasklist.md",
             "CLAUDE.md",
             "GEMINI.md",
+            "docs/FINAL_HANDOFF.md",
         }, f"Prohibited internal file: {name}"
 
 
@@ -160,6 +162,7 @@ def test_submission_zip_validity_and_size() -> None:
                 "tasklist.md",
                 "CLAUDE.md",
                 "GEMINI.md",
+                "docs/FINAL_HANDOFF.md",
             }, f"Prohibited internal file in zip: {name}"
 
 

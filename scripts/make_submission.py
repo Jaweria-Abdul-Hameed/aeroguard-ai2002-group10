@@ -92,7 +92,7 @@ def is_whitelisted_file(rel_path: str, root_path: Path) -> bool:
       - report/build_report.py
       - slides/AeroGuard_Slides.pptx (+ .pdf)
       - slides/build_slides.py
-      - docs/*.md (all core markdown documentation, excluding docs/runs)
+      - docs/*.md (all core markdown documentation, excluding docs/runs and docs/FINAL_HANDOFF.md)
 
     Excluded:
       - .venv, caches (__pycache__, .pytest_cache, *.pyc, *.pyo, .coverage)
@@ -100,6 +100,7 @@ def is_whitelisted_file(rel_path: str, root_path: Path) -> bool:
       - Course statement file (AI_Project_Statement.md)
       - Internal task/agent meta (AGENTS, CLAUDE, GEMINI, tasklist, proposal)
       - docs/runs/ (agent run logs per AGENTS.md §12)
+      - docs/FINAL_HANDOFF.md (handoff document external to submission archive)
 
     Args:
         rel_path: Forward-slash normalized relative path string.
@@ -139,6 +140,7 @@ def is_whitelisted_file(rel_path: str, root_path: Path) -> bool:
         "GEMINI.md",
         "tasklist.md",
         ".coverage",
+        "docs/FINAL_HANDOFF.md",
     }:
         return False
 

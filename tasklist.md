@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 61 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 62 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1392,7 +1392,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — Built and verified final submission archive dist/AeroGuard_Group10.zip (44.26 MB, 230 files, < 200 MB limit) with dist/CONTENTS.txt inventory, passing 270 pytest tests and AppTest smoke check in isolated extraction, with full repo gates passing 272 tests and ruff clean.
 
-### [ ] T059 · Automated demo dry-run and final hand-off
+### [x] T059 · Automated demo dry-run and final hand-off
 - **Owner:** AGENT · **Target:** 05 Dec · **Depends on:** T058 · **Priority:** Must
 - **Goal:** Prove the demo works exactly as scripted from the final ZIP, and leave a one-page hand-off for the team.
 - **Steps:**
@@ -1409,6 +1409,6 @@
      06 Dec 23:59) and present live on 07–09 Dec.
   5. Run `python scripts/tasks.py status` and confirm every task except this one is `[x]`.
 - **Acceptance criteria:**
-  - [ ] Demo dry-run from the extracted ZIP passed with timing recorded; mock viva answers checked.
-  - [ ] FINAL_HANDOFF.md complete; the ZIP is rebuilt if anything changed.
-- **Completion note:**
+  - [x] Demo dry-run from the extracted ZIP passed with timing recorded; mock viva answers checked.
+  - [x] FINAL_HANDOFF.md complete; the ZIP is rebuilt if anything changed.
+- **Completion note:** 12 Nov 2026 — Demo dry-run from extracted ZIP passed (Playwright browser 38.73s, AppTest 11.08s, 10/10 mock viva verified), docs/FINAL_HANDOFF.md matches dist/AeroGuard_Group10.zip (46,422,025 bytes, SHA-256 EA804D88389A7C66BDB7A96AD6BC92D441C00DC4A865E215965A435281148BC6), and all 275 tests pass.

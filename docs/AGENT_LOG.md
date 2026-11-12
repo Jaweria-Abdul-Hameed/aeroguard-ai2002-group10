@@ -326,3 +326,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Built and verified final submission archive dist/AeroGuard_Group10.zip (44.26 MB, 230 files, < 200 MB limit) with dist/CONTENTS.txt inventory, passing 270 pytest tests and AppTest smoke check in isolated extraction, with full repo gates passing 272 tests and ruff clean.
 - Build report: docs/runs/T058_build.md
 - Verification report: docs/runs/T058_verify.md
+
+## 12 Nov 2026 · T059 · Automated demo dry-run and final hand-off · DONE
+- Summary: Demo dry-run from extracted ZIP passed (Playwright browser 38.73s, AppTest 11.08s, 10/10 mock viva verified), docs/FINAL_HANDOFF.md matches dist/AeroGuard_Group10.zip (46,422,025 bytes, SHA-256 EA804D88389A7C66BDB7A96AD6BC92D441C00DC4A865E215965A435281148BC6), and all 275 tests pass.
+- Build report: docs/runs/T059_build.md
+- Verification report: docs/runs/T059_verify.md
