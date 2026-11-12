@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 53 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 54 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1234,7 +1234,7 @@
 - **Verify:** `Select-String -Path report\report_template.md -Pattern "^#"` lists the headings.
 - **Completion note:** 12 Nov 2026 — Task T050 passes verification with all required front-matter through Section 6 headings (26 headings, 3,309 resolved split words, 199-word Abstract), 142/142 valid placeholders (0 missing), 6 visually verified EDA figures with fixed Figure 4/5/6 cross-references, consistent decision thresholds, zero Pandoc warnings, and clean gates (232 passed, ruff check and format clean).
 
-### [ ] T051 · Report template, part 2 — methodology, algorithms, architecture, implementation
+### [x] T051 · Report template, part 2 — methodology, algorithms, architecture, implementation
 - **Owner:** AGENT · **Target:** 03 Dec · **Depends on:** T050, T040 · **Priority:** Must
 - **Steps:** add 7 Methodology (pipeline diagram figure; splits & leakage prevention; preprocessing; windowing),
   8 Algorithms (mean/Ridge/LightGBM; 1D-CNN with architecture figure and parameter count; pinball loss with LaTeX math;
@@ -1244,8 +1244,8 @@
   settings, reproducibility, how to run). Explain *why* each choice fits the use case (course requirement: no generic
   statements).
 - **Acceptance criteria:**
-  - [ ] All algorithms explained with input → output → how it supports the decision; formulas match SPEC.
-- **Completion note:**
+  - [x] All algorithms explained with input → output → how it supports the decision; formulas match SPEC.
+- **Completion note:** 12 Nov 2026 — Round-2 fixes resolve all eight Round-1 findings in report/report_template.md Part 2 (3,168 words across Sections 7-10), preserving Part 1 byte-identical to HEAD with 0/35 unresolved placeholders, clean Pandoc 3.9 HTML/DOCX builds, 232 passing tests, and clean ruff gates.
 
 ### [ ] T052 · Report template, part 3 — testing, results, discussion, limitations, conclusion
 - **Owner:** AGENT · **Target:** 03 Dec · **Depends on:** T051, T045, T049 · **Priority:** Must

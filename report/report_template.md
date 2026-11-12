@@ -215,3 +215,238 @@ Seven limitations govern result interpretation:
 5. **Fixed Failure Definition:** Simulator health limits differ from airline removal criteria.
 6. **Last-Cycle Test Truth:** `RUL_FD00k.txt` labels only final cycles; earlier cycles are back-computed.
 7. **Serial Window Correlation:** Overlapping within-engine windows weaken strict CQR exchangeability across all-cycle evaluations.
+
+---
+
+# 7. Methodology
+
+## 7.1 End-to-End Pipeline Overview
+
+AeroGuard separates **offline model development and verification** from **online operational decision support** so weights, scaling statistics, cluster centroids, and conformal calibration scalars remain frozen and auditable during fleet screening (**Figure 7**). Offline, NASA C-MAPSS ASCII logs [2] flow through engine-disjoint splitting, train-only preprocessing, replicate-left-padded 30-cycle sliding windows, comparative baseline and 1D-CNN training, split Conformalized Quantile Regression (CQR) [7], multi-regime K-Means normalization (`FD002`) [11], and post-hoc explainability (`TreeSHAP`, global channel permutation, and local occlusion) [9], [10].
+
+![Figure 7: End-to-end AeroGuard predictive maintenance pipeline separating offline model training and CQR calibration from online Streamlit fleet decision support.](reports/figures/pipeline_diagram.png)
+
+Online, an engineer selects a fleet engine or uploads validated CSV telemetry in Streamlit (`app.py`). `AeroGuardPredictor` checks numeric integrity, scales the 14 retained sensors with the stored scaler, evaluates seven predictive quantiles via `QuantileCNN`, applies stored CQR shifts, and outputs a cost-aware dispatch decision (`PULL NOW`, `PLAN SOON`, or `SAFE TO FLY`) parameterized by cost ratio $R$.
+
+## 7.2 Engine-Level Splitting and Leakage Controls
+
+Consecutive `30`-cycle windows within an engine share `29` identical rows and belong to the same physical degradation arc. Random row-level or window-level splitting therefore leaks near-duplicate fleet states across splits and underestimates generalization error.
+
+`split_engines` and `get_splits` (`aeroguard/data.py`) enforce **engine-disjoint partitioning** using `SPLIT_FRACTIONS = (0.70, 0.15, 0.15)` seeded with `SEED = 42` (`splits_fd001.json`, `splits_fd002.json`):
+
+- **`FD001`:** `train` `{{eda_summary.splits.FD001.train.engines|int}}` engines (`{{eda_summary.splits.FD001.train.rows|int}}` rows), `val` `{{eda_summary.splits.FD001.val.engines|int}}` (`{{eda_summary.splits.FD001.val.rows|int}}`), and `calib` `{{eda_summary.splits.FD001.calib.engines|int}}` (`{{eda_summary.splits.FD001.calib.rows|int}}`).
+- **`FD002`:** `train` `{{eda_summary.splits.FD002.train.engines|int}}` engines (`{{eda_summary.splits.FD002.train.rows|int}}` rows), `val` `{{eda_summary.splits.FD002.val.engines|int}}` (`{{eda_summary.splits.FD002.val.rows|int}}`), and `calib` `{{eda_summary.splits.FD002.calib.engines|int}}` (`{{eda_summary.splits.FD002.calib.rows|int}}`).
+
+Split isolation is strict: `train` fits scalers, K-Means centroids, and model parameters; `val` controls Ridge regularization, tree early stopping, CNN LR scheduling, and global feature ranking; `calib` fits finite-sample CQR shifts [7]; `holdout` (`val` $\cup$ `calib`) runs policy simulations; and official `test` files are touched strictly once for final metric reporting.
+
+## 7.3 Preprocessing: Feature Screening, Target Capping, and Normalization Tracks
+
+Physical telemetry requires domain screening and capped targets before sequence learning [1], [3]:
+
+- **Feature Screening (`FEATURES_14`):** Following C-MAPSS prognostic sensor selection [4], [5] and the variance/monotonicity audit in Section 6.5 (`eda_summary.json`), the three operational settings (`setting_1`, `setting_2`, `setting_3`) and seven constant, discrete, or non-monotonic sensors (`s1`, `s5`, `s6`, `s10`, `s16`, `s18`, `s19`) are excluded, leaving `14` prognostic channels (`s2`, `s3`, `s4`, `s7`, `s8`, `s9`, `s11`, `s12`, `s13`, `s14`, `s15`, `s17`, `s20`, `s21`).
+- **Piecewise-Linear RUL Capping (`RUL_CAP = 125`):** Targets are defined as $y = \min(T_{\max,i} - t, 125)$ [3], [5], treating early service as steady healthy operation so model capacity focuses on actionable wear below `125` cycles.
+- **Standard Track (`FD001`):** `fit_scaler` (`aeroguard/preprocessing.py`) fits a zero-mean, unit-variance `StandardScaler` [12] on **`train`-split rows only** (`models/fd001/scaler.joblib`) and transforms `val`, `calib`, and `test_FD001`.
+- **Regime Track (`FD002`):** Because six altitude/Mach/TRA envelopes mask component wear under global scaling, `FD002` clusters standardized `SETTINGS` via train-fit K-Means (`N_REGIMES = 6`) and applies per-regime `StandardScaler` normalization on `FEATURES_14` (`aeroguard/regime.py`).
+
+## 7.4 Sequence Windowing and Tabular Feature Engineering
+
+Dataset builders `build_standard_dataset`, `build_regime_dataset`, and `build_regime_test_dataset` (`aeroguard/datasets.py`) invoke `make_windows` (`aeroguard/preprocessing.py`) to slice fixed `WINDOW = 30`-cycle trajectories **strictly per `engine_id`**. Short trajectories or truncated test runs ($L < 30$) receive **replicate-left padding**, repeating earliest cycle $x_1$ a total of $30 - L$ times before $x_{1:L}$ to avoid synthetic zero-step shocks. Every window target is the capped RUL at its **last** cycle. Each window feeds dual model interfaces (**Table 4**):
+
+- **Sequence Tensor `(N, 30, 14)`:** Temporal input for `QuantileCNN` and `PointCNN`, preserving curvature and multi-sensor lags.
+- **Tabular Summary Matrix `(N, 56)`:** Extracted per window by `window_features` (`aeroguard/features.py`) for Ridge and LightGBM—computing `mean` (level), population `std` (`ddof=0`, jitter), closed-form OLS `slope` over cycle index (drift velocity), and `last` value across all `14` sensors ($14 \times 4 = 56$).
+
+| Representation | Split Track | `train` Engines (Rows) | `val` Engines (Rows) | `calib` Engines (Rows) | Target |
+|---|---|---|---|---|---|
+| `FD001` Rows | `70/15/15` engine split | `{{eda_summary.splits.FD001.train.engines|int}}` (`{{eda_summary.splits.FD001.train.rows|int}}`) | `{{eda_summary.splits.FD001.val.engines|int}}` (`{{eda_summary.splits.FD001.val.rows|int}}`) | `{{eda_summary.splits.FD001.calib.engines|int}}` (`{{eda_summary.splits.FD001.calib.rows|int}}`) | Last-cycle RUL $\le 125$ |
+| `FD002` Rows | `70/15/15` engine split | `{{eda_summary.splits.FD002.train.engines|int}}` (`{{eda_summary.splits.FD002.train.rows|int}}`) | `{{eda_summary.splits.FD002.val.engines|int}}` (`{{eda_summary.splits.FD002.val.rows|int}}`) | `{{eda_summary.splits.FD002.calib.engines|int}}` (`{{eda_summary.splits.FD002.calib.rows|int}}`) | Last-cycle RUL $\le 125$ |
+| Sequence Tensor | Replicate-padded 30 cycles | `(N_train, 30, 14)` | `(N_val, 30, 14)` | `(N_calib, 30, 14)` | Last-cycle RUL |
+| Tabular Matrix | `mean, std, slope, last` | `(N_train, 56)` | `(N_val, 56)` | `(N_calib, 56)` | Last-cycle RUL |
+
+*Table 4: Engine-level data splits and paired sequence/tabular tensor interfaces.*
+
+---
+
+# 8. Algorithms
+
+Each component is specified by its **Input**, **Output**, and **Aviation Maintenance Role** (**Table 5**).
+
+## 8.1 Tabular Baseline Ladder (`M0`, `M1`, `M2`, `M2q`)
+
+- **Mean Baseline (`M0`, `MeanBaseline`):** *Input:* train capped RUL $y$. *Output:* constant $\bar{y}_{\text{train}}$. *Role:* naive fleet-average floor proving learned telemetry reduces maintenance risk.
+- **Ridge Regression (`M1`, `fit_ridge`):** *Input:* tabular vector $x \in \mathbb{R}^{56}$. *Output:* unclipped linear forecast $\hat{y} = w^\top x + b$ with `alpha in {0.1, 1.0, 10.0, 100.0}` selecting `alpha = {{baselines_fd001.best_alpha}}` on `val` RMSE [12]. *Role:* transparent linear drift benchmark.
+- **LightGBM Point (`M2`, `grid_search_lgbm` / `fit_lgbm_point`):** *Input:* $x \in \mathbb{R}^{56}$. *Output:* unclipped gradient-boosted tree forecast $\hat{y} \in \mathbb{R}$ [8] (non-negativity clipping is applied only downstream during CQR calibration). *Role:* `grid_search_lgbm` searches `num_leaves in {15, 31}` and `min_child_samples in {20, 50}` via `fit_lgbm_point` with 100-round `val` early stopping, selecting `({{lgbm_fd001.best_params.num_leaves|int}}, {{lgbm_fd001.best_params.min_child_samples|int}})` at `{{lgbm_fd001.best_iteration|int}}` trees to capture sensor threshold interactions and back `TreeSHAP` [9].
+- **LightGBM Quantile (`M2q`, `fit_lgbm_quantiles` / `predict_lgbm_quantiles`):** *Input:* $x \in \mathbb{R}^{56}$. *Output:* three quantile regressors trained via pinball loss (`val` early stopping at `{{lgbm_fd001.quantile_best_iterations.q10|int}}`, `{{lgbm_fd001.quantile_best_iterations.q50|int}}`, `{{lgbm_fd001.quantile_best_iterations.q90|int}}` trees) [6], [8], sorted row-wise into $(\hat{q}_{0.10}, \hat{q}_{0.50}, \hat{q}_{0.90})$ at inference by `predict_lgbm_quantiles` (`np.sort(..., axis=1)`). *Role:* tabular `80%` CQR interval benchmark.
+
+## 8.2 Core Model (`M3`): Quantile 1D-CNN (`QuantileCNN`) & `PointCNN` (`M3m`)
+
+- **Input:** Tensor $X \in \mathbb{R}^{B \times 30 \times 14}$, transposed inside `forward` to `(B, 14, 30)` for temporal convolutions.
+- **Output:** Seven monotonic quantiles $(\hat{q}_{0.05}, \hat{q}_{0.10}, \hat{q}_{0.25}, \hat{q}_{0.50}, \hat{q}_{0.75}, \hat{q}_{0.90}, \hat{q}_{0.95})$ rescaled to cycles via $\times 125$ (`41,447` trainable parameters: `40,992` backbone + `455` head). Ablation `PointCNN` (`M3m`, `41,057` parameters) keeps the same backbone with a `Linear(64 -> 1)` MSE head.
+- **Role:** 1D convolutions capture multi-cycle degradation curvature directly from ordered sensor windows [4], [5], while seven joint quantiles enable continuous cost-ratio adjustment at inference without retraining [6], [13] (**Figure 8**).
+
+![Figure 8: Quantile 1D-CNN (M3) architecture detailing Conv1d feature extraction blocks, pooling, and the softplus monotonic 7-quantile head.](reports/figures/cnn_architecture.png)
+
+The shared `_Backbone` (`40,992` parameters) applies `Conv1d(14->32, k=3, p=1) + BatchNorm1d + ReLU + Dropout(0.2)` $\rightarrow$ `Conv1d(32->64, k=3, p=1) + BatchNorm1d + ReLU + MaxPool1d(2)` $\rightarrow$ `Conv1d(64->128, k=3, p=0) + BatchNorm1d + ReLU + AdaptiveAvgPool1d(1) + Flatten` $\rightarrow$ `Linear(128->64) + ReLU + Dropout(0.2)` to produce a 64-dimensional embedding; `QuantileCNN.head` (`455` parameters) then applies `Linear(64->7)` before cumulative `softplus` offsets enforce quantile monotonicity.
+
+Training scales targets by $y_s = y / 125$ and minimizes mean pinball loss [6] over $\mathcal{T} = \{0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95\}$:
+
+$$
+L_\tau(y_s, \hat{q}_\tau) = \max\left(\tau (y_s - \hat{q}_\tau),\; (\tau - 1)(y_s - \hat{q}_\tau)\right), \qquad \mathcal{L}(y_s, \hat{q}) = \frac{1}{7}\sum_{\tau \in \mathcal{T}} L_\tau(y_s, \hat{q}_\tau)
+$$
+
+To eliminate quantile crossing by construction, raw logits $(m, d_1, \dots, d_6)$ pass through strictly positive offsets $\sigma_+(z) = \ln(1 + e^z)$ (`F.softplus`):
+
+$$
+\hat{q}_{0.50} = m, \quad \hat{q}_{0.25} = \hat{q}_{0.50} - \sigma_+(d_1), \quad \hat{q}_{0.10} = \hat{q}_{0.25} - \sigma_+(d_2), \quad \hat{q}_{0.05} = \hat{q}_{0.10} - \sigma_+(d_3)
+$$
+
+$$
+\hat{q}_{0.75} = \hat{q}_{0.50} + \sigma_+(d_4), \quad \hat{q}_{0.90} = \hat{q}_{0.75} + \sigma_+(d_5), \quad \hat{q}_{0.95} = \hat{q}_{0.90} + \sigma_+(d_6)
+$$
+
+This enforces $\hat{q}_{0.05} \le \dots \le \hat{q}_{0.95}$ strictly on every forward pass.
+
+## 8.3 Split Conformalized Quantile Regression (CQR)
+
+- **Input:** Frozen `calib`-split quantiles (`n_calib = {{calibration_fd001.cnn_calibration.n_calib|int}}` windows on `FD001`) and ground-truth capped RUL $y_i$.
+- **Output:** Calibrated `80%` interval $[L(x), U(x)]$ plus calibrated lower-tail quantiles $(\tilde{q}_{0.05}, \tilde{q}_{0.10}, \tilde{q}_{0.25})$.
+- **Role:** Raw neural quantiles lack finite-sample coverage guarantees; split CQR [7] adds distribution-free safety margins (`CQR_ALPHA = 0.20`) without altering CNN weights:
+
+1. **Two-Sided Interval (`fit_cqr_interval` / `apply_cqr_interval`):** Using $E_i = \max(\hat{q}_{0.10,i} - y_i,\; y_i - \hat{q}_{0.90,i})$ and the `"higher"` order statistic at finite-sample level $p = \min(1, \lceil (n_{\text{calib}} + 1)(1 - \alpha) \rceil / n_{\text{calib}})$, AeroGuard computes $s = \text{Quantile}_p(E_{1:n})$ (`s_interval = {{calibration_fd001.cnn_calibration.s_interval}}` cycles for `QuantileCNN` vs. `{{calibration_fd001.lgbm_calibration.s_interval}}` for `M2q`). Inference via `apply_cqr_interval` returns $L(x) = \max(0, \min(\hat{q}_{0.10} - s, \hat{q}_{0.50}))$ and $U(x) = \max(0, \max(\hat{q}_{0.90} + s, \hat{q}_{0.50}))$.
+2. **One-Sided Lower Shifts (`fit_lower_quantile_shifts` / `apply_lower_quantile_shifts`):** For $\tau \in \{0.05, 0.10, 0.25\}$, let $D_i = \hat{q}_{\tau,i} - y_i$ and $s_\tau = \text{Quantile}_{p_\tau}(D_{1:n})$ at $p_\tau = \min(1, \lceil (n_{\text{calib}} + 1)(1 - \tau) \rceil / n_{\text{calib}})$. In `apply_lower_quantile_shifts`, shifted predictions $\tilde{q}_\tau = \hat{q}_\tau - s_\tau$ are clamped downward against $\hat{q}_{0.50}$ ($\tilde{q}_{0.25} \le \hat{q}_{0.50}$, $\tilde{q}_{0.10} \le \tilde{q}_{0.25}$, $\tilde{q}_{0.05} \le \tilde{q}_{0.10}$) and clipped at `0` (`clip_zero=True`, covering all four returned lower-decision curves including $\hat{q}_{0.50}$), preserving $\mathbb{P}(Y < \tilde{q}_\tau) \le \tau$ on the safety boundary.
+
+## 8.4 Bayes-Optimal Cost-Aware Decision Rule (`aeroguard/decision.py`)
+
+- **Input:** Calibrated lower profile $(\tilde{q}_{0.05}, \tilde{q}_{0.10}, \tilde{q}_{0.25}, \hat{q}_{0.50})$ and cost asymmetry ratio $R = C_{\text{late}} / C_{\text{early}} \in [1, 20]$ (default `R = 5.0`).
+- **Output:** Optimal decision quantile $\tau^*(R)$, decision RUL $\hat{r}_{\text{dec}}$, and action (`PULL NOW`, `PLAN SOON`, `SAFE TO FLY`).
+- **Role (Newsvendor Derivation):** Over-predicting RUL by $\hat{r} - Y > 0$ incurs late-failure/AOG cost $R$, while early removal wastes $Y - \hat{r} > 0$ cycles at unit cost $1$. Expected cost is:
+
+$$
+\mathcal{J}(\hat{r}) = \mathbb{E}\left[R(\hat{r} - Y)^+ + (Y - \hat{r})^+\right] = R \int_{-\infty}^{\hat{r}} (\hat{r} - y)\,dF_Y(y) + \int_{\hat{r}}^{\infty} (y - \hat{r})\,dF_Y(y)
+$$
+
+Differentiating via Leibniz's rule yields:
+
+$$
+\mathcal{J}'(\hat{r}) = R\,F_Y(\hat{r}) - \left(1 - F_Y(\hat{r})\right) = (1 + R)\,F_Y(\hat{r}) - 1 = 0 \Rightarrow F_Y(\hat{r}^*) = \frac{1}{1 + R}
+$$
+
+Because $\mathcal{J}''(\hat{r}) = (1 + R)f_Y(\hat{r}) \ge 0$, cost is uniquely minimized at $\tau^*(R) = 1 / (1 + R)$, clamped by `decision_quantile` to `[0.05, 0.50]` (`0.167` at `R = 5.0`). `decision_rul` evaluates $\hat{r}_{\text{dec}}$ via ascending `np.interp` over `([0.05, 0.10, 0.25, 0.50], [q05, q10, q25, q50])` and maps thresholds via `action_from_rul` (`aeroguard/decision.py`):
+
+- **`PULL NOW` ($\hat{r}_{\text{dec}} \le 15$ cycles):** Immediate removal / borescope before dispatch.
+- **`PLAN SOON` ($15 < \hat{r}_{\text{dec}} \le 40$ cycles):** Schedule shop slot within upcoming checks.
+- **`SAFE TO FLY` ($\hat{r}_{\text{dec}} > 40$ cycles):** Healthy margin; routine line monitoring.
+
+| Stage | Method | Input | Output | Aviation Maintenance Role |
+|---|---|---|---|---|
+| `M0` | `MeanBaseline` | Train $y$ | Constant $\bar{y}_{\text{train}}$ | Naive fleet-average floor |
+| `M1` | Ridge (`alpha = {{baselines_fd001.best_alpha}}`) | $(N, 56)$ | Point $\hat{y}$ | Linear drift & level baseline |
+| `M2` | LightGBM Point | $(N, 56)$ | Point $\hat{y}$ | Non-linear tree benchmark + `TreeSHAP` |
+| `M2q` | LightGBM Quantile | $(N, 56)$ | $(\hat{q}_{0.10}, \hat{q}_{0.50}, \hat{q}_{0.90})$ | Tree CQR benchmark |
+| `M3m` | `PointCNN` (MSE) | $(N, 30, 14)$ | Point $\hat{y}$ | Point ablation of quantile head |
+| `M3` | `QuantileCNN` | $(N, 30, 14)$ | 7 monotonic quantiles | **Core model:** sequence RUL distribution |
+| CQR | Split CQR | `calib` quantiles + $y$ | $[L, U]$ + lower $(\tilde{q}_{0.05}, \tilde{q}_{0.10}, \tilde{q}_{0.25})$ | Finite-sample `80%` coverage + safety tail |
+| Regime | K-Means (`k = 6`) | Scaled `SETTINGS` | Cluster `0..5` + per-regime norm | Removes `FD002` flight-envelope shift |
+| Decision | Bayes Newsvendor | Lower profile + $R$ | Action class | Minimum expected maintenance cost |
+
+*Table 5: Summary of modeling, calibration, regime clustering, and decision components.*
+
+## 8.5 Multi-Regime Clustering and Normalization (`aeroguard/regime.py`)
+
+- **Input:** `FD002` train-split `SETTINGS` (`{{regime_fd002.clustering.n_train_rows|int}}` rows across `{{regime_fd002.clustering.n_train_engines|int}}` engines).
+- **Output:** Deterministic cluster index `0..5` (`N_REGIMES = 6`) and regime-standardized 14-sensor tensors.
+- **Role:** `FD002` spans six altitude/Mach/TRA regimes [1], [2]. `fit_regime_model` fits `KMeans(n_clusters=6, n_init=10, random_state=42)` [11], [12] on train-scaled `SETTINGS` (silhouette score `{{regime_fd002.clustering.silhouette_score|f3}}`) and sorts centroids deterministically via `np.lexsort` (`setting_1`, `setting_3`), while `fit_regime_scalers` fits an independent `StandardScaler` per regime on `FEATURES_14`, isolating mechanical wear from flight-condition variance.
+
+## 8.6 Global and Local Explainability (`aeroguard/explain.py`, `aeroguard/explain_report.py`)
+
+- **Input:** `{{explain_fd001.val_samples|int}}` seeded `val` windows for global ranking, plus single-engine windows locally.
+- **Output:** Sensor-level `TreeSHAP` importance [9], CNN permutation importance (RMSE gain in cycles over 3 repeats) [10], Spearman correlation ($\rho = {{explain_fd001.spearman_rho|f3}}$, $p = {{explain_fd001.spearman_p|f3}}$), and signed local occlusion deltas $\Delta_j = \hat{q}_{0.50}(X) - \hat{q}_{0.50}(X_{\setminus j})$.
+- **Role:** Maintenance engineers require physical attribution before grounding aircraft. `TreeSHAP` sums `mean(|SHAP|)` over each sensor's 4 summary statistics, global permutation shuffles each CNN channel across `val` windows, and local `cnn_occlusion` zeroes standardized channel $j$ (`0.0`, train mean) so negative $\Delta_j < 0$ identifies sensors dragging predicted life **downward** (masking the sensor raises predicted RUL; e.g., HPC outlet static pressure `s11`, LPT outlet temperature `s4`, bypass ratio `s15`).
+
+---
+
+# 9. System Architecture & Workflow
+
+## 9.1 Package Structure and Separation of Concerns
+
+As catalogued in `docs/CODE_MAP.md`, AeroGuard separates configuration, algorithms, CLI drivers, and presentation:
+
+- **Core Library (`aeroguard/`):** `config.py`, `utils.py`, `data.py`, `preprocessing.py`, `features.py`, `regime.py`, `datasets.py`, `metrics.py`, `calibration.py`, `decision.py`, `policy.py`, `explain.py`, `inference.py`, `evaluation.py`, `plotting.py`, and `aeroguard/models/{baselines,lgbm,cnn}.py`—strictly free of `streamlit` imports and network calls.
+- **CLI Orchestration (`aeroguard/*.py`, `scripts/*.py`):** Deterministic training/evaluation modules (`train_*.py`, `calibrate.py`, `evaluate_*.py`, `run_policy.py`, `cross_condition.py`, `train_regime.py`, `explain_report.py`, `summarize.py`) orchestrated end-to-end by `scripts/run_all.py`.
+- **Presentation (`app.py`, `aeroguard/ui/`):** Modular tabs (`inspector.py`, `fleet.py`, `performance.py`, `about.py`, `sidebar.py`, `components.py`) reading artifacts only.
+
+## 9.2 Offline Training vs. Online Inference Contract
+
+Offline scripts persist exact versioned artifacts under `models/fd001/` (`cnn.pt`, `cnn_mse.pt`, native LightGBM boosters `lgbm_point.txt`, `lgbm_q10.txt`, `lgbm_q50.txt`, `lgbm_q90.txt`, `ridge.joblib`, `scaler.joblib`, `calibration.json`, `lgbm_calibration.json`, `metadata.json`; `MeanBaseline` is evaluated in-memory without serialization) and `models/fd002_regime/` (`cnn.pt`, `lgbm_point.txt`, `settings_scaler.joblib`, `kmeans.joblib`, `regime_scalers.joblib`, `calibration.json`, `metadata.json`). All PyTorch checkpoints convert tensors to CPU before saving.
+
+Online execution runs solely through `AeroGuardPredictor.from_artifacts(...)` (`aeroguard/inference.py`), loading internal checkpoints (`weights_only=False`), enforcing finite inputs (`np.isfinite` in model, calibration, and decision guards) alongside monotonic `QuantileCNN` outputs, applying CQR interval and lower-tail shifts (`apply_cqr_interval`, `apply_lower_quantile_shifts`), and recalculating `decision_rul` and dispatch urgency live whenever cost ratio $R$ changes (**Figure 9**).
+
+![Figure 9: Operational AeroGuard decision flow translating calibrated predictive quantiles and airline cost ratio R into PULL NOW, PLAN SOON, and SAFE TO FLY actions.](reports/figures/decision_flow.png)
+
+## 9.3 Streamlit Application Workflow and Caching
+
+`app.py` renders four operational views backed by rerun-safe caching:
+
+1. **Engine Inspector (`ui/inspector.py`):** Evaluates curated holdout engines or validated CSV uploads (`validate_upload` enforces a 5 MB memory cap, delimiter and 26-column `RAW_COLUMNS` schema checks, numeric coercion with `NaN` rejection, positive strictly increasing cycles, a 500-engine cap, and `< 30`-cycle padding warnings, while downstream inference guards `np.isfinite`), visualizes normalized trajectories and calibrated `[L, U]` RUL bands, surfaces top `cnn_occlusion` drivers, and updates the maintenance badge live with $R \in [1, 20]$.
+2. **Fleet Overview (`ui/fleet.py`):** Screens fleet units in batch, ranking aircraft by urgency (`PULL NOW` $\rightarrow$ `PLAN SOON` $\rightarrow$ `SAFE TO FLY`) and decision RUL.
+3. **Model Performance (`ui/performance.py`):** Displays pre-verified benchmark JSONs, calibration plots, policy curves, and `FD002` results from `reports/metrics/`.
+4. **About & Methodology (`ui/about.py`):** Documents cost derivation, limitations, and artifact provenance.
+
+Because Streamlit reruns top-to-bottom per widget event, `@st.cache_resource` caches `AeroGuardPredictor` across interactions while `@st.cache_data` caches demo fleets (`load_demo_fleet`), per-engine and fleet predictions, local explanations, and `reports/metrics/*.json` tables, keeping slider updates instantaneous on CPU.
+
+---
+
+# 10. Implementation Details
+
+## 10.1 Software Stack and Dependency Pinning
+
+Runtime dependencies are strictly pinned in `requirements.txt` (**Table 6**) alongside `packages.txt` (`libgomp1` OpenMP system library required by LightGBM on Linux/Streamlit Cloud). Local GPU development and verification run on Windows 11 x64 (`Python 3.14.6`) using PyTorch CUDA wheels (`torch==2.11.0+cu128` on an NVIDIA GeForce RTX 5060 Laptop GPU, `8151 MiB` VRAM, driver `592.01`, compute capability `sm_120`), whereas `requirements.txt` indexes CPU PyTorch wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`) so Streamlit Cloud and test environments deploy identically without GPU hardware.
+
+| Package | Pinned Version | Role in AeroGuard Pipeline |
+|---|---|---|
+| `torch` | `2.11.0` (`+cu128` local) | `QuantileCNN` / `PointCNN` training, pinball loss, CPU inference [13] |
+| `numpy` | `2.5.4` | Array windowing, `slope` computation, CQR `higher` quantiles, `np.interp` |
+| `pandas` | `3.1.1` | C-MAPSS ingestion (`sep=r"\s+"`), CSV upload validation, summary tables |
+| `scipy` | `1.18.1` | Spearman rank correlation (`explain_report.py`) and significance tests |
+| `scikit-learn` | `1.9.1` | `StandardScaler`, `Ridge`, `KMeans`, silhouette evaluation [12] |
+| `lightgbm` | `4.7.0` | `M2` point & `M2q` quantile baselines, serialized natively as `.txt` boosters via `booster.save_model(...)` [8] |
+| `shap` | `0.54.1` | `TreeExplainer` global feature attribution on LightGBM [9] |
+| `matplotlib` | `3.11.2` | Publication figures saved headless (`Agg` backend, 150 dpi) |
+| `plotly` | `7.1.0` | Interactive Streamlit trajectory, interval, and driver charts |
+| `streamlit` | `1.67.0` | Four-tab operational maintenance web interface (`app.py`) |
+| `joblib` | `1.6.0` | Persisting `StandardScaler`, K-Means clusterer, and `Ridge` artifacts |
+| Dev / QA Tools | `pytest==9.2.0`, `ruff==0.17.4` | Unit/integration/AppTest/browser QA (`pytest-cov==7.1.0`, `playwright==1.65.1`), linting, report/slide build (`pypandoc_binary==1.17`, `python-pptx==1.0.2`) |
+
+*Table 6: Verified runtime dependencies (`requirements.txt`) and development verification stack (`docs/ENVIRONMENT.md`).*
+
+## 10.2 Training and Calibration Hyperparameters
+
+All hyperparameters (**Table 7**) are anchored in `aeroguard/config.py`, model modules, and persisted `metadata.json` files rather than ad-hoc CLI overrides:
+
+| Component | Exact Settings / Search Space | Selection / Stopping Criterion (`val` / `calib`) |
+|---|---|---|
+| `QuantileCNN` (`M3`) | Adam (`lr = 1e-3`, `weight_decay = 1e-4`), `batch_size = 256`, `max_epochs = 80`, `ReduceLROnPlateau(factor = 0.5, patience = 5)`, `Dropout(0.2)` | Early stop `patience = 12` on `val` pinball loss across `CNN_SEEDS = (42, 7, 2026)`; `FD001` selected seed `{{cnn_fd001.seed|int}}` (`best_epoch = {{cnn_fd001.best_epoch|int}}`, `val_loss = {{cnn_fd001.val_loss}}`) |
+| `PointCNN` (`M3m`) | Identical optimizer, LR scheduler, and backbone; MSE on `y / 125`; `SEED = {{cnn_mse_fd001.seed|int}}` | Early stop `patience = 12` on `val` MSE (`best_epoch = {{cnn_mse_fd001.best_epoch|int}}`, `val_loss = {{cnn_mse_fd001.val_loss}}`) |
+| `LightGBM` (`M2`, `M2q`) | `lr = 0.05`, `n_estimators = 3000`, `subsample = 0.8` (`freq = 1`), `colsample = 0.8`, `SEED = 42`; grid `{15, 31} x {20, 50}` | 100-round `val` stop; `FD001` selected `({{lgbm_fd001.best_params.num_leaves|int}}, {{lgbm_fd001.best_params.min_child_samples|int}})` at `{{lgbm_fd001.best_iteration|int}}` trees; `M2q` `{{lgbm_fd001.quantile_best_iterations.q10|int}}/{{lgbm_fd001.quantile_best_iterations.q50|int}}/{{lgbm_fd001.quantile_best_iterations.q90|int}}` |
+| `Ridge` (`M1`) | Grid `alpha in {0.1, 1.0, 10.0, 100.0}`, `random_state = 42` | Lowest `val` RMSE (`alpha = {{baselines_fd001.best_alpha}}`) |
+| `KMeans` (`FD002`) | `n_clusters = {{regime_fd002.clustering.n_clusters|int}}`, `n_init = 10`, `random_state = 42` on train `SETTINGS` | Lexicographic centroid sort (`setting_1`, `setting_3`), train silhouette `{{regime_fd002.clustering.silhouette_score|f3}}` |
+| Split CQR | `CQR_ALPHA = 0.20`; lower quantiles `{0.05, 0.10, 0.25}`; `"higher"` quantile rule | Fitted on `calib` (`n_calib = {{calibration_fd001.cnn_calibration.n_calib|int}}`); CNN `s_interval = {{calibration_fd001.cnn_calibration.s_interval}}` vs. LightGBM `{{calibration_fd001.lgbm_calibration.s_interval}}` |
+
+*Table 7: Complete hyperparameter, early stopping, and calibration configuration verified against persisted model metadata.*
+
+## 10.3 Deterministic Reproducibility and Hardware Execution
+
+`set_seed(seed)` (`aeroguard/utils.py`) fixes `PYTHONHASHSEED`, Python `random`, `numpy.random`, `torch.manual_seed`, and `torch.cuda.manual_seed_all`, enables `torch.backends.cudnn.deterministic = True`, and disables non-deterministic cuDNN benchmarking. `get_device()` automatically dispatches CNN training to CUDA when available and respects an explicit `AEROGUARD_DEVICE=cpu` environment override for CPU parity validation (`docs/ENVIRONMENT.md`).
+
+Executing the full 17-step pipeline via `scripts/run_all.py` completes end-to-end in `114.68 s` on the RTX 5060 GPU and produces deterministic outputs across repeated clean executions (`0.000000%` maximum relative metric divergence across `250/250` checks spanning all 16 JSON files, with identical SHA-256 checkpoint hashes recorded in `docs/TEST_EVIDENCE.md`). Automated verification gates cover unit, invariance, and Streamlit `AppTest` checks at `89.02%` core package coverage (`88.99%` overall).
+
+## 10.4 Execution Commands (Windows PowerShell)
+
+Run environment check, full 17-step pipeline reproduction, test/lint gates, and local dashboard launch sequentially from the repository root inside `.venv`:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\check_env.py
+.\.venv\Scripts\python.exe scripts\run_all.py
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```

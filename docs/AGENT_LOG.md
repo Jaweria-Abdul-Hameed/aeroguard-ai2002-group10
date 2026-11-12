@@ -286,3 +286,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Task T050 passes verification with all required front-matter through Section 6 headings (26 headings, 3,309 resolved split words, 199-word Abstract), 142/142 valid placeholders (0 missing), 6 visually verified EDA figures with fixed Figure 4/5/6 cross-references, consistent decision thresholds, zero Pandoc warnings, and clean gates (232 passed, ruff check and format clean).
 - Build report: docs/runs/T050_build.md
 - Verification report: docs/runs/T050_verify.md
+
+## 12 Nov 2026 · T051 · Report template, part 2 — methodology, algorithms, architecture, implementation · DONE
+- Summary: Round-2 fixes resolve all eight Round-1 findings in report/report_template.md Part 2 (3,168 words across Sections 7-10), preserving Part 1 byte-identical to HEAD with 0/35 unresolved placeholders, clean Pandoc 3.9 HTML/DOCX builds, 232 passing tests, and clean ruff gates.
+- Build report: docs/runs/T051_build.md
+- Verification report: docs/runs/T051_verify.md
