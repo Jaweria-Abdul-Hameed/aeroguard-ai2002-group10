@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 60 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 61 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1369,7 +1369,7 @@
   - [x] COMPLIANCE_CHECK has no open items; README final; all gates pass.
 - **Completion note:** 12 Nov 2026 — Final consistency and compliance audit verified clean with 39/39 compliance items satisfied, 15/15 cross-checked metrics matching, README finalized with complete tables and run commands, and all quality gates passing (266/266 pytest, ruff clean, AppTest clean).
 
-### [ ] T058 · Build and verify the submission ZIP (`scripts/make_submission.py`)
+### [x] T058 · Build and verify the submission ZIP (`scripts/make_submission.py`)
 - **Owner:** AGENT · **Target:** 05 Dec · **Depends on:** T057 · **Priority:** Must
 - **Steps:**
   1. Script creates `dist/AeroGuard_Group<GroupID>.zip` (GroupID from TEAM.md, i.e. `AeroGuard_Group10.zip`) with a
@@ -1384,13 +1384,13 @@
      folder as working directory (use the absolute path to the repo venv python), and an AppTest smoke run there.
   3. Zip size must be < 200 MB; report the actual size.
 - **Acceptance criteria:**
-  - [ ] ZIP exists; extracted copy passes tests; contents list saved to `dist/CONTENTS.txt`.
+  - [x] ZIP exists; extracted copy passes tests; contents list saved to `dist/CONTENTS.txt`.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe scripts\make_submission.py
   Get-ChildItem dist | Select-Object Name, Length
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Built and verified final submission archive dist/AeroGuard_Group10.zip (44.26 MB, 230 files, < 200 MB limit) with dist/CONTENTS.txt inventory, passing 270 pytest tests and AppTest smoke check in isolated extraction, with full repo gates passing 272 tests and ruff clean.
 
 ### [ ] T059 · Automated demo dry-run and final hand-off
 - **Owner:** AGENT · **Target:** 05 Dec · **Depends on:** T058 · **Priority:** Must

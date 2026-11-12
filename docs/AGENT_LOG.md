@@ -321,3 +321,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Final consistency and compliance audit verified clean with 39/39 compliance items satisfied, 15/15 cross-checked metrics matching, README finalized with complete tables and run commands, and all quality gates passing (266/266 pytest, ruff clean, AppTest clean).
 - Build report: docs/runs/T057_build.md
 - Verification report: docs/runs/T057_verify.md
+
+## 12 Nov 2026 · T058 · Build and verify the submission ZIP (`scripts/make_submission.py`) · DONE
+- Summary: Built and verified final submission archive dist/AeroGuard_Group10.zip (44.26 MB, 230 files, < 200 MB limit) with dist/CONTENTS.txt inventory, passing 270 pytest tests and AppTest smoke check in isolated extraction, with full repo gates passing 272 tests and ruff clean.
+- Build report: docs/runs/T058_build.md
+- Verification report: docs/runs/T058_verify.md
