@@ -256,3 +256,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: scripts/run_all.py executes all 17 pipeline steps end-to-end in 222.76 s with 250/250 exact metric matches (0.000000% max relative diff across 16 JSONs), identical CNN checkpoint hashes, verified docs/TEST_EVIDENCE.md, and all gates green (226 passed, ruff clean).
 - Build report: docs/runs/T044_build.md
 - Verification report: docs/runs/T044_verify.md
+
+## 12 Nov 2026 · T045 · Representative-input scenario tests and test evidence report · DONE
+- Summary: Task T045 verified: 6/6 SPEC §15 scenario tests pass, full suite passes (232 passed in 56.45s; ruff clean), core aeroguard/ coverage excluding aeroguard/ui/ is 89.02% (88.99% overall), and all inventory, coverage, scenario, and reproducibility records in docs/TEST_EVIDENCE.md match disk and re-run outputs.
+- Build report: docs/runs/T045_build.md
+- Verification report: docs/runs/T045_verify.md

@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 47 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 48 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1112,7 +1112,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — scripts/run_all.py executes all 17 pipeline steps end-to-end in 222.76 s with 250/250 exact metric matches (0.000000% max relative diff across 16 JSONs), identical CNN checkpoint hashes, verified docs/TEST_EVIDENCE.md, and all gates green (226 passed, ruff clean).
 
-### [ ] T045 · Representative-input scenario tests and test evidence report
+### [x] T045 · Representative-input scenario tests and test evidence report
 - **Owner:** AGENT · **Target:** 01 Dec · **Depends on:** T044 · **Priority:** Must
 - **Goal:** Course requirement: "tested using representative inputs … evidence that the system works".
 - **Steps:**
@@ -1124,12 +1124,12 @@
      coverage per module, scenario table (input → expected → actual), app tests summary, reproducibility section (from T044),
      known gaps.
 - **Acceptance criteria:**
-  - [ ] Coverage of `aeroguard/` (excluding `aeroguard/ui/`) ≥ 70 % or gaps explained; evidence document complete.
+  - [x] Coverage of `aeroguard/` (excluding `aeroguard/ui/`) ≥ 70 % or gaps explained; evidence document complete.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m pytest --cov=aeroguard --cov-report=term-missing -q
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Task T045 verified: 6/6 SPEC §15 scenario tests pass, full suite passes (232 passed in 56.45s; ruff clean), core aeroguard/ coverage excluding aeroguard/ui/ is 89.02% (88.99% overall), and all inventory, coverage, scenario, and reproducibility records in docs/TEST_EVIDENCE.md match disk and re-run outputs.
 
 ### [ ] T046 · Code quality pass
 - **Owner:** AGENT · **Target:** 01 Dec · **Depends on:** T045 · **Priority:** Must
