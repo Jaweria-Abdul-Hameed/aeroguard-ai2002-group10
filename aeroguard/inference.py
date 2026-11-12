@@ -24,6 +24,9 @@ from sklearn.preprocessing import StandardScaler
 from aeroguard.calibration import apply_cqr_interval, apply_lower_quantile_shifts
 from aeroguard.config import (
     FEATURES_14,
+    INTERVAL_HIGH_Q,
+    INTERVAL_LOW_Q,
+    MEDIAN_INDEX,
     MODELS_DIR,
     QUANTILES,
     RAW_COLUMNS,
@@ -74,6 +77,10 @@ _PRED_COLUMNS: tuple[str, ...] = (
     "cq10",
     "cq25",
 )
+_LOW_Q_IDX: int = QUANTILES.index(INTERVAL_LOW_Q)
+_HIGH_Q_IDX: int = QUANTILES.index(INTERVAL_HIGH_Q)
+_LOWER_TAUS: tuple[float, ...] = tuple(float(q) for q in QUANTILES[: MEDIAN_INDEX + 1])
+_TAU_Q05, _TAU_Q10, _TAU_Q25, _TAU_Q50 = _LOWER_TAUS
 
 
 class ValidationMessages(list[str]):
@@ -181,6 +188,7 @@ class AeroGuardPredictor:
         regime_artifacts: tuple[StandardScaler, KMeans, dict[int, StandardScaler]] | None = None,
         explainer: shap.TreeExplainer | None = None,
     ) -> None:
+        """Initialise the unified AeroGuard predictor on CPU."""
         self.tag = str(tag).strip().lower()
         self.cnn = cnn
         self.cnn.eval()
@@ -353,9 +361,9 @@ class AeroGuardPredictor:
         q_preds = predict_quantiles(self.cnn, x_windows, device="cpu")
 
         # Two-sided interval calibration (SPEC §9: [q10 - s, q90 + s])
-        q10 = q_preds[:, 1]
-        q50 = q_preds[:, 3]
-        q90 = q_preds[:, 5]
+        q10 = q_preds[:, _LOW_Q_IDX]
+        q50 = q_preds[:, MEDIAN_INDEX]
+        q90 = q_preds[:, _HIGH_Q_IDX]
         lo, hi = apply_cqr_interval(q10, q50, q90, self.s_interval, clip_zero=True)
 
         # One-sided lower quantile shifts (SPEC §9: q~_tau = q_tau - s_tau)
@@ -376,10 +384,10 @@ class AeroGuardPredictor:
 
         payload["lo"] = lo.astype(np.float64)
         payload["hi"] = hi.astype(np.float64)
-        payload["cq05"] = lower_curve[0.05].astype(np.float64)
-        payload["cq10"] = lower_curve[0.10].astype(np.float64)
-        payload["cq25"] = lower_curve[0.25].astype(np.float64)
-        payload["cq50"] = lower_curve[0.50].astype(np.float64)
+        payload["cq05"] = lower_curve[_TAU_Q05].astype(np.float64)
+        payload["cq10"] = lower_curve[_TAU_Q10].astype(np.float64)
+        payload["cq25"] = lower_curve[_TAU_Q25].astype(np.float64)
+        payload["cq50"] = lower_curve[_TAU_Q50].astype(np.float64)
 
         return pd.DataFrame(payload)
 
@@ -419,10 +427,10 @@ class AeroGuardPredictor:
             else pred_df["q50"].to_numpy(dtype=np.float64)
         )
         lower_curve: dict[float, np.ndarray] = {
-            0.05: pred_df["cq05"].to_numpy(dtype=np.float64),
-            0.10: pred_df["cq10"].to_numpy(dtype=np.float64),
-            0.25: pred_df["cq25"].to_numpy(dtype=np.float64),
-            0.50: q50_arr,
+            _TAU_Q05: pred_df["cq05"].to_numpy(dtype=np.float64),
+            _TAU_Q10: pred_df["cq10"].to_numpy(dtype=np.float64),
+            _TAU_Q25: pred_df["cq25"].to_numpy(dtype=np.float64),
+            _TAU_Q50: q50_arr,
         }
 
         dec_rul = decision_rul(lower_curve, r_val)
@@ -476,9 +484,9 @@ class AeroGuardPredictor:
         q_preds = predict_quantiles(self.cnn, x_windows, device="cpu")
 
         # Conformal interval calibration
-        q10 = q_preds[:, 1]
-        q50 = q_preds[:, 3]
-        q90 = q_preds[:, 5]
+        q10 = q_preds[:, _LOW_Q_IDX]
+        q50 = q_preds[:, MEDIAN_INDEX]
+        q90 = q_preds[:, _HIGH_Q_IDX]
         lo, hi = apply_cqr_interval(q10, q50, q90, self.s_interval, clip_zero=True)
 
         # Conformal lower quantile shifts
@@ -502,10 +510,10 @@ class AeroGuardPredictor:
                 "q95": q_preds[:, 6].astype(np.float64),
                 "lo": lo.astype(np.float64),
                 "hi": hi.astype(np.float64),
-                "cq05": lower_curve[0.05].astype(np.float64),
-                "cq10": lower_curve[0.10].astype(np.float64),
-                "cq25": lower_curve[0.25].astype(np.float64),
-                "cq50": lower_curve[0.50].astype(np.float64),
+                "cq05": lower_curve[_TAU_Q05].astype(np.float64),
+                "cq10": lower_curve[_TAU_Q10].astype(np.float64),
+                "cq25": lower_curve[_TAU_Q25].astype(np.float64),
+                "cq50": lower_curve[_TAU_Q50].astype(np.float64),
             }
         )
         return fleet_df
@@ -616,13 +624,13 @@ class AeroGuardPredictor:
         down_drivers = [item["symbol"] for item in top5 if item["value"] < 0]
         if down_drivers:
             summary = (
-                f"Main drivers: {', '.join(down_drivers[:2])} over the last 30 cycles "
+                f"Main drivers: {', '.join(down_drivers[:2])} over the last {WINDOW} cycles "
                 "pushed predicted RUL down."
             )
         else:
             up_drivers = [item["symbol"] for item in top5 if item["value"] > 0]
             summary = (
-                f"Main drivers: {', '.join(up_drivers[:2])} over the last 30 cycles "
+                f"Main drivers: {', '.join(up_drivers[:2])} over the last {WINDOW} cycles "
                 "indicate healthy engine condition."
             )
 
@@ -678,9 +686,7 @@ def load_demo_fleet(
         df_raw = df_holdout[RAW_COLUMNS].copy()
         return df_raw, truth_df
 
-    raise ValueError(
-        f"Invalid source {source!r}; expected 'test' or 'holdout'."
-    )
+    raise ValueError(f"Invalid source {source!r}; expected 'test' or 'holdout'.")
 
 
 def validate_upload(df: pd.DataFrame | Any) -> tuple[pd.DataFrame | None, list[str]]:
@@ -748,9 +754,7 @@ def validate_upload(df: pd.DataFrame | Any) -> tuple[pd.DataFrame | None, list[s
     # Check required columns
     missing = [c for c in RAW_COLUMNS if c not in work.columns]
     if missing:
-        return None, ValidationMessages(
-            [f"Missing required column(s): {', '.join(missing)}."]
-        )
+        return None, ValidationMessages([f"Missing required column(s): {', '.join(missing)}."])
 
     # Extra columns ignored, order canonicalized
     work = work[RAW_COLUMNS].copy()

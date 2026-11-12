@@ -31,6 +31,8 @@ from typing import Any
 from aeroguard.config import (
     CNN_SEEDS,
     METRICS_DIR,
+    POLICY_COST_FAILURE,
+    POLICY_COST_WASTED_CYCLE,
     POLICY_R_GRID,
     PULL_THRESHOLD,
     TABLES_DIR,
@@ -138,9 +140,7 @@ def build_summary(metrics_dir: Path | None = None) -> dict[str, Any]:
             if model_id not in summary:
                 summary[model_id] = {}
             metrics = {
-                k: v
-                for k, v in rec.items()
-                if k not in ("model", "split", "subset", "variant")
+                k: v for k, v in rec.items() if k not in ("model", "split", "subset", "variant")
             }
             summary[model_id][split] = metrics
 
@@ -161,9 +161,7 @@ def build_summary(metrics_dir: Path | None = None) -> dict[str, Any]:
         "kind": seeds.get("kind", "quantile"),
         "seeds": list(seeds.get("seeds", list(CNN_SEEDS))),
         "selected_seed": seeds.get("selected_seed", CNN_SEEDS[1]),
-        "selection_criterion": seeds.get(
-            "selection_criterion", "lowest validation pinball loss"
-        ),
+        "selection_criterion": seeds.get("selection_criterion", "lowest validation pinball loss"),
         "selected_val_loss": seeds.get("selected_val_loss"),
         "std_ddof": seeds.get("std_ddof", 1),
         "aggregate": seeds.get("aggregate", {}),
@@ -202,16 +200,12 @@ def build_summary(metrics_dir: Path | None = None) -> dict[str, Any]:
     by_r_raw = policy.get("by_r", {})
     by_r_clean: dict[str, Any] = {}
     for r_k, r_item in by_r_raw.items():
-        by_r_clean[str(r_k)] = {
-            k: v for k, v in r_item.items() if k != "pull_cycles"
-        }
+        by_r_clean[str(r_k)] = {k: v for k, v in r_item.items() if k != "pull_cycles"}
 
     comparators_raw = policy.get("comparators", {})
     comparators_clean: dict[str, Any] = {}
     for comp_k, comp_item in comparators_raw.items():
-        comparators_clean[str(comp_k)] = {
-            k: v for k, v in comp_item.items() if k != "pull_cycles"
-        }
+        comparators_clean[str(comp_k)] = {k: v for k, v in comp_item.items() if k != "pull_cycles"}
 
     n_engines_fallback = policy.get("n_holdout_engines")
     if n_engines_fallback is None:
@@ -223,10 +217,10 @@ def build_summary(metrics_dir: Path | None = None) -> dict[str, Any]:
         "comparators": comparators_clean,
         "optimal_r_by_failure_cost": policy.get("optimal_r_by_failure_cost", {}),
         "n_holdout_engines": n_engines_fallback,
-        "cost_wasted": policy.get("cost_wasted", 1.0),
-        "default_cost_failure": policy.get("default_cost_failure", 150.0),
+        "cost_wasted": policy.get("cost_wasted", POLICY_COST_WASTED_CYCLE),
+        "default_cost_failure": policy.get("default_cost_failure", POLICY_COST_FAILURE),
         "sensitivity_failure_costs": policy.get(
-            "sensitivity_failure_costs", [50.0, 150.0, 500.0]
+            "sensitivity_failure_costs", [50.0, POLICY_COST_FAILURE, 500.0]
         ),
         "r_grid": list(policy.get("r_grid", list(POLICY_R_GRID))),
     }
@@ -262,14 +256,16 @@ def _build_model_comparison_table(summary: Mapping[str, Any]) -> str:
     for m_id, m_label in models_spec:
         m_splits = summary.get(m_id, {})
         test_metrics = m_splits.get("test_last", {})
-        records.append({
-            "model": m_label,
-            "rmse": test_metrics.get("rmse"),
-            "mae": test_metrics.get("mae"),
-            "nasa_score_sum": test_metrics.get("nasa_score_sum"),
-            "late_rate": test_metrics.get("late_rate"),
-            "rmse_uncapped": test_metrics.get("rmse_uncapped"),
-        })
+        records.append(
+            {
+                "model": m_label,
+                "rmse": test_metrics.get("rmse"),
+                "mae": test_metrics.get("mae"),
+                "nasa_score_sum": test_metrics.get("nasa_score_sum"),
+                "late_rate": test_metrics.get("late_rate"),
+                "rmse_uncapped": test_metrics.get("rmse_uncapped"),
+            }
+        )
 
     return records_to_markdown(
         records,
@@ -292,15 +288,17 @@ def _build_interval_comparison_table(summary: Mapping[str, Any]) -> str:
         m_splits = summary.get(m_id, {})
         for sp in splits_spec:
             sp_metrics = m_splits.get(sp, {})
-            records.append({
-                "model": m_label,
-                "split": sp,
-                "raw_coverage": sp_metrics.get("coverage"),
-                "cal_coverage": sp_metrics.get("coverage_calibrated"),
-                "target_coverage": TARGET_COVERAGE,
-                "raw_width": sp_metrics.get("mean_width"),
-                "cal_width": sp_metrics.get("mean_width_calibrated"),
-            })
+            records.append(
+                {
+                    "model": m_label,
+                    "split": sp,
+                    "raw_coverage": sp_metrics.get("coverage"),
+                    "cal_coverage": sp_metrics.get("coverage_calibrated"),
+                    "target_coverage": TARGET_COVERAGE,
+                    "raw_width": sp_metrics.get("mean_width"),
+                    "cal_width": sp_metrics.get("mean_width_calibrated"),
+                }
+            )
 
     return records_to_markdown(
         records,
@@ -336,46 +334,48 @@ def _build_cnn_seeds_table(summary: Mapping[str, Any]) -> str:
     table_records = []
     for r in records_list:
         seed_num = r.get("seed")
-        label = (
-            f"Seed {seed_num} (Selected)"
-            if seed_num == selected_seed
-            else f"Seed {seed_num}"
+        label = f"Seed {seed_num} (Selected)" if seed_num == selected_seed else f"Seed {seed_num}"
+        table_records.append(
+            {
+                "seed": label,
+                "best_epoch": r.get("best_epoch"),
+                "val_loss": r.get("val_loss"),
+                "rmse": r.get("rmse"),
+                "mae": r.get("mae"),
+                "nasa_score_sum": r.get("nasa_score_sum"),
+                "late_rate": r.get("late_rate"),
+                "coverage": r.get("coverage"),
+                "mean_width": r.get("mean_width"),
+            }
         )
-        table_records.append({
-            "seed": label,
-            "best_epoch": r.get("best_epoch"),
-            "val_loss": r.get("val_loss"),
-            "rmse": r.get("rmse"),
-            "mae": r.get("mae"),
-            "nasa_score_sum": r.get("nasa_score_sum"),
-            "late_rate": r.get("late_rate"),
-            "coverage": r.get("coverage"),
-            "mean_width": r.get("mean_width"),
-        })
 
     # Summary rows for mean and standard deviation
-    table_records.append({
-        "seed": "Aggregate (Mean)",
-        "best_epoch": "-",
-        "val_loss": "-",
-        "rmse": agg.get("rmse", {}).get("mean"),
-        "mae": agg.get("mae", {}).get("mean"),
-        "nasa_score_sum": agg.get("nasa_score_sum", {}).get("mean"),
-        "late_rate": agg.get("late_rate", {}).get("mean"),
-        "coverage": agg.get("coverage", {}).get("mean"),
-        "mean_width": "-",
-    })
-    table_records.append({
-        "seed": "Aggregate (Std)",
-        "best_epoch": "-",
-        "val_loss": "-",
-        "rmse": agg.get("rmse", {}).get("std"),
-        "mae": agg.get("mae", {}).get("std"),
-        "nasa_score_sum": agg.get("nasa_score_sum", {}).get("std"),
-        "late_rate": agg.get("late_rate", {}).get("std"),
-        "coverage": agg.get("coverage", {}).get("std"),
-        "mean_width": "-",
-    })
+    table_records.append(
+        {
+            "seed": "Aggregate (Mean)",
+            "best_epoch": "-",
+            "val_loss": "-",
+            "rmse": agg.get("rmse", {}).get("mean"),
+            "mae": agg.get("mae", {}).get("mean"),
+            "nasa_score_sum": agg.get("nasa_score_sum", {}).get("mean"),
+            "late_rate": agg.get("late_rate", {}).get("mean"),
+            "coverage": agg.get("coverage", {}).get("mean"),
+            "mean_width": "-",
+        }
+    )
+    table_records.append(
+        {
+            "seed": "Aggregate (Std)",
+            "best_epoch": "-",
+            "val_loss": "-",
+            "rmse": agg.get("rmse", {}).get("std"),
+            "mae": agg.get("mae", {}).get("std"),
+            "nasa_score_sum": agg.get("nasa_score_sum", {}).get("std"),
+            "late_rate": agg.get("late_rate", {}).get("std"),
+            "coverage": agg.get("coverage", {}).get("std"),
+            "mean_width": "-",
+        }
+    )
 
     return records_to_markdown(
         table_records,
@@ -417,33 +417,37 @@ def _build_decision_table(summary: Mapping[str, Any]) -> str:
         for r_val in r_targets:
             r_entry = sp_data.get(str(r_val), {})
             tau = r_entry.get("tau")
-            records.append({
-                "split": sp,
-                "model": f"Quantile CNN (R={r_val})",
-                "R": str(r_val),
-                "tau": f"{tau:.4f}" if tau is not None else "-",
-                "accuracy": r_entry.get("accuracy"),
-                "macro_f1": r_entry.get("macro_f1"),
-                "pull_now_recall": r_entry.get("pull_now_recall"),
-                "critical_miss_rate": r_entry.get("critical_miss_rate"),
-                "late_rate": r_entry.get("late_rate"),
-                "mean_decision_rul": r_entry.get("mean_decision_rul"),
-            })
+            records.append(
+                {
+                    "split": sp,
+                    "model": f"Quantile CNN (R={r_val})",
+                    "R": str(r_val),
+                    "tau": f"{tau:.4f}" if tau is not None else "-",
+                    "accuracy": r_entry.get("accuracy"),
+                    "macro_f1": r_entry.get("macro_f1"),
+                    "pull_now_recall": r_entry.get("pull_now_recall"),
+                    "critical_miss_rate": r_entry.get("critical_miss_rate"),
+                    "late_rate": r_entry.get("late_rate"),
+                    "mean_decision_rul": r_entry.get("mean_decision_rul"),
+                }
+            )
 
         lgbm_entry = sp_data.get("lgbm", {})
         if lgbm_entry:
-            records.append({
-                "split": sp,
-                "model": "LightGBM Point (ŷ)",
-                "R": "-",
-                "tau": "-",
-                "accuracy": lgbm_entry.get("accuracy"),
-                "macro_f1": lgbm_entry.get("macro_f1"),
-                "pull_now_recall": lgbm_entry.get("pull_now_recall"),
-                "critical_miss_rate": lgbm_entry.get("critical_miss_rate"),
-                "late_rate": lgbm_entry.get("late_rate"),
-                "mean_decision_rul": lgbm_entry.get("mean_decision_rul"),
-            })
+            records.append(
+                {
+                    "split": sp,
+                    "model": "LightGBM Point (ŷ)",
+                    "R": "-",
+                    "tau": "-",
+                    "accuracy": lgbm_entry.get("accuracy"),
+                    "macro_f1": lgbm_entry.get("macro_f1"),
+                    "pull_now_recall": lgbm_entry.get("pull_now_recall"),
+                    "critical_miss_rate": lgbm_entry.get("critical_miss_rate"),
+                    "late_rate": lgbm_entry.get("late_rate"),
+                    "mean_decision_rul": lgbm_entry.get("mean_decision_rul"),
+                }
+            )
 
     return records_to_markdown(
         records,
@@ -486,50 +490,56 @@ def _build_policy_table(summary: Mapping[str, Any]) -> str:
         p = by_r.get(str(r_val), {})
         tau = p.get("tau")
         costs = p.get("costs_by_failure_cost", {})
-        records.append({
-            "policy": f"Quantile CNN (R={r_val})",
-            "R": str(r_val),
-            "tau": f"{tau:.4f}" if tau is not None else "-",
-            "failures": p.get("failures"),
-            "failure_rate": p.get("failure_rate"),
-            "mean_wasted": p.get("mean_wasted_cycles"),
-            "total_wasted": p.get("total_wasted_cycles"),
-            "cost_50": costs.get("50.0", {}).get("total_cost"),
-            "cost_150": costs.get("150.0", {}).get("total_cost"),
-            "cost_500": costs.get("500.0", {}).get("total_cost"),
-        })
+        records.append(
+            {
+                "policy": f"Quantile CNN (R={r_val})",
+                "R": str(r_val),
+                "tau": f"{tau:.4f}" if tau is not None else "-",
+                "failures": p.get("failures"),
+                "failure_rate": p.get("failure_rate"),
+                "mean_wasted": p.get("mean_wasted_cycles"),
+                "total_wasted": p.get("total_wasted_cycles"),
+                "cost_50": costs.get("50.0", {}).get("total_cost"),
+                "cost_150": costs.get("150.0", {}).get("total_cost"),
+                "cost_500": costs.get("500.0", {}).get("total_cost"),
+            }
+        )
 
     lgbm_c = comparators.get("lgbm_point", {})
     if lgbm_c:
         lgbm_costs = lgbm_c.get("costs_by_failure_cost", {})
-        records.append({
-            "policy": f"LightGBM Point (ŷ ≤ {PULL_THRESHOLD})",
-            "R": "-",
-            "tau": "-",
-            "failures": lgbm_c.get("failures"),
-            "failure_rate": lgbm_c.get("failure_rate"),
-            "mean_wasted": lgbm_c.get("mean_wasted_cycles"),
-            "total_wasted": lgbm_c.get("total_wasted_cycles"),
-            "cost_50": lgbm_costs.get("50.0", {}).get("total_cost"),
-            "cost_150": lgbm_costs.get("150.0", {}).get("total_cost"),
-            "cost_500": lgbm_costs.get("500.0", {}).get("total_cost"),
-        })
+        records.append(
+            {
+                "policy": f"LightGBM Point (ŷ ≤ {PULL_THRESHOLD})",
+                "R": "-",
+                "tau": "-",
+                "failures": lgbm_c.get("failures"),
+                "failure_rate": lgbm_c.get("failure_rate"),
+                "mean_wasted": lgbm_c.get("mean_wasted_cycles"),
+                "total_wasted": lgbm_c.get("total_wasted_cycles"),
+                "cost_50": lgbm_costs.get("50.0", {}).get("total_cost"),
+                "cost_150": lgbm_costs.get("150.0", {}).get("total_cost"),
+                "cost_500": lgbm_costs.get("500.0", {}).get("total_cost"),
+            }
+        )
 
     oracle_c = comparators.get("oracle", {})
     if oracle_c:
         oracle_costs = oracle_c.get("costs_by_failure_cost", {})
-        records.append({
-            "policy": f"Oracle (True RUL ≤ {PULL_THRESHOLD})",
-            "R": "-",
-            "tau": "-",
-            "failures": oracle_c.get("failures"),
-            "failure_rate": oracle_c.get("failure_rate"),
-            "mean_wasted": oracle_c.get("mean_wasted_cycles"),
-            "total_wasted": oracle_c.get("total_wasted_cycles"),
-            "cost_50": oracle_costs.get("50.0", {}).get("total_cost"),
-            "cost_150": oracle_costs.get("150.0", {}).get("total_cost"),
-            "cost_500": oracle_costs.get("500.0", {}).get("total_cost"),
-        })
+        records.append(
+            {
+                "policy": f"Oracle (True RUL ≤ {PULL_THRESHOLD})",
+                "R": "-",
+                "tau": "-",
+                "failures": oracle_c.get("failures"),
+                "failure_rate": oracle_c.get("failure_rate"),
+                "mean_wasted": oracle_c.get("mean_wasted_cycles"),
+                "total_wasted": oracle_c.get("total_wasted_cycles"),
+                "cost_50": oracle_costs.get("50.0", {}).get("total_cost"),
+                "cost_150": oracle_costs.get("150.0", {}).get("total_cost"),
+                "cost_500": oracle_costs.get("500.0", {}).get("total_cost"),
+            }
+        )
 
     return records_to_markdown(
         records,

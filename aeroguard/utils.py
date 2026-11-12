@@ -148,9 +148,7 @@ def update_json(path: str | Path, updates: dict[str, Any]) -> dict[str, Any]:
     if target.exists():
         existing = load_json(target)
         if not isinstance(existing, dict):
-            raise TypeError(
-                f"Expected a JSON object in {target}, got {type(existing).__name__}."
-            )
+            raise TypeError(f"Expected a JSON object in {target}, got {type(existing).__name__}.")
     else:
         existing = {}
     merged = _to_jsonable({**existing, **updates})

@@ -275,9 +275,7 @@ def test_fleet_overview_r_slider_moves_engines_between_action_groups() -> None:
     fleet_dfs_r5 = [df.value for df in at.dataframe if "Engine" in df.value.columns]
     assert len(fleet_dfs_r5) == 1
     df_r5 = fleet_dfs_r5[0].set_index("Engine")
-    pull_count_r5 = int(
-        next(m.value for m in at.metric[4:7] if "PULL NOW" in m.label).split()[0]
-    )
+    pull_count_r5 = int(next(m.value for m in at.metric[4:7] if "PULL NOW" in m.label).split()[0])
     safe_count_r5 = int(
         next(m.value for m in at.metric[4:7] if "SAFE TO FLY" in m.label).split()[0]
     )
@@ -297,9 +295,7 @@ def test_fleet_overview_r_slider_moves_engines_between_action_groups() -> None:
     fleet_dfs_r20 = [df.value for df in at.dataframe if "Engine" in df.value.columns]
     assert len(fleet_dfs_r20) == 1
     df_r20 = fleet_dfs_r20[0].set_index("Engine")
-    pull_count_r20 = int(
-        next(m.value for m in at.metric[4:7] if "PULL NOW" in m.label).split()[0]
-    )
+    pull_count_r20 = int(next(m.value for m in at.metric[4:7] if "PULL NOW" in m.label).split()[0])
     safe_count_r20 = int(
         next(m.value for m in at.metric[4:7] if "SAFE TO FLY" in m.label).split()[0]
     )
@@ -410,9 +406,7 @@ def test_performance_tab_renders_all_sections_and_evidence() -> None:
     assert len(at.image) >= 5, f"Expected >= 5 images in performance tab, got {len(at.image)}"
 
     # Verify failure cost penalty selectbox exists and defaults properly
-    cfail_selects = [
-        s for s in at.selectbox if "Failure Cost Penalty" in s.label
-    ]
+    cfail_selects = [s for s in at.selectbox if "Failure Cost Penalty" in s.label]
     assert len(cfail_selects) == 1
     cfail_select = cfail_selects[0]
     assert cfail_select.value == 150.0
@@ -515,5 +509,3 @@ def test_about_tab_load_team_info_fallback(tmp_path: pytest.TempPathFactory) -> 
     meta_corrupt, df_corrupt = load_team_info(corrupt_file)
     assert meta_corrupt["Group ID"] == "10"
     assert len(df_corrupt) == len(FALLBACK_MEMBERS)
-
-

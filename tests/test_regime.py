@@ -373,5 +373,3 @@ def test_apply_regime_scalers_handles_integer_columns() -> None:
     assert scaled["sensor_2"].dtype == np.float32
     assert scaled["sensor_3"].dtype == np.float32
     assert np.all(np.isfinite(scaled["sensor_2"]))
-
-

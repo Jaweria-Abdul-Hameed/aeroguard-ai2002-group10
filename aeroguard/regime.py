@@ -288,9 +288,7 @@ def apply_regime_scalers(
         mask = out["regime"] == r
         scaler = scalers[r_int]
         check_is_fitted(scaler)
-        scaled_block = scaler.transform(out.loc[mask, feature_cols]).astype(
-            np.float32, copy=False
-        )
+        scaled_block = scaler.transform(out.loc[mask, feature_cols]).astype(np.float32, copy=False)
         out.loc[mask, feature_cols] = scaled_block
 
     for col in feature_cols:

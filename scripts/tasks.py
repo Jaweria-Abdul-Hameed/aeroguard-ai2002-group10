@@ -55,10 +55,12 @@ class Task:
 
 
 def _read_lines() -> list[str]:
+    """Read all lines from ``tasklist.md``."""
     return TASKLIST.read_text(encoding="utf-8").splitlines()
 
 
 def _write_lines(lines: list[str]) -> None:
+    """Write lines back to ``tasklist.md`` with trailing newline."""
     TASKLIST.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -92,6 +94,7 @@ def parse_tasks(lines: list[str]) -> list[Task]:
 
 
 def _find(tasks: list[Task], task_id: str) -> Task:
+    """Locate a parsed task by its ID or exit with an error."""
     for task in tasks:
         if task.task_id == task_id:
             return task
@@ -117,15 +120,20 @@ def next_task(tasks: list[Task]) -> tuple[int, str]:
 
 
 def _set_progress(lines: list[str], tasks: list[Task]) -> None:
+    """Update the progress summary counter in ``tasklist.md``."""
     done = sum(1 for t in tasks if t.mark == "x")
     for i, line in enumerate(lines):
         if line.startswith("**Progress:"):
-            lines[i] = re.sub(r"\*\*Progress: \d+ / \d+ done\*\*",
-                              f"**Progress: {done} / {len(tasks)} done**", line)
+            lines[i] = re.sub(
+                r"\*\*Progress: \d+ / \d+ done\*\*",
+                f"**Progress: {done} / {len(tasks)} done**",
+                line,
+            )
             return
 
 
 def _set_note(lines: list[str], task: Task, text: str) -> None:
+    """Update the completion note field for a task section."""
     for i in range(task.start, task.end):
         if "**Completion note:**" in lines[i]:
             prefix = lines[i].split("**Completion note:**")[0]
@@ -135,11 +143,13 @@ def _set_note(lines: list[str], task: Task, text: str) -> None:
 
 
 def _set_mark(lines: list[str], task: Task, mark: str) -> None:
+    """Update the status checkbox marker on a task heading line."""
     lines[task.start] = re.sub(r"^### \[[ x!]\]", f"### [{mark}]", lines[task.start])
     task.mark = mark
 
 
 def _append_log(task: Task, status: str, note: str) -> None:
+    """Append a task status entry to ``docs/AGENT_LOG.md``."""
     today = dt.date.today().strftime("%d %b %Y")
     entry = (
         f"\n## {today} · {task.task_id} · {task.title} · {status}\n"
@@ -212,7 +222,7 @@ def main() -> int:
         return 0
     if args.command == "show":
         task = _find(tasks, args.task_id)
-        print("\n".join(lines[task.start:task.end]))
+        print("\n".join(lines[task.start : task.end]))
         return 0
     print(change_status(args.task_id, args.command, args.note))
     return 0

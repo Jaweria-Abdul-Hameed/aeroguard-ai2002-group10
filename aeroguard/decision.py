@@ -69,9 +69,7 @@ def _lookup_curve_array(
             key_f = float(key)  # type: ignore[arg-type]
         except (TypeError, ValueError):
             continue
-        if math.isfinite(key_f) and math.isclose(
-            key_f, tau, rel_tol=0.0, abs_tol=_QUANTILE_TOL
-        ):
+        if math.isfinite(key_f) and math.isclose(key_f, tau, rel_tol=0.0, abs_tol=_QUANTILE_TOL):
             matches.append(val)
 
     if len(matches) == 1:

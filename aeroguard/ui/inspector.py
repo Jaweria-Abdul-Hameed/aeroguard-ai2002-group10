@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -30,9 +30,6 @@ from aeroguard.inference import (
     validate_upload,
 )
 from aeroguard.ui.components import action_badge, fmt_interval
-
-if TYPE_CHECKING:
-    pass
 
 logger = logging.getLogger(__name__)
 
@@ -291,9 +288,7 @@ def render(
         )
 
     df_engine = (
-        df_raw[df_raw["engine_id"] == selected_engine]
-        .sort_values("cycle")
-        .reset_index(drop=True)
+        df_raw[df_raw["engine_id"] == selected_engine].sort_values("cycle").reset_index(drop=True)
     )
     if df_engine.empty:
         st.warning(f"No trajectory data found for engine {selected_engine}.")
@@ -430,9 +425,7 @@ def render(
 
     # Ground truth toggle if truth exists
     has_truth = (
-        truth_engine is not None
-        and not truth_engine.empty
-        and "rul" in truth_engine.columns
+        truth_engine is not None and not truth_engine.empty and "rul" in truth_engine.columns
     )
     if has_truth:
         assert truth_engine is not None
@@ -495,6 +488,7 @@ def render(
     initial_defaults = [s for s in default_sensor_names if s in available_sensor_names]
 
     def _format_sensor_choice(sensor_key: str) -> str:
+        """Format a sensor identifier with its physical symbol, description, and unit."""
         sym, desc, unit = SENSOR_INFO.get(sensor_key, (sensor_key, "", ""))
         suffix = f" [{unit}]" if unit else ""
         return f"{sensor_key} ({sym} — {desc}){suffix}" if desc else sensor_key
@@ -607,13 +601,11 @@ def render(
                 reverse=False,
             )
             y_labels = [
-                f"{x.get('symbol', x.get('sensor'))} ({x.get('sensor')})"
-                for x in sorted_occ
+                f"{x.get('symbol', x.get('sensor'))} ({x.get('sensor')})" for x in sorted_occ
             ]
             x_vals = [float(x.get("value", 0.0)) for x in sorted_occ]
             bar_colors = [
-                ACTION_COLORS["SAFE TO FLY"] if v > 0 else ACTION_COLORS["PULL NOW"]
-                for v in x_vals
+                ACTION_COLORS["SAFE TO FLY"] if v > 0 else ACTION_COLORS["PULL NOW"] for v in x_vals
             ]
 
             fig_occ = go.Figure(

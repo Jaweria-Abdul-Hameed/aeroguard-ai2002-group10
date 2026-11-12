@@ -30,6 +30,8 @@ if str(_REPO_ROOT) not in sys.path:
 
 from aeroguard.config import (  # noqa: E402
     DATA_SAMPLE,
+    PLAN_THRESHOLD,
+    PULL_THRESHOLD,
     R_DEFAULT,
     RAW_COLUMNS,
     SENSOR_INFO,
@@ -72,9 +74,10 @@ def build_samples(
     # 2. Degrading engine: Test engine 40 (true last RUL = 28 in [16, 40])
     degrading_id = 40
     true_deg_rul = int(rul_test.loc[degrading_id])
-    if not (16 <= true_deg_rul <= 40):
+    if not (PULL_THRESHOLD < true_deg_rul <= PLAN_THRESHOLD):
         raise ValueError(
-            f"Test engine {degrading_id} true last RUL is {true_deg_rul}, not in [16, 40]."
+            f"Test engine {degrading_id} true last RUL is {true_deg_rul}, "
+            f"not in ({PULL_THRESHOLD}, {PLAN_THRESHOLD}]."
         )
     df_degrading = df_test[df_test["engine_id"] == degrading_id][RAW_COLUMNS].copy()
     degrading_path = dest / "sample_degrading_engine.csv"
@@ -111,9 +114,7 @@ def build_samples(
     malformed_path = dest / "sample_malformed.csv"
     df_malformed.to_csv(malformed_path, index=False)
 
-    source_deg = (
-        f"Test engine {degrading_id} (FD001 test fleet, true last RUL = {true_deg_rul})"
-    )
+    source_deg = f"Test engine {degrading_id} (FD001 test fleet, true last RUL = {true_deg_rul})"
     metadata: dict[str, dict[str, Any]] = {
         "sample_healthy_engine.csv": {
             "source": f"Holdout engine {healthy_id} (FD001 val split)",
@@ -398,8 +399,7 @@ def write_readme(
                     dec_f = fitem["decision_rul"]
                     act_f = fitem["action"]
                     lines.append(
-                        f"    | {eid_f} | {cyc_f} | {q50_f:.2f} | "
-                        f"{dec_f:.2f} | `{act_f}` |"
+                        f"    | {eid_f} | {cyc_f} | {q50_f:.2f} | {dec_f:.2f} | `{act_f}` |"
                     )
         lines.append("")
 
@@ -449,9 +449,7 @@ def main() -> int:
     meta = build_samples(output_dir=args.output_dir, subset=args.subset)
     print(f"\n[1/3] Generated {len(meta)} sample files in {args.output_dir}:")
     for fname, m in meta.items():
-        print(
-            f"  - {fname:<32} engines={m['engine_ids']} rows={m['rows']} cols={m['columns']}"
-        )
+        print(f"  - {fname:<32} engines={m['engine_ids']} rows={m['rows']} cols={m['columns']}")
 
     # 2. Evaluate through validate_upload and predictor
     print("\n[2/3] Evaluating validation and model prediction at R = 5.0:")

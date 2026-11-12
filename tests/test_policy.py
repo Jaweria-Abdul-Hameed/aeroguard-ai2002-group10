@@ -304,8 +304,7 @@ def test_plot_helpers_leak_no_figures(tmp_path: Path) -> None:
             "failures": 0,
             "mean_wasted_cycles": 15.0 + float(r),
             "costs_by_failure_cost": {
-                f"{c:.1f}": {"total_cost": 15.0 + float(r)}
-                for c in POLICY_SENSITIVITY_COSTS
+                f"{c:.1f}": {"total_cost": 15.0 + float(r)} for c in POLICY_SENSITIVITY_COSTS
             },
         }
         for r in POLICY_R_GRID
@@ -352,4 +351,3 @@ def test_cli_main_entry_point(tmp_path: Path) -> None:
     ]
     exit_code = main(argv)
     assert exit_code == 0
-

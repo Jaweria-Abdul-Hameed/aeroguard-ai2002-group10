@@ -183,9 +183,7 @@ def fit_lgbm_point(
             ``early_stopping_rounds`` is not positive.
     """
     if early_stopping_rounds < 1:
-        raise ValueError(
-            f"early_stopping_rounds must be at least 1, got {early_stopping_rounds}."
-        )
+        raise ValueError(f"early_stopping_rounds must be at least 1, got {early_stopping_rounds}.")
 
     ytr_arr, yval_arr = _validate_fit_inputs(Xtr, ytr, Xval, yval)
 
@@ -344,9 +342,7 @@ def fit_lgbm_quantiles(
             or ``alphas`` is empty, contains duplicates, or lies outside ``(0, 1)``.
     """
     if early_stopping_rounds < 1:
-        raise ValueError(
-            f"early_stopping_rounds must be at least 1, got {early_stopping_rounds}."
-        )
+        raise ValueError(f"early_stopping_rounds must be at least 1, got {early_stopping_rounds}.")
 
     ytr_arr, yval_arr = _validate_fit_inputs(Xtr, ytr, Xval, yval)
 

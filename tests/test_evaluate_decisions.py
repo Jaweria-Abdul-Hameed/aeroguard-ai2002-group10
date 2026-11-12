@@ -223,9 +223,7 @@ def test_run_evaluate_decisions_end_to_end_and_monotonic_late_rate(
     prepared = _make_fake_prepared()
     model_dir = tmp_path / "models" / "fd001"
     cnn, s_lower = _write_synthetic_artifacts(prepared, model_dir)
-    monkeypatch.setattr(
-        "aeroguard.evaluate_decisions.build_standard_dataset", lambda **_: prepared
-    )
+    monkeypatch.setattr("aeroguard.evaluate_decisions.build_standard_dataset", lambda **_: prepared)
 
     metrics_dir = tmp_path / "reports" / "metrics"
     figures_dir = tmp_path / "reports" / "figures"
@@ -304,9 +302,7 @@ def test_evaluate_decisions_validation_cli_and_monotonic_guard(
     assert args.subset == "FD001"
 
     prepared = _make_fake_prepared()
-    monkeypatch.setattr(
-        "aeroguard.evaluate_decisions.build_standard_dataset", lambda **_: prepared
-    )
+    monkeypatch.setattr("aeroguard.evaluate_decisions.build_standard_dataset", lambda **_: prepared)
 
     bad_cnn_dir = tmp_path / "bad_cnn"
     save_cnn(PointCNN(n_features=len(FEATURES_14)), bad_cnn_dir / "cnn.pt", {"kind": "mse"})

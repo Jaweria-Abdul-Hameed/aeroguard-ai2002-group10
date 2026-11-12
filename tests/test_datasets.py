@@ -80,10 +80,9 @@ def test_fd001_split_shapes_runtime_and_disjoint_engines(
     assert split_engine_sets["train"].isdisjoint(split_engine_sets["val"])
     assert split_engine_sets["train"].isdisjoint(split_engine_sets["calib"])
     assert split_engine_sets["val"].isdisjoint(split_engine_sets["calib"])
-    assert (
-        split_engine_sets["train"] | split_engine_sets["val"] | split_engine_sets["calib"]
-        == set(range(1, EXPECTED_ROWS["FD001"]["train_engines"] + 1))
-    )
+    assert split_engine_sets["train"] | split_engine_sets["val"] | split_engine_sets[
+        "calib"
+    ] == set(range(1, EXPECTED_ROWS["FD001"]["train_engines"] + 1))
 
 
 def test_fd001_scaling_fitted_on_train_only(
@@ -123,9 +122,7 @@ def test_fd001_targets_cap_and_test_uncapped_alignment(
         range(1, EXPECTED_ROWS["FD001"]["test_engines"] + 1)
     )
     assert np.array_equal(test_split["y_uncapped"], test_rul.to_numpy(dtype=np.float32))
-    assert np.array_equal(
-        test_split["y"], test_rul.clip(upper=RUL_CAP).to_numpy(dtype=np.float32)
-    )
+    assert np.array_equal(test_split["y"], test_rul.clip(upper=RUL_CAP).to_numpy(dtype=np.float32))
 
 
 def test_prepared_data_tabular_cache_and_holdout(
@@ -293,4 +290,3 @@ def test_regime_dataset_fd002_shapes_and_splits() -> None:
         build_regime_dataset(subset="FD999")
     with pytest.raises(ValueError):
         build_regime_dataset(fit_on="FD999")
-

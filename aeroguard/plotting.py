@@ -323,9 +323,7 @@ def plot_engine_trajectory(
     if decision is not None:
         dec_arr = _as_1d_float(decision, "decision")
         if dec_arr.shape != cyc_arr.shape:
-            raise ValueError(
-                f"Shape mismatch: cycles {cyc_arr.shape} vs decision {dec_arr.shape}."
-            )
+            raise ValueError(f"Shape mismatch: cycles {cyc_arr.shape} vs decision {dec_arr.shape}.")
         ax.plot(
             cyc_arr,
             dec_arr,

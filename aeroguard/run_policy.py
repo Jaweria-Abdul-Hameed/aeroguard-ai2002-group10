@@ -162,9 +162,7 @@ def plot_policy_tradeoff(
         label=f"Oracle ({oracle_wasted:.1f})",
     )
 
-    ax_wasted.set_title(
-        f"Mean Wasted Cycles vs. Cost Ratio R ({subset} Holdout)", fontsize=11
-    )
+    ax_wasted.set_title(f"Mean Wasted Cycles vs. Cost Ratio R ({subset} Holdout)", fontsize=11)
     ax_wasted.set_xlabel("Cost Ratio R (late removal penalty multiplier)", fontsize=10)
     ax_wasted.set_ylabel("Mean Wasted Cycles per Engine", fontsize=10)
     ax_wasted.set_xticks(list(POLICY_R_GRID))
@@ -204,9 +202,9 @@ def plot_policy_cost(
 
     r_vals = [float(rec["R"]) for rec in cnn_records]
     cost_styles = {
-        50.0: ("#1976D2", "solid", 4.0),     # Blue wide base
-        150.0: ("#2E7D32", "dashed", 2.6),   # Green dashed
-        500.0: ("#C62828", "dotted", 1.8),   # Red dotted
+        50.0: ("#1976D2", "solid", 4.0),  # Blue wide base
+        150.0: ("#2E7D32", "dashed", 2.6),  # Green dashed
+        500.0: ("#C62828", "dotted", 1.8),  # Red dotted
     }
 
     fig, ax = plt.subplots(figsize=(8.8, 5.2), dpi=FIG_DPI)
@@ -214,8 +212,7 @@ def plot_policy_cost(
     for c_fail, (color, linestyle, lw) in cost_styles.items():
         key_str = f"{c_fail:.1f}"
         cnn_costs = [
-            float(rec["costs_by_failure_cost"][key_str]["total_cost"])
-            for rec in cnn_records
+            float(rec["costs_by_failure_cost"][key_str]["total_cost"]) for rec in cnn_records
         ]
         label = f"CNN Quantile (C_fail = {int(c_fail)})"
         if c_fail == POLICY_COST_FAILURE:
@@ -367,6 +364,7 @@ def run_policy_simulation(
 
     # Helper to evaluate cost sensitivity dictionary across {50, 150, 500}
     def _calc_sensitivity(wasted: float, fails: int, n_eng: int) -> dict[str, dict[str, float]]:
+        """Evaluate total and per-engine policy cost across sensitivity failure penalties."""
         sens: dict[str, dict[str, float]] = {}
         for c_fail in POLICY_SENSITIVITY_COSTS:
             tot = evaluate_policy_cost(
@@ -467,6 +465,7 @@ def run_policy_simulation(
 
     # Convert pull_cycles dict keys to strings for clean JSON serialization
     def _serializable_pull_cycles(pull_dict: Mapping[Any, Any]) -> dict[str, int | None]:
+        """Convert engine ID keys and optional pull cycles to JSON-safe primitives."""
         return {str(k): (int(v) if v is not None else None) for k, v in pull_dict.items()}
 
     # Clean serializable records
@@ -513,9 +512,7 @@ def run_policy_simulation(
         "default_cost_failure": float(POLICY_COST_FAILURE),
         "sensitivity_failure_costs": [float(c) for c in POLICY_SENSITIVITY_COSTS],
         "r_grid": list(POLICY_R_GRID),
-        "optimal_r_by_failure_cost": {
-            f"{c:.1f}": r for c, r in optimal_r_by_failure_cost.items()
-        },
+        "optimal_r_by_failure_cost": {f"{c:.1f}": r for c, r in optimal_r_by_failure_cost.items()},
         "cnn_policies": clean_cnn_records,
         "by_r": {str(rec["R"]): rec for rec in clean_cnn_records},
         "comparators": {

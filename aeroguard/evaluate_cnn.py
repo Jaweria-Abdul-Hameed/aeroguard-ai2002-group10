@@ -215,8 +215,7 @@ def plot_holdout_trajectories(
         ax.set_visible(False)
 
     fig.suptitle(
-        f"Quantile 1D-CNN Full-Life Trajectories on Holdout Engines "
-        f"({subset}, raw [q10, q90])",
+        f"Quantile 1D-CNN Full-Life Trajectories on Holdout Engines ({subset}, raw [q10, q90])",
         fontsize=12.5,
         fontweight="bold",
     )
@@ -260,9 +259,7 @@ def run_evaluate_cnn(
     t0 = time.perf_counter()
     sub_lower = subset.lower()
     ckpt_path = (
-        Path(checkpoint_path)
-        if checkpoint_path is not None
-        else MODELS_DIR / sub_lower / "cnn.pt"
+        Path(checkpoint_path) if checkpoint_path is not None else MODELS_DIR / sub_lower / "cnn.pt"
     )
     model, ckpt_config = load_cnn(ckpt_path)
 

@@ -231,9 +231,7 @@ def train_regime_models(
     # Validate calibration on FD002 val split
     val_q = predict_quantiles(cnn_model, val_x)
     val_y_arr = np.asarray(val_y, dtype=np.float64)
-    val_cov_raw = float(
-        np.mean((val_y_arr >= val_q[:, lo_idx]) & (val_y_arr <= val_q[:, hi_idx]))
-    )
+    val_cov_raw = float(np.mean((val_y_arr >= val_q[:, lo_idx]) & (val_y_arr <= val_q[:, hi_idx])))
     val_lo_cal, val_hi_cal = apply_cqr_interval(
         q_low=val_q[:, lo_idx],
         q_med=val_q[:, MEDIAN_INDEX],
@@ -381,15 +379,11 @@ def plot_cross_condition_comparison(
     width = 0.18
 
     # 4 bars per subset: CNN zero-shot, CNN regime-aware, LGBM zero-shot, LGBM regime-aware
-    cnn_zs = [
-        rec_index.get((s, MODEL_CNN, "zero_shot"), {}).get("rmse", np.nan) for s in subsets
-    ]
+    cnn_zs = [rec_index.get((s, MODEL_CNN, "zero_shot"), {}).get("rmse", np.nan) for s in subsets]
     cnn_ra = [
         rec_index.get((s, MODEL_CNN, "regime_aware"), {}).get("rmse", np.nan) for s in subsets
     ]
-    lgb_zs = [
-        rec_index.get((s, MODEL_LGBM, "zero_shot"), {}).get("rmse", np.nan) for s in subsets
-    ]
+    lgb_zs = [rec_index.get((s, MODEL_LGBM, "zero_shot"), {}).get("rmse", np.nan) for s in subsets]
     lgb_ra = [
         rec_index.get((s, MODEL_LGBM, "regime_aware"), {}).get("rmse", np.nan) for s in subsets
     ]
@@ -397,9 +391,7 @@ def plot_cross_condition_comparison(
     rects1 = ax_log.bar(
         x - 1.5 * width, cnn_zs, width, label="CNN (Zero-Shot)", color="#EF5350", hatch="//"
     )
-    rects2 = ax_log.bar(
-        x - 0.5 * width, cnn_ra, width, label="CNN (Regime-Aware)", color="#1976D2"
-    )
+    rects2 = ax_log.bar(x - 0.5 * width, cnn_ra, width, label="CNN (Regime-Aware)", color="#1976D2")
     rects3 = ax_log.bar(
         x + 0.5 * width, lgb_zs, width, label="LightGBM (Zero-Shot)", color="#FFA726", hatch="\\\\"
     )

@@ -92,9 +92,7 @@ def plot_feature_importance(
     if not names or gains.size == 0:
         raise ValueError("Booster must expose at least one feature and gain importance value.")
     if len(names) != gains.size:
-        raise ValueError(
-            f"Mismatch between feature names ({len(names)}) and gains ({gains.size})."
-        )
+        raise ValueError(f"Mismatch between feature names ({len(names)}) and gains ({gains.size}).")
 
     k = min(top_n, len(names))
     top_idx = np.argsort(gains)[::-1][:k]

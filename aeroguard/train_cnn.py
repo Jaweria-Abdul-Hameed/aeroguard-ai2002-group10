@@ -764,8 +764,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if "eval_metrics_path" in result:
             print(f"Saved evaluation metrics: {result['eval_metrics_path']}")
             q_eval_path = (
-                Path(result["eval_metrics_path"]).parent
-                / f"cnn_{result['subset'].lower()}.json"
+                Path(result["eval_metrics_path"]).parent / f"cnn_{result['subset'].lower()}.json"
             )
             if q_eval_path.is_file() and result.get("eval_records"):
                 try:

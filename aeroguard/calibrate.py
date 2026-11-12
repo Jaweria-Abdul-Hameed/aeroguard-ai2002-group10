@@ -68,9 +68,7 @@ _RELIABILITY_SPLITS: tuple[tuple[str, str], ...] = (
     ("test", "test_last"),
     ("test_all", "test_all"),
 )
-_LOWER_CURVE_TAUS: tuple[float, ...] = tuple(
-    float(q) for q in QUANTILES[: MEDIAN_INDEX + 1]
-)
+_LOWER_CURVE_TAUS: tuple[float, ...] = tuple(float(q) for q in QUANTILES[: MEDIAN_INDEX + 1])
 
 _COLOR_RAW = "#78909C"
 _COLOR_CAL = "#1976D2"
@@ -193,8 +191,7 @@ def plot_calibration_coverage(
         ValueError: If required coverage records are missing.
     """
     lookup: dict[tuple[str, str, str], Mapping[str, Any]] = {
-        (str(rec["model"]), str(rec["split"]), str(rec["variant"])): rec
-        for rec in records
+        (str(rec["model"]), str(rec["split"]), str(rec["variant"])): rec for rec in records
     }
     models = (
         ("cnn_quantile", "Quantile 1D-CNN"),
@@ -749,9 +746,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"CQR calibration complete ({result['subset']}, n_calib={cnn_cal['n_calib']}, "
         f"runtime={result['elapsed_seconds']:.2f} s):"
     )
-    print(
-        f"  CNN: s_interval={cnn_cal['s_interval']:.4f}, s_lower={cnn_cal['s_lower']}"
-    )
+    print(f"  CNN: s_interval={cnn_cal['s_interval']:.4f}, s_lower={cnn_cal['s_lower']}")
     print(f"  LightGBM: s_interval={lgbm_cal['s_interval']:.4f}")
     print("\nInterval coverage & mean width (raw vs calibrated):")
     print(table_md)

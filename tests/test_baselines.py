@@ -169,9 +169,7 @@ def test_run_baselines_persists_artifacts_and_metrics_in_tmp(
     assert np.allclose(loaded_scaler.mean_, prepared.scaler.mean_)
     reloaded_preds = loaded_ridge.predict(prepared.tabular("test"))
     test_last_ridge = next(
-        rec
-        for rec in result["records"]
-        if rec["model"] == "ridge" and rec["split"] == "test_last"
+        rec for rec in result["records"] if rec["model"] == "ridge" and rec["split"] == "test_last"
     )
     assert round(rmse(prepared.splits["test"]["y"], reloaded_preds), 4) == test_last_ridge["rmse"]
 

@@ -87,9 +87,7 @@ def load_raw(subset: str, split: str) -> pd.DataFrame:
 
     df = pd.read_csv(path, sep=r"\s+", header=None)
     if df.shape[1] != len(RAW_COLUMNS):
-        raise ValueError(
-            f"Expected {len(RAW_COLUMNS)} columns in {path}, got {df.shape[1]}."
-        )
+        raise ValueError(f"Expected {len(RAW_COLUMNS)} columns in {path}, got {df.shape[1]}.")
 
     df.columns = RAW_COLUMNS
     df["engine_id"] = df["engine_id"].astype(int)
@@ -190,9 +188,7 @@ def add_test_targets(
 
     missing_engines = set(df["engine_id"].unique()) - set(rul_last.index)
     if missing_engines:
-        raise KeyError(
-            f"Missing test RUL entries for engine_id(s): {sorted(missing_engines)}"
-        )
+        raise KeyError(f"Missing test RUL entries for engine_id(s): {sorted(missing_engines)}")
 
     out = df.copy()
     last_cycle = out.groupby("engine_id")["cycle"].transform("max")
@@ -208,9 +204,7 @@ def _validate_splits_dict(splits: Mapping[str, Iterable[int]]) -> dict[str, list
     if not isinstance(splits, Mapping):
         raise TypeError(f"splits must be a mapping, got {type(splits).__name__}.")
     if set(splits.keys()) != set(_SPLIT_KEYS):
-        raise ValueError(
-            f"splits keys must be exactly {_SPLIT_KEYS}, got {tuple(splits.keys())}."
-        )
+        raise ValueError(f"splits keys must be exactly {_SPLIT_KEYS}, got {tuple(splits.keys())}.")
 
     normalized: dict[str, list[int]] = {}
     seen: set[int] = set()
@@ -251,9 +245,7 @@ def split_engines(
         ValueError: If ``engine_ids`` is empty or ``fractions`` is invalid.
     """
     if len(fractions) != len(_SPLIT_KEYS):
-        raise ValueError(
-            f"fractions must have {len(_SPLIT_KEYS)} entries, got {len(fractions)}."
-        )
+        raise ValueError(f"fractions must have {len(_SPLIT_KEYS)} entries, got {len(fractions)}.")
     if any(frac < 0 for frac in fractions) or not math.isclose(
         sum(fractions), 1.0, rel_tol=1e-6, abs_tol=1e-6
     ):

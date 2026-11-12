@@ -67,6 +67,7 @@ class MeanBaseline:
     """Constant RUL predictor returning the training-target sample mean (M0)."""
 
     def __init__(self) -> None:
+        """Initialise an unfitted mean RUL predictor."""
         self.mean_: float | None = None
 
     def fit(
@@ -102,9 +103,7 @@ class MeanBaseline:
         else:
             y_arr = _validate_target_array(y, "y")
             if X is not None and hasattr(X, "__len__") and len(X) != y_arr.shape[0]:
-                raise ValueError(
-                    f"Length mismatch between X ({len(X)}) and y ({y_arr.shape[0]})."
-                )
+                raise ValueError(f"Length mismatch between X ({len(X)}) and y ({y_arr.shape[0]}).")
 
         self.mean_ = float(np.mean(y_arr))
         logger.info("Fitted MeanBaseline on n=%d samples (mean=%.4f)", y_arr.size, self.mean_)

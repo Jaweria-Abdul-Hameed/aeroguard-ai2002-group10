@@ -23,6 +23,7 @@ from aeroguard.config import (
     POLICY_COST_FAILURE,
     R_DEFAULT,
     SENSOR_INFO,
+    TARGET_COVERAGE,
 )
 
 logger = logging.getLogger(__name__)
@@ -154,14 +155,13 @@ def _render_uncertainty_calibration(calib: dict[str, Any] | None) -> None:
 
     if calib is None:
         st.warning(
-            "Metrics file 'calibration_fd001.json' not found. "
-            "Run python -m aeroguard.summarize"
+            "Metrics file 'calibration_fd001.json' not found. Run python -m aeroguard.summarize"
         )
         return
 
     cnn_cal = calib.get("cnn_calibration", {})
     s_interval = cnn_cal.get("s_interval")
-    target_cov = cnn_cal.get("target_coverage", 0.80)
+    target_cov = cnn_cal.get("target_coverage", TARGET_COVERAGE)
     n_calib = cnn_cal.get("n_calib")
     if s_interval is not None:
         st.caption(
@@ -209,8 +209,7 @@ def _render_decision_quality(decision: dict[str, Any] | None) -> None:
 
     if decision is None:
         st.warning(
-            "Metrics file 'decision_fd001.json' not found. "
-            "Run python -m aeroguard.summarize"
+            "Metrics file 'decision_fd001.json' not found. Run python -m aeroguard.summarize"
         )
         return
 
@@ -276,13 +275,10 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
     )
 
     if policy is None:
-        st.warning(
-            "Metrics file 'policy_fd001.json' not found. "
-            "Run python -m aeroguard.summarize"
-        )
+        st.warning("Metrics file 'policy_fd001.json' not found. Run python -m aeroguard.summarize")
         return
 
-    sensitivity_costs = policy.get("sensitivity_failure_costs", [50.0, 150.0, 500.0])
+    sensitivity_costs = policy.get("sensitivity_failure_costs", [50.0, POLICY_COST_FAILURE, 500.0])
     default_cfail = float(policy.get("default_cost_failure", POLICY_COST_FAILURE))
     default_idx = (
         sensitivity_costs.index(default_cfail) if default_cfail in sensitivity_costs else 0
@@ -304,15 +300,14 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
     r_vals = [float(k) for k in r_keys]
     failures = [by_r[k].get("failures", 0) for k in r_keys]
     mean_wasted = [by_r[k].get("mean_wasted_cycles", 0.0) for k in r_keys]
-    n_engines = (
-        policy.get("n_holdout_engines")
-        or len(by_r[r_keys[0]].get("pull_cycles", {}))
-        or 1
-    )
+    n_engines = policy.get("n_holdout_engines") or len(by_r[r_keys[0]].get("pull_cycles", {})) or 1
 
     costs_per_engine = [
-        (by_r[k].get("total_wasted_cycles", mean_wasted[idx] * n_engines)
-         + selected_cfail * failures[idx]) / n_engines
+        (
+            by_r[k].get("total_wasted_cycles", mean_wasted[idx] * n_engines)
+            + selected_cfail * failures[idx]
+        )
+        / n_engines
         for idx, k in enumerate(r_keys)
     ]
 
@@ -431,8 +426,9 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
             item = by_r[r_k]
             f_k = item.get("failures", 0)
             w_k = item.get("mean_wasted_cycles", 0.0)
-            c_k = (item.get("total_wasted_cycles", w_k * n_engines)
-                   + selected_cfail * f_k) / n_engines
+            c_k = (
+                item.get("total_wasted_cycles", w_k * n_engines) + selected_cfail * f_k
+            ) / n_engines
             summary_rows.append(
                 {
                     "Policy Strategy": f"1D-CNN Quantile (R={r_k})",
@@ -460,8 +456,7 @@ def _render_cross_condition(cross_cond: dict[str, Any] | None) -> None:
 
     if cross_cond is None:
         st.warning(
-            "Metrics file 'cross_condition.json' not found. "
-            "Run python -m aeroguard.summarize"
+            "Metrics file 'cross_condition.json' not found. Run python -m aeroguard.summarize"
         )
         return
 
@@ -511,10 +506,7 @@ def _render_explainability(explain: dict[str, Any] | None) -> None:
     )
 
     if explain is None:
-        st.warning(
-            "Metrics file 'explain_fd001.json' not found. "
-            "Run python -m aeroguard.summarize"
-        )
+        st.warning("Metrics file 'explain_fd001.json' not found. Run python -m aeroguard.summarize")
         return
 
     spearman_rho = explain.get("spearman_rho")
@@ -603,23 +595,15 @@ def render(
 
     # Load metrics artifacts
     summary = _load_metrics_json("summary.json")
-    calib = (
-        _load_metrics_json(f"calibration_{tag}.json")
-        or _load_metrics_json("calibration_fd001.json")
+    calib = _load_metrics_json(f"calibration_{tag}.json") or _load_metrics_json(
+        "calibration_fd001.json"
     )
-    decision = (
-        _load_metrics_json(f"decision_{tag}.json")
-        or _load_metrics_json("decision_fd001.json")
+    decision = _load_metrics_json(f"decision_{tag}.json") or _load_metrics_json(
+        "decision_fd001.json"
     )
-    policy = (
-        _load_metrics_json(f"policy_{tag}.json")
-        or _load_metrics_json("policy_fd001.json")
-    )
+    policy = _load_metrics_json(f"policy_{tag}.json") or _load_metrics_json("policy_fd001.json")
     cross_cond = _load_metrics_json("cross_condition.json")
-    explain = (
-        _load_metrics_json(f"explain_{tag}.json")
-        or _load_metrics_json("explain_fd001.json")
-    )
+    explain = _load_metrics_json(f"explain_{tag}.json") or _load_metrics_json("explain_fd001.json")
 
     # Render each of the 6 core evaluation sections
     _render_model_comparison(summary)

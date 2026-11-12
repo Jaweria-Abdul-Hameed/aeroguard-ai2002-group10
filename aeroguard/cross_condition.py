@@ -178,9 +178,7 @@ def evaluate_zero_shot_subsets(
         cnn_med = q_preds[:, MEDIAN_INDEX]
         lo_raw = q_preds[:, lo_idx]
         hi_raw = q_preds[:, hi_idx]
-        lo_cal, hi_cal = apply_cqr_interval(
-            lo_raw, cnn_med, hi_raw, s=s_interval, clip_zero=True
-        )
+        lo_cal, hi_cal = apply_cqr_interval(lo_raw, cnn_med, hi_raw, s=s_interval, clip_zero=True)
 
         rec_cnn = make_record(
             model=MODEL_CNN,
@@ -248,12 +246,8 @@ def plot_cross_condition_zero_shot(
     width = 0.35
 
     # 1. Panel 1: RMSE (flight cycles)
-    lgbm_rmse = [
-        float(rec_map.get((MODEL_LGBM, s), {}).get("rmse", float("nan"))) for s in subsets
-    ]
-    cnn_rmse = [
-        float(rec_map.get((MODEL_CNN, s), {}).get("rmse", float("nan"))) for s in subsets
-    ]
+    lgbm_rmse = [float(rec_map.get((MODEL_LGBM, s), {}).get("rmse", float("nan"))) for s in subsets]
+    cnn_rmse = [float(rec_map.get((MODEL_CNN, s), {}).get("rmse", float("nan"))) for s in subsets]
 
     bars_lgbm_rmse = ax_rmse.bar(
         x - width / 2.0,
@@ -316,8 +310,7 @@ def plot_cross_condition_zero_shot(
         for s in subsets
     ]
     cnn_nasa = [
-        float(rec_map.get((MODEL_CNN, s), {}).get("nasa_score_mean", float("nan")))
-        for s in subsets
+        float(rec_map.get((MODEL_CNN, s), {}).get("nasa_score_mean", float("nan"))) for s in subsets
     ]
 
     # For visualization, clamp infinite NASA scores to a visible top level with hatching
@@ -531,6 +524,7 @@ def update_results_notes(
 
     # Helper to format metrics safely
     def _val(m: str, s: str, key: str, fmt: str = ".4f") -> str:
+        """Safely format a metric value from the cross-condition lookup map."""
         rec = rec_map.get((m, s))
         if rec is None or key not in rec:
             return "N/A"

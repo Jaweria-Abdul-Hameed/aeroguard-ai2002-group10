@@ -72,12 +72,12 @@ def test_quantile_cnn_outputs_monotonic_across_100_random_inputs() -> None:
 
 def test_pinball_loss_hand_cases_and_matches_metrics_pinball() -> None:
     # Hand cases matching SPEC §11 / T013 tests
-    assert pinball_loss(
-        torch.tensor([[0.0]]), torch.tensor([1.0]), [0.1]
-    ).item() == pytest.approx(0.1, rel=1e-6, abs=1e-6)
-    assert pinball_loss(
-        torch.tensor([[1.0]]), torch.tensor([0.0]), [0.1]
-    ).item() == pytest.approx(0.9, rel=1e-6, abs=1e-6)
+    assert pinball_loss(torch.tensor([[0.0]]), torch.tensor([1.0]), [0.1]).item() == pytest.approx(
+        0.1, rel=1e-6, abs=1e-6
+    )
+    assert pinball_loss(torch.tensor([[1.0]]), torch.tensor([0.0]), [0.1]).item() == pytest.approx(
+        0.9, rel=1e-6, abs=1e-6
+    )
 
     y_hand = torch.tensor([1.0, 0.0])
     pred_hand = torch.tensor([[0.0, 2.0], [1.0, 0.0]])

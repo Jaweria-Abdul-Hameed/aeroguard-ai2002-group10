@@ -279,12 +279,7 @@ def test_edge_case_huge_payload_limit() -> None:
 
     # 2. In-memory DataFrame exceeding 5 MB memory usage
     n_rows = 35_000
-    huge_df = pd.DataFrame(
-        {
-            col: np.ones(n_rows, dtype=np.float64)
-            for col in RAW_COLUMNS
-        }
-    )
+    huge_df = pd.DataFrame({col: np.ones(n_rows, dtype=np.float64) for col in RAW_COLUMNS})
     huge_df["engine_id"] = np.repeat(np.arange(1, 36, dtype=np.int64), 1000)
     huge_df["cycle"] = np.tile(np.arange(1, 1001, dtype=np.int64), 35)
     assert huge_df.memory_usage(deep=True).sum() > limit_5mb

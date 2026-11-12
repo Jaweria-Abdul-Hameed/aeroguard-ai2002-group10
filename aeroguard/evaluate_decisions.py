@@ -257,9 +257,7 @@ def _select_confusion_records(
             None,
         )
         if match is None:
-            raise ValueError(
-                f"Missing CNN decision record for split={split!r} and R={r_val}."
-            )
+            raise ValueError(f"Missing CNN decision record for split={split!r} and R={r_val}.")
         selected.append(match)
     return selected
 
@@ -649,9 +647,9 @@ def run_evaluate_decisions(
         # Invariant from SPEC §10: lower_curve is monotone non-decreasing in tau and
         # tau*(R) is non-increasing in R, so decision RUL and late_rate cannot increase with R.
         late_rates = [float(row["late_rate"]) for row in raw_sweep_rows]
-        assert all(
-            curr <= prev for prev, curr in zip(late_rates, late_rates[1:], strict=False)
-        ), f"late_rate increased with R on {split_label}: {late_rates}"
+        assert all(curr <= prev for prev, curr in zip(late_rates, late_rates[1:], strict=False)), (
+            f"late_rate increased with R on {split_label}: {late_rates}"
+        )
 
         sweep_payload[split_label] = [round_floats(row) for row in raw_sweep_rows]
 

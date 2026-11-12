@@ -194,12 +194,14 @@ def test_run_summarize_and_cli(tmp_path: Path) -> None:
     assert "cnn_quantile" in loaded_summary
 
     # Test CLI execution
-    ret = summarize.main([
-        "--metrics-dir",
-        str(custom_metrics_dir),
-        "--tables-dir",
-        str(custom_tables_dir),
-    ])
+    ret = summarize.main(
+        [
+            "--metrics-dir",
+            str(custom_metrics_dir),
+            "--tables-dir",
+            str(custom_tables_dir),
+        ]
+    )
     assert ret == 0
 
 

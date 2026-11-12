@@ -117,9 +117,7 @@ def test_add_test_targets_fd001_real_alignment() -> None:
     assert int(labeled["rul"].max()) <= RUL_CAP
 
 
-def test_load_and_target_validation_errors(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_load_and_target_validation_errors(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         load_raw("FD999", "train")
     with pytest.raises(ValueError):

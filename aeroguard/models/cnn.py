@@ -42,6 +42,7 @@ class _Backbone(nn.Module):
     """Shared 1D-CNN feature extractor operating on ``(B, W, F)`` windows."""
 
     def __init__(self, n_features: int) -> None:
+        """Initialise the convolutional feature extractor for ``n_features`` channels."""
         super().__init__()
         if n_features < 1:
             raise ValueError(f"n_features must be >= 1, got {n_features}.")
@@ -459,9 +460,7 @@ def train_cnn(
     if lr_patience < 0:
         raise ValueError(f"lr_patience must be >= 0, got {lr_patience}.")
     if early_stopping_patience < 1:
-        raise ValueError(
-            f"early_stopping_patience must be >= 1, got {early_stopping_patience}."
-        )
+        raise ValueError(f"early_stopping_patience must be >= 1, got {early_stopping_patience}.")
 
     x_tr = _validate_sequence_array(X_train, "X_train")
     x_va = _validate_sequence_array(X_val, "X_val")
@@ -762,7 +761,5 @@ def predict_point(
 
     preds = _predict_cycles(model, X, batch_size=batch_size, device=device)
     if preds.ndim != 1:
-        raise ValueError(
-            f"predict_point expected 1D model output (N,), got shape {preds.shape}."
-        )
+        raise ValueError(f"predict_point expected 1D model output (N,), got shape {preds.shape}.")
     return preds

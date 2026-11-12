@@ -153,9 +153,7 @@ def _build_split_dict(
         y_uncapped = np.empty((0,), dtype=np.float32)
     elif last_only:
         y_uncapped = (
-            ordered.groupby("engine_id", sort=True)["rul_raw"]
-            .last()
-            .to_numpy(dtype=np.float32)
+            ordered.groupby("engine_id", sort=True)["rul_raw"].last().to_numpy(dtype=np.float32)
         )
     else:
         y_uncapped = ordered["rul_raw"].to_numpy(dtype=np.float32)
@@ -341,4 +339,3 @@ def build_regime_test_dataset(
         evaluated on ``subset`` under ``fit_on``'s regime normalisation.
     """
     return build_regime_dataset(subset=subset, fit_on=fit_on, regime_bundle=regime_bundle)
-

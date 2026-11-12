@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -26,9 +26,6 @@ from aeroguard.inference import (
 )
 from aeroguard.ui.components import fmt_interval
 from aeroguard.ui.inspector import handle_uploaded_dataframe
-
-if TYPE_CHECKING:
-    pass
 
 logger = logging.getLogger(__name__)
 
@@ -214,8 +211,7 @@ def _build_fleet_bar_chart(
                     name=action,
                     marker_color=ACTION_COLORS[action],
                     hovertemplate=(
-                        "<b>Engine %{x}</b><br>"
-                        "Decision RUL: %{y:.1f} cycles<extra></extra>"
+                        "<b>Engine %{x}</b><br>Decision RUL: %{y:.1f} cycles<extra></extra>"
                     ),
                 )
             )
@@ -459,14 +455,11 @@ def render(
         key="fleet_download_csv_btn",
     )
 
-    styled_df = (
-        display_df.style.apply(_style_action_row, axis=1)
-        .format(
-            {
-                "Median RUL": "{:.1f}",
-                "Decision RUL": "{:.1f}",
-            }
-        )
+    styled_df = display_df.style.apply(_style_action_row, axis=1).format(
+        {
+            "Median RUL": "{:.1f}",
+            "Decision RUL": "{:.1f}",
+        }
     )
     st.dataframe(
         styled_df,

@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 48 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 49 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1131,7 +1131,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — Task T045 verified: 6/6 SPEC §15 scenario tests pass, full suite passes (232 passed in 56.45s; ruff clean), core aeroguard/ coverage excluding aeroguard/ui/ is 89.02% (88.99% overall), and all inventory, coverage, scenario, and reproducibility records in docs/TEST_EVIDENCE.md match disk and re-run outputs.
 
-### [ ] T046 · Code quality pass
+### [x] T046 · Code quality pass
 - **Owner:** AGENT · **Target:** 01 Dec · **Depends on:** T045 · **Priority:** Must
 - **Goal:** Course requirement: organised, commented, meaningful naming.
 - **Steps:**
@@ -1141,14 +1141,14 @@
   2. `ruff check .` then `ruff format .` (behaviour-neutral) then `ruff format --check .`; run all tests afterwards.
   3. Produce `docs/CODE_MAP.md`: one line per module describing its responsibility (useful for viva).
 - **Acceptance criteria:**
-  - [ ] Ruff lint and format checks pass; all tests pass; CODE_MAP complete.
+  - [x] Ruff lint and format checks pass; all tests pass; CODE_MAP complete.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe -m ruff check .
   .\.venv\Scripts\python.exe -m ruff format --check .
   .\.venv\Scripts\python.exe -m pytest -q
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — Task T046 code quality pass verified across all 46 source modules (`0` missing docstrings or type hints, `46/46` modules in `docs/CODE_MAP.md`), with `ruff check .`, `ruff format --check .` (`78 files already formatted`), and `pytest -q` (`232 passed in 54.78s`) all passing cleanly.
 
 ### [ ] T047 · Deployment readiness (Streamlit Community Cloud)
 - **Owner:** AGENT · **Target:** 01 Dec · **Depends on:** T046 · **Priority:** Must

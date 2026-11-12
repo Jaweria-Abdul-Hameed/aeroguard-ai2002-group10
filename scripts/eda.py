@@ -165,9 +165,7 @@ def _compute_eda_artifacts() -> tuple[dict[str, Any], dict[str, Any]]:
         )
 
     rul_correlations = (
-        df_fd001_train_split[FEATURES_14]
-        .corrwith(df_fd001_train_split["rul"])
-        .sort_values()
+        df_fd001_train_split[FEATURES_14].corrwith(df_fd001_train_split["rul"]).sort_values()
     )
 
     summary = {

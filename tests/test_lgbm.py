@@ -39,8 +39,10 @@ def _make_synthetic_regression(
     x_te = pd.DataFrame(rng.normal(size=(n_test, n_features)), columns=cols)
 
     def _target(df: pd.DataFrame, noise_scale: float) -> np.ndarray:
-        signal = 15.0 * df["sensor_0_mean"] - 8.0 * np.abs(df["sensor_1_mean"]) + 4.0 * (
-            df["sensor_2_mean"] > 0.0
+        signal = (
+            15.0 * df["sensor_0_mean"]
+            - 8.0 * np.abs(df["sensor_1_mean"])
+            + 4.0 * (df["sensor_2_mean"] > 0.0)
         )
         return (50.0 + signal + rng.normal(scale=noise_scale, size=len(df))).to_numpy(dtype=float)
 
