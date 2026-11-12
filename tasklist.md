@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 55 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 56 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1260,7 +1260,7 @@
   - [x] Complete report source; total ≈ 6000–9000 words; no invented numbers.
 - **Completion note:** 12 Nov 2026 — Complete report template verified with all 15 sections, IEEE references, and Appendices A-D totaling 8,979 raw words (2,588 words in Part 3) with zero invented numbers, all 39 figures and 5 tables valid, all 253 placeholders resolved, and clean test/lint gates (232 passed, ruff clean).
 
-### [ ] T053 · Report builder (`report/build_report.py`) → DOCX
+### [x] T053 · Report builder (`report/build_report.py`) → DOCX
 - **Owner:** AGENT · **Target:** 03 Dec · **Depends on:** T052 · **Priority:** Must
 - **Steps:**
   1. Script resolves placeholders (fail with a list of unresolved/missing keys), inserts tables, checks every referenced
@@ -1271,13 +1271,13 @@
   2. `tests/test_build_report.py`: placeholder resolver on a toy template + toy JSON (formats, missing key error).
   3. Open-check: count words and images in the built Markdown and print them.
 - **Acceptance criteria:**
-  - [ ] DOCX produced with TOC, figures and tables; zero unresolved placeholders; tests pass.
+  - [x] DOCX produced with TOC, figures and tables; zero unresolved placeholders; tests pass.
 - **Verify:**
   ```powershell
   .\.venv\Scripts\python.exe report\build_report.py
   Get-Item report\AeroGuard_Report.docx | Select-Object Name, Length
   ```
-- **Completion note:**
+- **Completion note:** 12 Nov 2026 — AeroGuard_Report.docx compiled successfully (8,493,109 bytes) with TOC, 39 embedded figures, 5 markdown tables, zero unresolved placeholders, and 245/245 tests passing.
 
 ### [ ] T054 · Presentation slides (`slides/build_slides.py`) → PPTX
 - **Owner:** AGENT · **Target:** 04 Dec · **Depends on:** T053 · **Priority:** Must
