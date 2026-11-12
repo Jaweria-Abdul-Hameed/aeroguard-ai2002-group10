@@ -1,6 +1,6 @@
 # AeroGuard — Master Task List
 
-**Progress: 45 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
+**Progress: 46 / 62 done** · Today's plan starts 11 Nov 2026 · Final submission **Sun 06 Dec 2026** · Demo 07–09 Dec 2026
 
 ## How this file works (read first)
 
@@ -1073,7 +1073,7 @@
   ```
 - **Completion note:** 12 Nov 2026 — Task T043 verified: docs/APP_GUIDE.md is complete and accurate with exact verified demo engines, UI refinements across all 4 tabs pass cleanly, 31 app tests pass in 21.55s, and the full test suite of 219 tests passes in 59.35s with clean ruff check.
 
-### [ ] T043a · Audit checkpoint 3 (Phases 5–6)
+### [x] T043a · Audit checkpoint 3 (Phases 5–6)
 - **Owner:** AGENT (run this chat with a stronger model if available) · **Target:** 30 Nov · **Depends on:** T043 ·
   **Priority:** Must
 - **Goal:** Re-verify stress tests, explainability and the app end-to-end.
@@ -1082,8 +1082,8 @@
   number on the Model Performance tab against `reports/metrics/*.json`; stop the app. If no browser is available, add
   a "click through the app" item to `docs/HUMAN_REVIEW.md`.
 - **Acceptance criteria:**
-  - [ ] Audit rows for T029–T043; app walkthrough result (or HUMAN_REVIEW item) recorded; gates pass.
-- **Completion note:**
+  - [x] Audit rows for T029–T043; app walkthrough result (or HUMAN_REVIEW item) recorded; gates pass.
+- **Completion note:** 12 Nov 2026 — Audit checkpoint 3 (Phases 5–6, T029–T043) verified with all 15 task Verify commands passing, 100% numerical consistency across all 6 Model Performance sections, clean R-sweep across R in {1, 5, 20}, and global gates green (pytest 219 passed, ruff clean).
 
 ---
 

@@ -246,3 +246,8 @@ Never edit or delete earlier entries. Newest entry = last in the file.
 - Summary: Task T043 verified: docs/APP_GUIDE.md is complete and accurate with exact verified demo engines, UI refinements across all 4 tabs pass cleanly, 31 app tests pass in 21.55s, and the full test suite of 219 tests passes in 59.35s with clean ruff check.
 - Build report: docs/runs/T043_build.md
 - Verification report: docs/runs/T043_verify.md
+
+## 12 Nov 2026 · T043a · Audit checkpoint 3 (Phases 5–6) · DONE
+- Summary: Audit checkpoint 3 (Phases 5–6, T029–T043) verified with all 15 task Verify commands passing, 100% numerical consistency across all 6 Model Performance sections, clean R-sweep across R in {1, 5, 20}, and global gates green (pytest 219 passed, ruff clean).
+- Build report: docs/runs/T043a_build.md
+- Verification report: docs/runs/T043a_verify.md

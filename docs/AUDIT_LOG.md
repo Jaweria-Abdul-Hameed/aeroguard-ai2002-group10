@@ -80,3 +80,46 @@ Independent re-verification checkpoints (`T017a`, `T028a`, `T043a`) conducted pe
 | `T027` | PASS (`test_policy.py` `10 passed`, `run_policy` → 0 holdout failures across all R, mean wasted `16.1667` at R=1 vs Oracle `15.00`, R*=1 optimal, 2 PNGs) | Yes | Yes (`4e5ce75`) | None | Keep `[x]` |
 | `T028` | PASS (`summarize` → `summary.json` generated for 6 models, 5 Markdown tables in `reports/tables/`, `RESULTS_NOTES.md` with 14 bullets and 55 citations) | Yes | Yes (`f5ac5ed`) | None | Keep `[x]` |
 
+## T043a · Audit checkpoint 3 (Phases 5–6 · `T029`–`T043`)
+
+- **Date:** 12 Nov 2026
+- **Scope audited:** All 15 `[x]` `AGENT` tasks in Phases 5–6 (`T029`–`T043`).
+- **Global gates (re-run after all Verify commands):**
+  - `.\.venv\Scripts\python.exe -m pytest -q` → exit code `0` → `219 passed in 58.68s`
+  - `.\.venv\Scripts\python.exe -m ruff check .` → exit code `0` → `All checks passed!`
+- **Independent numerical reproduction & cross-verification (T043a requirement):**
+  - **Model Performance Tab audit:** All 6 evaluation sections in Tab 3 verified against underlying metrics JSON artifacts (`summary.json`, `calibration_fd001.json`, `decision_fd001.json`, `policy_fd001.json`, `cross_condition.json`, `explain_fd001.json`) using automated end-to-end AppTest harness (`scratch/verify_model_perf_tables.py`). 0 discrepancies found across 42 tabular cells and metrics:
+    1. *Section 1 (Benchmark Models):* All 6 models match `summary.json` (CNN RMSE 17.32, LGBM 13.30, Ridge 16.20, Mean Baseline 41.91, LGBM Quantile 13.72, CNN MSE Ablation 22.19).
+    2. *Section 2 (Uncertainty Calibration):* All 12 rows match `calibration_fd001.json` (CNN val/test_last/test_all raw coverage 82.0%/82.0%/83.7% -> calibrated 85.5%/86.0%/87.0%; LGBM raw 64.7%/73.0%/62.0% -> calibrated 84.5%/86.0%/83.7%).
+    3. *Section 3 (Decision Quality):* All rows match `decision_fd001.json` (Accuracy 88.0%/86.0%/75.0%, F1 0.7615/0.7292/0.5827, PULL NOW Recall 70.0%/100.0%/100.0%, Critical Miss Rate 0.00% across all R).
+    4. *Section 4 (Policy Simulation):* All 5 strategies match `policy_fd001.json` (Oracle 15.00 cycles, LGBM 15.80 cycles, 1D-CNN R=1 16.17 cycles, R=5 26.57 cycles, R=20 37.60 cycles, 0 failures across all policies).
+    5. *Section 5 (Cross-Condition Transfer):* All 12 rows match `cross_condition.json` (FD002 zero-shot CNN RMSE 7563.06 cycles -> regime-aware 16.96 cycles; FD004 zero-shot 7548.37 cycles -> regime-aware 38.66 cycles; LGBM FD002 48.57 -> 14.23 cycles, FD004 47.41 -> 22.32 cycles).
+    6. *Section 6 (Explainability Consensus):* Spearman $\rho = 0.0901$ ($p = 0.7593$); Top-5 sensors match `explain_fd001.json` (CNN `sensor_4, 14, 17, 21, 13`; LGBM `sensor_4, 11, 3, 17, 9`; consensus top sensor is `sensor_4` [T50]).
+  - **Multi-tab R-sweep audit:** Exercised all 4 tabs across cost ratios $R \in \{1.0, 5.0, 20.0\}$ (`scratch/verify_all_tabs_r_sweep.py`). Verified fleet action re-ranking and monotonically increasing PULL NOW allocations (10 -> 19 -> 24 engines) matching decision theory and `decision_fd001.json`.
+  - **Live Streamlit server verification:** Launched background app on port 8501, verified HTTP 200 OK and `/_stcore/health` response, verified demo engines, and terminated background process cleanly with 0 lingering processes.
+- **Cross-cutting spot checks (`AGENTS.md` §14 step 4):**
+  - **Hard-coded constants:** `git grep -n -E "\b(125|30|0\.05|0\.95)\b" -- aeroguard` confirmed 0 hard-coded magic constants or paths outside `aeroguard/config.py`. Hits correspond exclusively to config definitions, docstrings, LightGBM learning rate hyperparameter (SPEC §8), figure layout widths, or UI styling attributes.
+  - **Docstrings:** All modules and public functions across `aeroguard/`, `scripts/`, and `tests/` contain type hints and Google-style docstrings (`ruff` docstring checks pass).
+  - **Test-set integrity:** Verified zero leakage or tuning on test sets across `cross_condition.py`, `regime.py`, `train_regime.py`, `explain.py`, `explain_report.py`, `inference.py`, and `app.py`. Scalers fitted strictly on training data; evaluation on `test_last` is read-only post-fit.
+  - **Test quality:** All 219 tests assert concrete behavior (numerical bounds, exact formulas, invariants, edge cases). No trivial assertions.
+  - **Visual figure check:** All 10 Phase 5 figures and diagrams (`cross_condition_zero_shot.png`, `domain_shift_sensor11.png`, `regime_clusters_fd002.png`, `cross_condition_comparison.png`, `shap_summary_fd001.png`, `shap_sensor_importance_fd001.png`, `cnn_permutation_importance_fd001.png`, `importance_comparison_fd001.png`, `pipeline_diagram.png`, `cnn_architecture.png`, `decision_flow.png`) inspected directly; all are 150-dpi, properly labeled, legible, and uncorrupted.
+- **Reopened tasks:** None.
+
+| Task | Verify re-run | Matches note? | Scope OK? | Issues | Action |
+|---|---|---|---|---|---|
+| `T029` | PASS (`cross_condition` → FD002 CNN RMSE 7563.06 cycles vs FD001 17.32 cycles, LGBM 48.57 cycles vs 13.30 cycles; 2 PNGs, JSON) | Yes | Yes (`29ca9db`) | None | Keep `[x]` |
+| `T030` | PASS (`test_regime.py` 10 passed, `regime --report` → silhouette score 0.9971 on FD002, transfer dist 0.0018 on FD004) | Yes | Yes (`479f316`) | None | Keep `[x]` |
+| `T031` | PASS (`train_regime` in 13.01s on cuda, `summarize` updated, 7 artifacts in `models/fd002_regime`, FD002 CNN RMSE 16.96, FD004 38.66 cycles) | Yes | Yes (`e929a2b`) | None | Keep `[x]` |
+| `T032` | PASS (`test_explain.py` 6 passed in 3.27s, TreeSHAP + CNN permutation importance verified) | Yes | Yes (`ec294b4`) | None | Keep `[x]` |
+| `T033` | PASS (`explain_report` in 1.83s, rho=0.0901, top-5 sensors match: CNN sensor_4/14/17/21/13, LGBM sensor_4/11/3/17/9; 4 PNGs) | Yes | Yes (`1418847`) | None | Keep `[x]` |
+| `T034` | PASS (`test_inference.py` 17 passed, `predict_fleet` 100 engines in 0.08s << 3.0s threshold) | Yes | Yes (`b546b3e`) | None | Keep `[x]` |
+| `T035` | PASS (`make_samples.py` generated 6 CSVs + README.md in `data/sample/`, valid actions at R=5.0 match documented outcomes) | Yes | Yes (`c034c49`) | None | Keep `[x]` |
+| `T036` | PASS (`test_app.py` 15 passed in 21.29s, theme and 4 tabs verified) | Yes | Yes (`8c7e0b9`) | None | Keep `[x]` |
+| `T037` | PASS (`test_app.py` Tab 1 tests pass, all 3 actions verified on Holdout Eng 7 cycles 1/178/259) | Yes | Yes (`a23b4c6`) | None | Keep `[x]` |
+| `T038` | PASS (`test_app.py` Tab 2 tests pass, 100-engine fleet ranking and CSV export verified) | Yes | Yes (`9db69b7`) | None | Keep `[x]` |
+| `T039` | PASS (`test_app.py` Tab 3 tests pass, all 6 evaluation sections match metrics JSONs) | Yes | Yes (`6d2a9c5`) | None | Keep `[x]` |
+| `T040` | PASS (`make_diagrams.py` generated 3 publication-quality PNG diagrams at 150 dpi, > 400 KB each) | Yes | Yes (`78483e9`) | None | Keep `[x]` |
+| `T041` | PASS (`test_app.py` Tab 4 tests pass, diagrams, LaTeX formulas, TEAM.md parsing verified) | Yes | Yes (`a047f40`) | None | Keep `[x]` |
+| `T042` | PASS (`test_upload_cases.py` 16 passed in 4.12s, upload edge cases produce readable errors) | Yes | Yes (`2d502ff`) | None | Keep `[x]` |
+| `T043` | PASS (Full test suite 219 passed in 58.68s, `docs/APP_GUIDE.md` complete with verified demo engines) | Yes | Yes (`9cbf62c`) | None | Keep `[x]` |
+
