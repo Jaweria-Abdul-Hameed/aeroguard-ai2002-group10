@@ -39,6 +39,7 @@ __all__ = ["load_team_info", "render"]
 
 FALLBACK_METADATA: dict[str, str] = {
     "Project": "AeroGuard: Cost-Aware Engine Maintenance Planner",
+    "Selected Path": "Path A: Software-Based",
     "Course": "AI2002 Artificial Intelligence, Fall 2026",
     "University": (
         "National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad Campus"
@@ -199,7 +200,7 @@ def _render_system_pipeline() -> None:
                 "Normalization → 1D-CNN & LightGBM → CQR Conformal Calibration → "
                 "Cost-Aware Maintenance Decision Engine"
             ),
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.warning("Pipeline diagram image not found in reports/figures/pipeline_diagram.png.")
@@ -283,7 +284,7 @@ def _render_model_explanation() -> None:
             st.image(
                 str(cnn_img),
                 caption="Quantile 1D-CNN Architecture, ConvBlocks & Monotonic Head",
-                use_container_width=True,
+                width="stretch",
             )
 
 
@@ -375,7 +376,7 @@ def _render_decision_rule() -> None:
                     "AeroGuard Progressive Decision Flow: Quantiles → Conformal Calibration → "
                     "tau*(R) → Decision RUL → Action Badge"
                 ),
-                use_container_width=True,
+                width="stretch",
             )
 
 
@@ -448,15 +449,17 @@ def _render_team_and_footer() -> None:
     with col2:
         github_url = meta.get("GitHub repository URL", "TODO")
         app_url = meta.get("Streamlit app URL", "TODO")
+        selected_path = meta.get("Selected Path", FALLBACK_METADATA["Selected Path"])
         st.markdown(
             f"**Project:** {meta.get('Project', FALLBACK_METADATA['Project'])}\n\n"
+            f"**Selected Path:** {selected_path}\n\n"
             f"**Repository:** `{github_url}`\n\n"
             f"**Live App:** `{app_url}`\n\n"
             "**Academic Term:** Fall 2026 Semester Project"
         )
 
     st.markdown("#### Team Members & Responsibilities")
-    st.dataframe(members_df, use_container_width=True, hide_index=True)
+    st.dataframe(members_df, width="stretch", hide_index=True)
 
     st.markdown(
         "#### Academic References (SPEC §17)\n"

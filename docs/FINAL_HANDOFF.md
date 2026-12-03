@@ -15,8 +15,8 @@
 
 - **Archive File Path:** `dist/AeroGuard_Group10.zip`
 - **File Inventory Manifest:** `dist/CONTENTS.txt` (complete file table, relative paths, and uncompressed byte sizes)
-- **Archive File Size:** `46,422,025` bytes (~`44.27 MB`, well under the `200 MB` course ceiling)
-- **Archive SHA-256 Hash:** `EA804D88389A7C66BDB7A96AD6BC92D441C00DC4A865E215965A435281148BC6`
+- **Archive File Size:** `45,921,073` bytes (~`43.79 MB`, well under the `200 MB` course ceiling; `232` files)
+- **Archive SHA-256 Hash:** `E361AA4490DD9C4BBFF5764C8B571713B45D3BE9FB9E1363AC1F376081F26A31`
 
 *(Verified via `Get-FileHash -Algorithm SHA256 dist/AeroGuard_Group10.zip` on Windows 11 PowerShell.)*
 
@@ -27,7 +27,7 @@
 | Deliverable | Formats / Primary Path | Verified Status | Key Metrics / Artifacts |
 |---|---|:---:|---|
 | **Source Code & Package** | `aeroguard/`, `app.py`, `pyproject.toml`, `requirements.txt` | **COMPLETE** | Production-ready package, 275 passing tests, 0 lint warnings |
-| **Comprehensive Report** | `report/AeroGuard_Report.docx`, `report/AeroGuard_Report.pdf` | **COMPLETE** | 62 pages, 39 figures, 5 tables, zero placeholder tags |
+| **Comprehensive Report** | `report/AeroGuard_Report.docx`, `report/AeroGuard_Report.pdf` | **COMPLETE** | 63 pages, 39 figures, 5 tables, Path A declared, zero placeholder tags |
 | **Presentation Deck** | `slides/AeroGuard_Slides.pptx`, `slides/AeroGuard_Slides.pdf` | **COMPLETE** | 22 widescreen slides with full speaker notes and dynamic metrics |
 | **Live Web Application** | `app.py` (Local Port `8501` / `8502`) & GitHub Remote | **COMPLETE** | 4 operational tabs, sub-second latency (<0.6s), offline ready |
 | **Empirical Evidence** | `reports/metrics/summary.json`, `docs/TEST_EVIDENCE.md` | **COMPLETE** | CNN RMSE 17.32, CQR 86.0%, Miss Rate 0.0%, 11 screenshots |
@@ -56,17 +56,22 @@ Run from the repository root (or inside the extracted ZIP folder) using Windows 
 
 ## 4. Immediate Student Action Items (Human-Only Required Steps)
 
-Only registered Group 10 students can perform the following two final milestones:
+Only registered Group 10 students can perform the following final milestones:
 
-1. **Submit Archive to Google Classroom:**
+1. **Deploy on Streamlit Community Cloud (Worth 5 Marks on Rubric #6):**
+   - Sign in at [https://share.streamlit.io](https://share.streamlit.io) with GitHub OAuth (private repo `mohsinkhandevs/aeroguard-ai2002-group10`, branch `main`, main file `app.py`, Advanced Settings → **Python 3.12**) per `docs/DEPLOYMENT.md` §4.
+   - Record the live `https://...streamlit.app` URL in `docs/TEAM.md` and `README.md`, then re-run `report/build_report.py`, `scripts/export_pdfs.py`, and `scripts/make_submission.py` so the final report and ZIP include the live URL.
+
+2. **Submit Archive to Google Classroom:**
    - **Who:** Exactly **one** team member (Abdul Rafay Jamil, Mohsin Khan, or Jaweria Abdul Hameed).
    - **What:** Upload the pre-verified submission archive `dist/AeroGuard_Group10.zip`.
    - **Deadline:** **Sunday 06 December 2026, 23:59 PKT** (strictly enforced by FAST-NUCES portal).
-   - **Verification:** Confirm that Google Classroom confirms receipt of `AeroGuard_Group10.zip` (~44.3 MB).
+   - **Verification:** Confirm that Google Classroom confirms receipt of `AeroGuard_Group10.zip` (~43.8 MB).
 
-2. **Conduct In-Person Demonstration & Viva Examination:**
+3. **Conduct In-Person Demonstration & Viva Examination (All 3 Laptops Required!):**
    - **When:** **07–09 December 2026** during Group 10's assigned viva evaluation slot.
+   - **Mandatory Rubric Rule (-20% Deduction if Violated):** **All 3 group members MUST bring their own laptop with AeroGuard running in parallel (`streamlit run app.py`)** during the demonstration.
    - **Duration:** 6 to 8 minutes live presentation, followed by 3 to 5 minutes viva Q&A.
    - **Demo Protocol:** Follow `docs/DEMO_SCRIPT.md` step by step (timed 7 min 15 sec rehearsal).
-   - **Viva Preparation:** Study `docs/VIVA_PREP.md` (44 comprehensive questions & answers across 22 topics).
+   - **Viva Preparation:** Study the corrected `docs/VIVA_PREP.md` (44 comprehensive questions & answers across 22 topics aligned with `aeroguard/models/cnn.py`).
    - **Contingency:** Keep `slides/AeroGuard_Slides.pptx` minimized as an offline visual fallback.

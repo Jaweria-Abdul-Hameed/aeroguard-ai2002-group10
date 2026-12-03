@@ -15,11 +15,14 @@
 
 ## 1. Pre-Demo Setup & Verification Checklist
 
-Complete this checklist **15 minutes before** entering the examination room:
+> **MANDATORY RUBRIC RULE (Avoids -20% Deduction):** Per `Rubrics_SoftwareCategory.pdf` p. 2, **every group member (all 3 students: Jaweria, Mohsin, and Abdul Rafay) MUST bring their own laptop with AeroGuard set up and running in parallel** (`streamlit run app.py` active on all 3 machines simultaneously). Failure to run in parallel on each member's laptop incurs an automatic **20% deduction**.
+
+Complete this checklist **15 minutes before** entering the examination room on **all 3 laptops**:
 
 | Item | Step / Command | Target State / Expected Output | Checked? |
 |:---:|---|---|:---:|
-| **1. Python Environment** | `.\.venv\Scripts\python.exe --version` | Python 3.10+ within project virtual environment (`.venv`) | [ ] |
+| **0. All 3 Laptops Parallel** | Run steps 1–3 on **all 3 members' laptops** | AeroGuard running live in parallel on Jaweria's, Mohsin's, and Rafay's laptops | [ ] |
+| **1. Python Environment** | `.\.venv\Scripts\python.exe --version` | Python 3.12 within project virtual environment (`.venv`) with `requirements-dev.txt` | [ ] |
 | **2. App Pre-Launch** | `.\.venv\Scripts\python.exe -m streamlit run app.py --server.port 8501` | Server active at `http://localhost:8501`; zero terminal tracebacks | [ ] |
 | **3. Pre-Warming Cache** | Click through Tabs 1, 2, 3 once in the browser | Artifacts loaded into `@st.cache_resource` and `@st.cache_data`; instant tab switching | [ ] |
 | **4. Display & Zoom** | Press `F11` in Chrome/Edge; set browser zoom to **100%** (or **90%** if 1080p display) | Clean widescreen view; sidebar fully visible without horizontal scroll | [ ] |

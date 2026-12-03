@@ -1,5 +1,7 @@
 # AeroGuard: Cost-Aware Engine Maintenance Planner
 
+**Selected Path:** Path A — Software-Based (`AI2002` Artificial Intelligence, FAST-NUCES Fall 2026)
+
 Probabilistic Remaining Useful Life (RUL) prediction and cost-aware maintenance decision support for turbofan engines using a calibrated Quantile 1D-CNN on NASA C-MAPSS telemetry.
 
 ---
@@ -25,7 +27,7 @@ Standard machine learning baselines (e.g., MSE regression or point gradient boos
 
 ## 2. Technical Approach
 
-- **Monotonic Quantile 1D-CNN (Core Architecture):** Temporal convolutional network with 3 Conv1D layers (filters: 32, 64, 32; kernel: 3), batch normalization, dropout ($p=0.10$), adaptive average pooling, and a monotonic dense head. The head parameterizes base quantile $q_{0.05}$ followed by non-negative increments ($\text{Softplus}$) for successive quantiles, mathematically guaranteeing non-crossing quantiles without post-hoc sorting.
+- **Monotonic Quantile 1D-CNN (Core Architecture):** Temporal convolutional network with 3 Conv1D layers (filters: `32, 64, 128`; kernel: `3`; `MaxPool1d(2)` after block 2), batch normalization, dropout (`p=0.20`), adaptive average pooling, `Linear(128 -> 64)`, and a monotonic dense head (`41,447` trainable parameters). The head anchors at median $q_{0.50}$ and expands symmetrically outward (downward to $q_{0.25}, q_{0.10}, q_{0.05}$ and upward to $q_{0.75}, q_{0.90}, q_{0.95}$) using strictly positive `softplus` offsets, mathematically guaranteeing non-crossing quantiles without post-hoc sorting.
 - **Pinball Multi-Loss:** Jointly optimizes pinball check losses $\rho_\tau(u) = u(\tau - \mathbb{I}(u < 0))$ across all 7 quantiles.
 - **Conformalized Quantile Regression (CQR):** Split-conformal calibration on a disjoint calibration engine split computes non-conformity scores $E_i = \max(q_{0.10}(x_i) - y_i, y_i - q_{0.90}(x_i))$ to calibrate empirical 80% intervals and lower decision quantiles.
 - **Tabular Baselines & Explainability:** Evaluates the 1D-CNN against a Training-Mean floor, Ridge regression, and LightGBM (Point and Multi-Quantile) trained on 56 rolling window features. Global and local model behaviors are interpreted via TreeSHAP (LightGBM), channel permutation importance (1D-CNN), and local time-step occlusion.
@@ -53,7 +55,7 @@ Run all commands in **Windows PowerShell** from the repository root:
 ```powershell
 # 1. Clone the repository
 git clone https://github.com/mohsinkhandevs/aeroguard-ai2002-group10.git
-cd "Ai Project"
+cd aeroguard-ai2002-group10
 
 # 2. Create the virtual environment
 python -m venv .venv
@@ -90,7 +92,7 @@ Open [http://localhost:8501](http://localhost:8501) in your browser. The app fea
 ### 5.2 Automated Testing and Code Quality
 Run the complete automated test suite and linter checks:
 ```powershell
-# Run all 266 unit, scenario, and AppTest tests
+# Run all 275 unit, scenario, and AppTest tests
 .\.venv\Scripts\python.exe -m pytest -q
 
 # Run fast PEP 8 and static analysis checks
@@ -211,9 +213,9 @@ The 11 high-resolution application screenshots below (located in `reports/screen
 | Screenshot | Description | File Link |
 |---|---|---|
 | **Fleet Overview** | Real-time risk distribution across 100 engines, risk stratification cards, interactive slider, and CSV export. | [`reports/screenshots/06_fleet_overview.png`](reports/screenshots/06_fleet_overview.png) |
-| **Single-Engine: SAFE TO FLY** | Engine #39 inspection ($RUL > 40$ cycles), showing 80% prediction interval and low failure probability. | [`reports/screenshots/01_inspector_safe.png`](reports/screenshots/01_inspector_safe.png) |
-| **Single-Engine: PLAN SOON** | Engine #16 inspection ($15 < RUL \le 40$ cycles), alerting planners to schedule shop maintenance. | [`reports/screenshots/02_inspector_plan.png`](reports/screenshots/02_inspector_plan.png) |
-| **Single-Engine: PULL NOW** | Engine #34 terminal inspection ($RUL \le 15$ cycles), commanding immediate engine removal. | [`reports/screenshots/03_inspector_pull.png`](reports/screenshots/03_inspector_pull.png) |
+| **Single-Engine: SAFE TO FLY** | Holdout Engine 7 at cycle 1 ($RUL > 40$ cycles), showing calibrated 80% interval and green action badge. | [`reports/screenshots/01_inspector_safe.png`](reports/screenshots/01_inspector_safe.png) |
+| **Single-Engine: PLAN SOON** | Holdout Engine 7 at cycle 178 ($15 < RUL \le 40$ cycles), alerting planners to schedule shop maintenance. | [`reports/screenshots/02_inspector_plan.png`](reports/screenshots/02_inspector_plan.png) |
+| **Single-Engine: PULL NOW** | Holdout Engine 7 at cycle 259 ($RUL \le 15$ cycles), commanding immediate engine removal. | [`reports/screenshots/03_inspector_pull.png`](reports/screenshots/03_inspector_pull.png) |
 | **Cost Slider R=1** | Risk-neutral configuration ($\tau^* = 0.50$), median-based maintenance planning. | [`reports/screenshots/04_slider_R1.png`](reports/screenshots/04_slider_R1.png) |
 | **Cost Slider R=20** | Highly risk-averse configuration ($\tau^* = 0.05$), conservative lower-bound protection. | [`reports/screenshots/05_slider_R20.png`](reports/screenshots/05_slider_R20.png) |
 | **Model Performance** | Benchmark comparison, CQR empirical calibration curves, and error distribution charts. | [`reports/screenshots/07_model_performance.png`](reports/screenshots/07_model_performance.png) |
@@ -234,7 +236,7 @@ AeroGuard/
 │   ├── config.py              # Central source of truth for constants, paths, thresholds
 │   ├── utils.py               # Deterministic seeding, logging, GPU device detection
 │   ├── data.py                # C-MAPSS dataset loaders and column definitions
-│   ├── preprocessing.py       # Robust scaling, min-max normalizers, sliding window generator
+│   ├── preprocessing.py       # Train-only StandardScaler and per-engine sliding window generator
 │   ├── features.py            # 56 tabular rolling features for tree-based baselines
 │   ├── regime.py              # K-Means clustering (k=6) for multi-condition adaptation
 │   ├── datasets.py            # PyTorch Dataset wrappers and tensor batch builders
@@ -283,7 +285,7 @@ AeroGuard/
 │   ├── DECISIONS.md           # Recorded architectural choices and approved amendments
 │   ├── ENVIRONMENT.md         # Hardware specifications and environment configuration
 │   └── TEAM.md                # Team members, student roll numbers, and contribution statements
-└── tests/                     # Automated test suite (266 passing tests)
+└── tests/                     # Automated test suite (275 passing tests across 38 modules)
 ```
 
 ---
@@ -307,6 +309,7 @@ AeroGuard/
 
 - **Institution:** National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad Campus
 - **Course:** `AI2002: Artificial Intelligence` (Fall 2026)
+- **Selected Path:** Path A — Software-Based
 - **Section:** SE-A
 - **Group ID:** Group 10
 - **Instructors:** Dr. Bilal · Ms. Noor ul Ain

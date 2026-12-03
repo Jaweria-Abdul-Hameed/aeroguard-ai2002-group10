@@ -71,7 +71,7 @@ def _render_figure(filename: str, caption: str) -> None:
     """
     fig_path = FIGURES_DIR / filename
     if fig_path.is_file():
-        st.image(str(fig_path), caption=caption, use_container_width=True)
+        st.image(str(fig_path), caption=caption, width="stretch")
     else:
         st.info(
             f"Figure '{filename}' not found. "
@@ -135,7 +135,7 @@ def _render_model_comparison(summary: dict[str, Any] | None) -> None:
 
     if rows:
         df_comp = pd.DataFrame(rows)
-        st.dataframe(df_comp, use_container_width=True, hide_index=True)
+        st.dataframe(df_comp, width="stretch", hide_index=True)
 
     _render_figure(
         "cnn_pred_vs_true_fd001.png",
@@ -189,7 +189,7 @@ def _render_uncertainty_calibration(calib: dict[str, Any] | None) -> None:
 
     if rows:
         df_cal = pd.DataFrame(rows)
-        st.dataframe(df_cal, use_container_width=True, hide_index=True)
+        st.dataframe(df_cal, width="stretch", hide_index=True)
 
     _render_figure(
         "calibration_coverage_fd001.png",
@@ -244,7 +244,7 @@ def _render_decision_quality(decision: dict[str, Any] | None) -> None:
 
     if rows:
         df_dec = pd.DataFrame(rows)
-        st.dataframe(df_dec, use_container_width=True, hide_index=True)
+        st.dataframe(df_dec, width="stretch", hide_index=True)
 
     # Highlight critical miss rate at evaluated cost ratios
     crit_notes = [
@@ -346,7 +346,7 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
         )
         fig_tradeoff.update_yaxes(title_text="Wasted Cycles (cycles/engine)", secondary_y=False)
         fig_tradeoff.update_yaxes(title_text="Failures (count)", secondary_y=True)
-        st.plotly_chart(fig_tradeoff, use_container_width=True)
+        st.plotly_chart(fig_tradeoff, width="stretch")
 
     with col_cost:
         fig_cost = go.Figure()
@@ -391,7 +391,7 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
             margin={"l": 65, "r": 40, "t": 75, "b": 40},
             height=380,
         )
-        st.plotly_chart(fig_cost, use_container_width=True)
+        st.plotly_chart(fig_cost, width="stretch")
 
     # Summary table
     summary_rows: list[dict[str, Any]] = []
@@ -441,7 +441,7 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
 
     if summary_rows:
         df_pol = pd.DataFrame(summary_rows)
-        st.dataframe(df_pol, use_container_width=True, hide_index=True)
+        st.dataframe(df_pol, width="stretch", hide_index=True)
 
 
 def _render_cross_condition(cross_cond: dict[str, Any] | None) -> None:
@@ -487,7 +487,7 @@ def _render_cross_condition(cross_cond: dict[str, Any] | None) -> None:
 
     if rows:
         df_cc = pd.DataFrame(rows)
-        st.dataframe(df_cc, use_container_width=True, hide_index=True)
+        st.dataframe(df_cc, width="stretch", hide_index=True)
 
     _render_figure(
         "cross_condition_comparison.png",
@@ -562,7 +562,7 @@ def _render_explainability(explain: dict[str, Any] | None) -> None:
 
     if rank_rows:
         df_rank = pd.DataFrame(rank_rows)
-        st.dataframe(df_rank, use_container_width=True, hide_index=True)
+        st.dataframe(df_rank, width="stretch", hide_index=True)
 
     _render_figure(
         "importance_comparison_fd001.png",

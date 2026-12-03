@@ -479,7 +479,7 @@ def render(
         hovermode="x",
         margin=dict(l=55, r=40, t=60, b=40),
     )
-    st.plotly_chart(fig_rul, use_container_width=True)
+    st.plotly_chart(fig_rul, width="stretch")
 
     # 4. Sensor Telemetry Trends
     st.subheader("Sensor Telemetry Trends")
@@ -541,7 +541,7 @@ def render(
             hovermode="x",
             margin=dict(l=55, r=40, t=60, b=40),
         )
-        st.plotly_chart(fig_sensors, use_container_width=True)
+        st.plotly_chart(fig_sensors, width="stretch")
     else:
         st.info("No sensors selected. Use the multiselect above to display sensor telemetry.")
 
@@ -586,7 +586,7 @@ def render(
                     }
                 )
             df_shap_table = pd.DataFrame(shap_rows)
-            st.dataframe(df_shap_table, use_container_width=True, hide_index=True)
+            st.dataframe(df_shap_table, width="stretch", hide_index=True)
         else:
             st.caption("No SHAP attributions available.")
 
@@ -626,6 +626,6 @@ def render(
                 margin=dict(l=40, r=40, t=40, b=40),
                 height=380,
             )
-            st.plotly_chart(fig_occ, use_container_width=True)
+            st.plotly_chart(fig_occ, width="stretch")
         else:
             st.caption("No occlusion sensitivities available.")

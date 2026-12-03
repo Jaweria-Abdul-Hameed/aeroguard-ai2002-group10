@@ -426,7 +426,7 @@ def render(
     else:
         fig = _build_fleet_bar_chart(decided_df, R=R)
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
 
     # 3. Styled Fleet Prioritisation Table & Export
     st.markdown("### 📋 Prioritised Maintenance Schedule")
@@ -463,7 +463,7 @@ def render(
     )
     st.dataframe(
         styled_df,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         column_config={
             "Median RUL": st.column_config.NumberColumn(

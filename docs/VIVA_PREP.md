@@ -47,7 +47,7 @@ NASA Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) models a 90,
 
 #### Q04: How did you select the active sensors from the 21 available channels?
 **Model Answer:**  
-In FD001, 7 of the 21 sensors are strictly constant across all operating cycles because sea-level conditions do not vary environmental pressure and temperature. Following standard literature consensus (verified empirically via a variance threshold $\sigma < 0.01$ in `aeroguard/data.py`), we pruned the uninformative sensors: sensor 1 (total temperature at fan inlet $T_2$), sensor 5 ($P_2$), sensor 6 ($P_{15}$), sensor 10 ($P_{30}$ bypass duct pressure), sensor 16 ($R_{hpe}$), sensor 18 (fan guide vane angle), and sensor 19 (burner fuel-air ratio). This yields exactly **14 active sensor features** ($2, 3, 4, 7, 8, 9, 11, 12, 13, 14, 15, 17, 20, 21$).
+In FD001, 7 of the 21 sensors are constant or nearly constant across all operating cycles because sea-level conditions do not vary environmental pressure and temperature. Following standard literature consensus (verified empirically on the `FD001` train split via a variance threshold $\sigma < 0.01$ in `scripts/eda.py` and configured in `aeroguard/config.py`), we pruned the uninformative sensors: sensor 1 (total temperature at fan inlet $T_2$, $\sigma = 0.0$), sensor 5 (pressure at fan inlet $P_2$, $\sigma = 0.0$), sensor 6 (total pressure in bypass duct $P_{15}$, $\sigma = 0.0013$), sensor 10 (engine pressure ratio $\text{epr} = P_{50}/P_2$, $\sigma = 0.0$), sensor 16 (burner fuel-air ratio $\text{farB}$, $\sigma = 0.0$), sensor 18 (demanded fan speed $N_{f,\text{dmd}}$, $\sigma = 0.0$), and sensor 19 (demanded corrected fan speed $PCN_{fR,\text{dmd}}$, $\sigma = 0.0$). This yields exactly **14 active sensor features** ($2, 3, 4, 7, 8, 9, 11, 12, 13, 14, 15, 17, 20, 21$).
 
 ---
 
@@ -70,7 +70,7 @@ Standard Conformal Prediction requires an independent calibration dataset that i
 
 #### Q07: Why is the target RUL capped at 125 cycles instead of using raw linear degradation from cycle 1?
 **Model Answer:**  
-Turbofan degradation follows a two-stage physical process: an extended initial healthy period where sensor readings show only baseline operational noise without observable wear, followed by accelerated exponential mechanical wear once micro-cracking or clearance loss initiates. Fitting an unconstrained linear target from cycle 1 forces the model to predict varying RULs ($250 \to 200 \to 150$) when sensor physics are virtually indistinguishable. Applying piecewise-linear capping at $RUL_{\text{cap}} = 125$ cycles (following Zheng et al., 2017) stabilizes early-life gradients, prevents premature overhaul alerts, and focuses model capacity on the active wear regime.
+Turbofan degradation follows a two-stage physical process: an extended initial healthy period where sensor readings show only baseline operational noise without observable wear, followed by accelerated exponential mechanical wear once micro-cracking or clearance loss initiates. Fitting an unconstrained linear target from cycle 1 forces the model to predict varying RULs ($250 \to 200 \to 150$) when sensor physics are virtually indistinguishable. Applying piecewise-linear capping at $RUL_{\text{cap}} = 125$ cycles (following Heimes, 2008; Li et al., 2018) stabilizes early-life gradients, prevents premature overhaul alerts, and focuses model capacity on the active wear regime.
 
 #### Q08: How does target capping affect model evaluation and late rates?
 **Model Answer:**  
@@ -82,7 +82,7 @@ Capping standardizes the operational horizon: true labels are $y = \min(\text{ra
 
 #### Q09: What is the window length, and what is the exact tensor shape fed into the 1D-CNN?
 **Model Answer:**  
-We construct rolling temporal windows of length $W = 30$ consecutive flight cycles across the $F = 14$ informative sensor features. For each engine, window $t$ contains telemetry from cycle $t - 29$ through cycle $t$, labeled with the RUL at cycle $t$. The resulting batch tensor has shape $(B, 30, 14)$ where $B$ is batch size ($128$ during training, up to $1,024$ at inference). Inside the 1D-CNN, PyTorch `nn.Conv1d` expects channel-first format, so `QuantileCNN.forward()` transposes the input to $(B, 14, 30)$ before applying temporal convolutions along the time dimension.
+We construct rolling temporal windows of length $W = 30$ consecutive flight cycles across the $F = 14$ informative sensor features. For each engine, window $t$ contains telemetry from cycle $t - 29$ through cycle $t$, labeled with the RUL at cycle $t$. The resulting batch tensor has shape $(B, 30, 14)$ where $B$ is batch size ($256$ during training, up to $1,024$ at inference). Inside the 1D-CNN, PyTorch `nn.Conv1d` expects channel-first format, so `_Backbone.forward()` transposes the input to $(B, 14, 30)$ before applying temporal convolutions along the time dimension.
 
 #### Q10: How do you handle early-life engine sequences with fewer than 30 observed cycles?
 **Model Answer:**  
@@ -94,29 +94,29 @@ When an operator uploads telemetry for an engine with fewer than 30 cycles (e.g.
 
 #### Q11: Explain the architectural design of your Quantile 1D-CNN and why you preferred 1D-CNN over LSTMs or Transformers.
 **Model Answer:**  
-Our `QuantileCNN` consists of three 1D convolutional blocks:
-- ConvBlock 1: Conv1D ($14 \to 32$ filters, kernel size 5, padding 2), BatchNorm1d, ReLU, Dropout ($p=0.1$).
-- ConvBlock 2: Conv1D ($32 \to 64$ filters, kernel size 3, padding 1), BatchNorm1d, ReLU, Dropout ($p=0.1$).
-- ConvBlock 3: Conv1D ($64 \to 128$ filters, kernel size 3, padding 1), BatchNorm1d, ReLU, Dropout ($p=0.2$).
-- Global Aggregation: `nn.AdaptiveAvgPool1d(1)` collapsing temporal dimension $30 \to 1$.
-- Fully Connected Head: Linear ($128 \to 64$), ReLU, Dropout ($p=0.2$), followed by a 7-dimensional output projection.
+Our `QuantileCNN` (`aeroguard/models/cnn.py`) uses a shared `_Backbone` (`40,992` parameters) followed by a monotonic 7-quantile head (`455` parameters), totaling exactly **41,447 trainable parameters**:
+- ConvBlock 1: `Conv1d(14 -> 32, kernel_size=3, padding=1)`, `BatchNorm1d(32)`, `ReLU`, `Dropout(p=0.2)`.
+- ConvBlock 2: `Conv1d(32 -> 64, kernel_size=3, padding=1)`, `BatchNorm1d(64)`, `ReLU`, `MaxPool1d(kernel_size=2)` (halving temporal length $30 \to 15$).
+- ConvBlock 3: `Conv1d(64 -> 128, kernel_size=3, padding=0)`, `BatchNorm1d(128)`, `ReLU` (length $15 \to 13$).
+- Global Aggregation: `nn.AdaptiveAvgPool1d(1)` + `Flatten()` collapsing the temporal dimension to $128$.
+- Fully Connected Head: `Linear(128 -> 64)`, `ReLU`, `Dropout(p=0.2)`, followed by `Linear(64 -> 7)` decoded via median-anchored positive `softplus` offsets.
 
 We chose 1D-CNN over recurrent models (LSTM/GRU) and Transformers because:
 1. 1D convolutions extract local temporal wear rates and high-frequency sensor slopes with $O(W)$ linear complexity.
 2. Training is fully parallelized across temporal windows without recurrence bottlenecks.
-3. Total parameters are lightweight ($\approx 64\text{k}$ parameters), eliminating overfitting on small engine fleets while guaranteeing sub-second CPU inference ($< 0.6\text{ s}$) in the interactive dashboard.
+3. Total parameters are lightweight (**41,447 parameters**), preventing overfitting on small engine fleets while guaranteeing sub-second CPU inference ($< 0.6\text{ s}$) in the interactive dashboard.
 
 #### Q12: Walk through the tensor transformations from raw input to final output.
 **Model Answer:**  
 1. **Input:** Float32 tensor $X \in \mathbb{R}^{B \times 30 \times 14}$.
-2. **Transpose:** Permute dimensions to $X^T \in \mathbb{R}^{B \times 14 \times 30}$ for Conv1d.
-3. **Feature Extraction:**
-   - ConvBlock 1: $\mathbb{R}^{B \times 14 \times 30} \to \mathbb{R}^{B \times 32 \times 30}$.
-   - ConvBlock 2: $\mathbb{R}^{B \times 32 \times 30} \to \mathbb{R}^{B \times 64 \times 30}$.
-   - ConvBlock 3: $\mathbb{R}^{B \times 64 \times 30} \to \mathbb{R}^{B \times 128 \times 30}$.
-4. **Pooling:** `AdaptiveAvgPool1d(1)` yields $\mathbb{R}^{B \times 128 \times 1}$, squeezed to $\mathbb{R}^{B \times 128}$.
-5. **Dense Projection:** Linear + ReLU produces representation $h \in \mathbb{R}^{B \times 64}$.
-6. **Head Output:** Output layer projects $h \to \mathbb{R}^{B \times 7}$, decoded via monotonic Softplus offsets to guaranteed sorted quantiles $\in [0, 1]$ (scaled units), multiplied by $RUL_{\text{cap}} = 125$ to return cycle units.
+2. **Transpose:** Permute dimensions to $X^T \in \mathbb{R}^{B \times 14 \times 30}$ for `Conv1d`.
+3. **Feature Extraction (`_Backbone`):**
+   - ConvBlock 1: $\mathbb{R}^{B \times 14 \times 30} \to \mathbb{R}^{B \times 32 \times 30}$ (`k=3, p=1, Dropout(0.2)`).
+   - ConvBlock 2 + `MaxPool1d(2)`: $\mathbb{R}^{B \times 32 \times 30} \to \mathbb{R}^{B \times 64 \times 15}$ (`k=3, p=1`).
+   - ConvBlock 3: $\mathbb{R}^{B \times 64 \times 15} \to \mathbb{R}^{B \times 128 \times 13}$ (`k=3, p=0`).
+4. **Pooling:** `AdaptiveAvgPool1d(1)` + `Flatten()` yields $\mathbb{R}^{B \times 128}$.
+5. **Dense Projection:** `Linear(128 -> 64)` + `ReLU` + `Dropout(0.2)` produces representation $h \in \mathbb{R}^{B \times 64}$.
+6. **Head Output:** `Linear(64 -> 7)` projects $h \to \mathbb{R}^{B \times 7}$, decoded via monotonic `F.softplus` offsets around the median into guaranteed non-decreasing quantiles in scaled units ($y / 125$), then multiplied by $RUL_{\text{cap}} = 125$ in `predict_quantiles()` to return cycle units.
 
 ---
 
@@ -142,7 +142,7 @@ Joint optimization forces the shared convolutional backbone to learn representat
 
 #### Q15: What is quantile crossing, why is it fatal for downstream decisions, and how do you prevent it?
 **Model Answer:**  
-Quantile crossing occurs when independent neural network output heads predict non-monotonic values, such as $\hat{q}_{10}(x) > \hat{q}_{50}(x)$. In maintenance planning, crossing is fatal: it would imply that a pessimistic risk-averse RUL estimate is larger than the median estimate, producing negative interval widths $[lo, hi]$ where $lo > hi$ and corrupting the cost optimization curve. We prevent quantile crossing mathematically by parameterizing the output head as a **median anchor with non-negative Softplus offsets** (Cannon, 2011), guaranteeing:
+Quantile crossing occurs when independent neural network output heads predict non-monotonic values, such as $\hat{q}_{10}(x) > \hat{q}_{50}(x)$. In maintenance planning, crossing is fatal: it would imply that a pessimistic risk-averse RUL estimate is larger than the median estimate, producing negative interval widths $[lo, hi]$ where $lo > hi$ and corrupting the cost optimization curve. We prevent quantile crossing mathematically by parameterizing the output head as a **median anchor with non-negative Softplus offsets**, guaranteeing:
 $$q_{05} \le q_{10} \le q_{25} \le q_{50} \le q_{75} \le q_{90} \le q_{95} \quad \forall x$$
 
 #### Q16: Walk through the exact equations of the monotonic Softplus head.
@@ -165,7 +165,7 @@ Because $\text{softplus}(\delta) > 0$ strictly for all real $\delta$, quantile o
 
 #### Q17: What is Conformalized Quantile Regression (CQR), and why is raw pinball loss coverage insufficient?
 **Model Answer:**  
-Raw quantile regression only minimizes average pinball empirical risk; in finite samples or under model misspecification, the empirical test coverage of $[\hat{q}_{10}, \hat{q}_{90}]$ typically falls short of the nominal $80\%$ target (in our tests, uncalibrated LightGBM achieved only $73.0\%$ test coverage). Conformalized Quantile Regression (Romano, Sesia, & Candès, 2019) calibrates intervals on a held-out split. For each calibration engine sample $i = 1, \dots, n$, we compute the non-conformity score:
+Raw quantile regression only minimizes average pinball empirical risk; in finite samples or under model misspecification, the empirical test coverage of $[\hat{q}_{10}, \hat{q}_{90}]$ typically falls short of the nominal $80\%$ target (in our tests, uncalibrated LightGBM achieved only $73.0\%$ test coverage). Conformalized Quantile Regression (Romano, Patterson, & Candès, 2019) calibrates intervals on a held-out split. For each calibration engine sample $i = 1, \dots, n$, we compute the non-conformity score:
 $$E_i = \max(\hat{q}_{10}(x_i) - y_i, \, y_i - \hat{q}_{90}(x_i))$$
 $E_i > 0$ indicates the true label fell outside the predicted band, while $E_i \le 0$ indicates coverage. We then compute the conformal adjustment $s$ as the empirical $(1 - \alpha)(1 + 1/n)$-quantile of $\{E_i\}_{i=1}^n$. The calibrated interval is:
 $$I(x) = [\max(0, \hat{q}_{10}(x) - s), \, \hat{q}_{90}(x) + s]$$
@@ -175,7 +175,7 @@ Under exchangeability, this guarantees coverage $P(y \in I(x)) \ge 1 - \alpha = 
 **Model Answer:**  
 On the official FD001 test set ($N=100$ engines at final cycle):
 - **Raw 1D-CNN intervals:** Empirical coverage was $82.0\%$ with a mean width of $46.00$ cycles.
-- **Calibrated CQR intervals:** With calibration parameter $s = 1.60$ cycles computed on the held-out calibration split ($n=3,064$ windows), test coverage rose to **$86.0\%$** (safely beating the $80\%$ nominal target), with a well-controlled mean interval width of **$49.21$ cycles**.
+- **Calibrated CQR intervals:** With calibration parameter $s = 1.8597$ ($\approx 1.86$) cycles computed on the held-out calibration split ($n=3,064$ windows), test coverage rose to **$86.0\%$** (safely beating the $80\%$ nominal target), with a well-controlled mean interval width of **$49.21$ cycles**.
 - For LightGBM quantile regression, CQR increased coverage from $73.0\%$ to **$86.0\%$** (width $34.71$ cycles).
 
 ---
@@ -245,14 +245,14 @@ The 1D-CNN achieves a **$58.7\%$ reduction in RMSE** and a **$98.5\%$ reduction 
 #### Q25: What baselines did you implement, and what role does each play in the evaluation ladder?
 **Model Answer:**  
 We implemented a 4-tier model ladder to rigorously contextualize performance:
-1. **M0 — Mean Baseline (`MeanPredictor`):** Predicts the training set target mean ($108.35$ cycles). Establishes the dummy ceiling; any functional model must beat this.
-2. **M1 — Ridge Regression (`sklearn.linear_model.Ridge`):** Linear baseline with $L_2$ regularization ($\alpha=0.1$) on 56 rolling summary features. Verifies that linear relationships explain a significant fraction of variance ($R^2 \approx 0.83$).
-3. **M2 — LightGBM Regressor (`lightgbm.LGBMRegressor`):** Non-linear gradient boosted decision tree on 56 window features. Represents the industry gold standard for tabular regression.
-4. **M3 — Quantile 1D-CNN (`aeroguard.models.cnn.QuantileCNN`):** Deep temporal model processing raw 30-cycle sensor trajectories directly with calibrated uncertainty.
+1. **M0 — Mean Baseline (`MeanBaseline`):** Predicts the training-split capped target mean. Establishes the naive constant floor; any functional model must beat this (`41.91` RMSE).
+2. **M1 — Ridge Regression (`sklearn.linear_model.Ridge`):** Linear baseline with $L_2$ regularization ($\alpha=0.1$) on 56 rolling summary features. Verifies that linear drift explains substantial variance (`16.20` RMSE).
+3. **M2 — LightGBM Regressor (`lightgbm.Booster` via `aeroguard/models/lgbm.py`):** Non-linear gradient boosted decision tree on 56 window features (plus quantile benchmark `M2q`). Represents the tabular regression benchmark.
+4. **M3 — Quantile 1D-CNN (`aeroguard.models.cnn.QuantileCNN`):** Deep temporal model processing raw 30-cycle sensor trajectories directly with calibrated uncertainty (benchmarked against MSE ablation `PointCNN`, `M3m`).
 
 #### Q26: How was Ridge regression tuned and evaluated?
 **Model Answer:**  
-In `aeroguard/models/baselines.py`, Ridge was trained on the 56 window features extracted from the 70 training engines. We evaluated $\alpha \in \{0.01, 0.1, 1.0, 10.0, 100.0\}$ using cross-validation on the validation split. Optimal performance occurred at $\alpha = 0.1$, yielding a validation RMSE of $16.05$ and test RMSE of $16.20$.
+In `aeroguard/models/baselines.py`, Ridge was trained on the 56 window features extracted from the 70 training engines. We evaluated $\alpha \in \{0.1, 1.0, 10.0, 100.0\}$ on the held-out validation split (`val` RMSE). Optimal performance occurred at $\alpha = 0.1$, yielding a validation RMSE of $16.05$ and test RMSE of $16.20$.
 
 ---
 
@@ -260,7 +260,7 @@ In `aeroguard/models/baselines.py`, Ridge was trained on the 56 window features 
 
 #### Q27: LightGBM achieves lower test RMSE than the 1D-CNN (13.30 vs 17.32). Why did this happen?
 **Model Answer:**  
-LightGBM operates on **56 handcrafted summary features** (rolling mean, standard deviation, slope, and minimum across 14 sensors over the 30-cycle window) extracted in `aeroguard/features.py`. Tree-based gradient boosting excels on dense tabular summary statistics with low sample sizes (70 training engines). In contrast, the 1D-CNN learns temporal filters from raw scaled sequences without explicit feature engineering. Furthermore, the 1D-CNN optimizes a multi-quantile pinball loss across 7 heads simultaneously, balancing quantile coverage across the entire distribution rather than solely minimizing squared residuals ($L_2$) at the median.
+LightGBM operates on **56 handcrafted summary features** (`mean`, population `std`, OLS `slope`, and `last` value across 14 sensors over the 30-cycle window) extracted in `aeroguard/features.py`. Tree-based gradient boosting excels on dense tabular summary statistics with low sample sizes (70 training engines). In contrast, the 1D-CNN learns temporal filters from raw scaled sequences without explicit feature engineering. Furthermore, the 1D-CNN optimizes a multi-quantile pinball loss across 7 heads simultaneously, balancing quantile coverage across the entire distribution rather than solely minimizing squared residuals ($L_2$) at the median.
 
 #### Q28: If LightGBM has lower RMSE, why is the 1D-CNN the core recommended model for AeroGuard?
 **Model Answer:**  
@@ -275,7 +275,7 @@ Three critical operational advantages favor the 1D-CNN:
 
 #### Q29: What happens when an FD001-trained model is applied zero-shot to multi-condition FD002/FD004 telemetry?
 **Model Answer:**  
-Zero-shot transfer fails catastrophically. When the FD001-trained 1D-CNN is evaluated on FD002 test engines, test RMSE explodes from $17.32$ to **$47.41$ cycles**, MAE increases from $14.06$ to $38.55$, and the NASA score balloons to **$319,150.8$**! On FD004, RMSE reaches $38.66$ and NASA score reaches $907,308.6$.
+Zero-shot transfer fails catastrophically. When the FD001-trained 1D-CNN is evaluated on multi-regime FD002 test engines, test RMSE collapses from $17.32$ to **$7,563.06$ cycles** (MAE $7,475.87$, $0.0\%$ coverage, infinite NASA score) because standardized `sensor_11` shifts from mean $-0.05$ to $-17.01$ (excursions to $-42.62$); zero-shot LightGBM degrades to $48.57$ RMSE ($435,346.9$ NASA score) on FD002 and $47.41$ RMSE ($319,150.8$ NASA score) on FD004. On FD004, zero-shot 1D-CNN collapses to **$7,548.37$ RMSE** ($0.0\%$ coverage).
 
 #### Q30: Why do flight condition changes completely break single-condition models?
 **Model Answer:**  
@@ -296,7 +296,7 @@ This regime-aware normalization strips away flight-condition baseline variance, 
 
 #### Q32: What cluster quality did K-Means achieve, and how did regime-aware normalization impact test performance?
 **Model Answer:**  
-K-Means achieved an exceptional **Silhouette score of $0.9971$** across $20,000$ sampled training rows, indicating nearly perfect cluster separation matching the 6 simulated flight regimes. When the 1D-CNN was trained on regime-normalized FD002 data, test RMSE dropped from the zero-shot crash of $47.41$ down to **$16.96$ cycles**—recovering performance fully competitive with the single-condition model ($17.32$), while achieving $89.6\%$ conformal coverage.
+K-Means achieved an exceptional **Silhouette score of $0.9971$** across training rows, indicating nearly perfect cluster separation matching the 6 simulated flight regimes. When the 1D-CNN was trained on regime-normalized FD002 data, test RMSE dropped from the zero-shot collapse of $7,563.06$ down to **$16.96$ cycles**—recovering performance fully competitive with the single-condition model ($17.32$), while achieving $89.6\%$ conformal coverage (and recovering FD004 from $7,548.37$ down to $38.66$ RMSE, with the residual gap reflecting the unseen second fault mode).
 
 ---
 
@@ -305,15 +305,15 @@ K-Means achieved an exceptional **Silhouette score of $0.9971$** across $20,000$
 #### Q33: How do you explain predictions from LightGBM vs. the 1D-CNN, and do they agree on feature importance?
 **Model Answer:**  
 We implemented two complementary explanation paradigms in `aeroguard/explain.py`:
-1. **LightGBM:** Exact Tree SHAP (Lundberg et al., 2020), computing Shapley values across the 56 window features and aggregating absolute attributions by sensor.
-2. **1D-CNN:** Global Permutation Feature Importance (shuffling each sensor across temporal windows and measuring pinball loss increase) plus local Channel Occlusion sensitivity.
+1. **LightGBM:** Exact Tree SHAP (Lundberg & Lee, 2017), computing Shapley values across the 56 window features and aggregating mean absolute attributions by sensor.
+2. **1D-CNN:** Global Permutation Feature Importance (shuffling each sensor channel across $2,000$ validation windows over 3 repeats and measuring RMSE increase in cycles) plus local Channel Occlusion sensitivity.
 
-Both models strongly agree that **Sensor 4 (LPT outlet temperature $T_{24}$)** is the #1 primary degradation indicator (SHAP attribution $7.48$, CNN permutation importance $6.95$). LightGBM also ranks Sensor 11 ($T_{48}$ HPC outlet temp) as #2, while CNN highlights Sensor 14 (core speed $N_c$) and Sensor 17 ($T_{30}$).
+Both models strongly agree that **Sensor 4 (LPT outlet temperature $T_{50}$)** is the #1 primary degradation indicator (LightGBM mean $|$SHAP$|$ $7.48$ cycles, CNN permutation RMSE gain $6.95$ cycles). LightGBM ranks Sensor 11 (`Ps30`, static pressure at HPC outlet, $7.08$) as #2, while CNN highlights Sensor 14 (`NRc`, corrected core speed, $4.39$) and Sensor 17 (`htBleed`, bleed enthalpy, $4.28$).
 
 #### Q34: What does the low Spearman rank correlation ($\rho = 0.0901$) tell us about how trees vs. neural networks process sensor signals?
 **Model Answer:**  
 The overall Spearman rank correlation between LightGBM and 1D-CNN sensor rankings across all 14 channels is low ($\rho = 0.0901, p = 0.759$). This is an important scientific finding, not a defect:
-- LightGBM relies heavily on static statistical aggregates (e.g., rolling minimum and mean of Sensor 11 and Sensor 3).
+- LightGBM relies heavily on static statistical aggregates (e.g., rolling mean, std, slope, and last value of Sensor 11 and Sensor 3).
 - The 1D-CNN convolutional filters learn dynamic temporal cross-channel correlations and phase shifts (e.g., how the rate of change in Sensor 14 correlates with Sensor 21 over time).
 They reach similar predictive accuracy through fundamentally different internal representations, confirming that combining both models provides diverse diagnostic perspectives.
 
@@ -342,7 +342,7 @@ When a user moves the risk slider $R$ or scrubs the flight cycle slider, the app
 
 #### Q37: Describe your automated test suite and code quality enforcement.
 **Model Answer:**  
-Our testing suite in `tests/` contains **253 automated pytest test cases** covering every module:
+Our testing suite in `tests/` contains **275 automated pytest test cases** across 38 test modules covering every component:
 - **Unit & Invariant Tests:** Verify mathematical bounds (e.g., strictly monotonic quantiles $q_{05} \le \dots \le q_{95}$, non-negative RUL clipping, non-empty CQR intervals $lo \le hi$).
 - **Data & Preprocessing Tests:** Verify train-only scaler fitting, zero NaN generation, correct sliding window shapes $(N, 30, 14)$, and replicate padding.
 - **Scenario Tests (`test_scenarios.py`):** End-to-end verification of healthy early-life engines (`SAFE TO FLY`), terminal engines (`PULL NOW`), and malformed CSV error handling.
@@ -430,10 +430,10 @@ When examiners ask you to open the codebase, navigate to these exact modules, fu
 ### 5. `aeroguard/regime.py`
 - **What it does:** Implements unsupervised K-Means operating regime clustering ($k=6$) on flight settings and performs per-regime sensor normalization for FD002 and FD004.
 - **Key function / symbol to show:** `fit_regime_model(df_train)` and `apply_regime_scalers(df, scalers, features)`.
-- **Viva talking point:** Show the 6 cluster centroids and highlight how per-regime scaling eliminates domain shift, rescuing test RMSE from $47.41$ to $16.96$.
+- **Viva talking point:** Show the 6 cluster centroids and highlight how per-regime scaling eliminates domain shift, rescuing FD002 1D-CNN test RMSE from $7,563.06$ (zero-shot collapse) down to $16.96$.
 
 ### 6. `aeroguard/features.py`
-- **What it does:** Extracts 56 summary tabular features (rolling mean, standard deviation, minimum, maximum, and linear slope across 14 sensors) from 30-cycle temporal windows.
+- **What it does:** Extracts 56 summary tabular features (`mean`, population `std`, OLS linear `slope`, and `last` value across 14 sensors) from 30-cycle temporal windows.
 - **Key function / symbol to show:** `window_features(X, feature_names)`.
 - **Viva talking point:** Explain how linear regression slope over the 30-cycle window captures sensor degradation rates, powering the high performance of the LightGBM baseline.
 

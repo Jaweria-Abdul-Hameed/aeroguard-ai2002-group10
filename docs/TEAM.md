@@ -6,6 +6,7 @@
 | Field | Value |
 |---|---|
 | Project | AeroGuard: Cost-Aware Engine Maintenance Planner |
+| Selected Path | Path A: Software-Based |
 | Course | AI2002 Artificial Intelligence, Fall 2026 |
 | University | National University of Computer and Emerging Sciences (FAST-NUCES), Islamabad Campus |
 | Group ID | 10 |

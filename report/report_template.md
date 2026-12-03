@@ -1,6 +1,7 @@
 # {{team:Project}}
 
 **Course:** {{team:Course}}  
+**Selected Path:** {{team:Selected Path}}  
 **Institution:** {{team:University}}  
 **Group:** Group {{team:Group ID}} (Section {{team:Section}})  
 **Instructors:** {{team:Instructor}}  
@@ -39,7 +40,7 @@ Without calibrated uncertainty bounds, planners cannot tune this trade-off. Inde
 
 ## 1.3 AeroGuard Problem Statement
 
-**AeroGuard** reframes turbofan prognostics from deterministic point regression to **calibrated, cost-aware sequential decision support**. From sliding 30-cycle windows of 14 informative sensors (plus three operating settings in multi-condition fleets), the system solves three coupled tasks:
+**AeroGuard** follows **Path A: Software-Based** (a pure software AI/ML application with an interactive Streamlit interface and zero Path B hardware components) and reframes turbofan prognostics from deterministic point regression to **calibrated, cost-aware sequential decision support**. From sliding 30-cycle windows of 14 informative sensors (plus three operating settings in multi-condition fleets), the system solves three coupled tasks:
 
 1. **Probabilistic Sequence Regression:** Predict seven strictly monotonic RUL quantiles ($\tau \in \{0.05, 0.10, 0.25, 0.50, 0.75, 0.90, 0.95\}$) using a Monotonic Quantile 1D-CNN trained under pinball loss.
 2. **Conformal Uncertainty Calibration:** Apply split Conformalized Quantile Regression (CQR) [7] on held-out calibration engines to obtain distribution-free calibrated 80% intervals and lower decision quantiles.
@@ -399,7 +400,7 @@ Because Streamlit reruns top-to-bottom per widget event, `@st.cache_resource` ca
 
 ## 10.1 Software Stack and Dependency Pinning
 
-Runtime dependencies are strictly pinned in `requirements.txt` (**Table 6**) alongside `packages.txt` (`libgomp1` OpenMP system library required by LightGBM on Linux/Streamlit Cloud). Local GPU development and verification run on Windows 11 x64 (`Python 3.14.6`) using PyTorch CUDA wheels (`torch==2.11.0+cu128` on an NVIDIA GeForce RTX 5060 Laptop GPU, `8151 MiB` VRAM, driver `592.01`, compute capability `sm_120`), whereas `requirements.txt` indexes CPU PyTorch wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`) so Streamlit Cloud and test environments deploy identically without GPU hardware.
+Runtime dependencies are strictly pinned in `requirements.txt` (**Table 6**) alongside `packages.txt` (`libgomp1` OpenMP system library required by LightGBM on Linux/Streamlit Cloud). The verified runtime and cloud-deployment target is **Python 3.12** using CPU PyTorch wheels (`--extra-index-url https://download.pytorch.org/whl/cpu`, `torch==2.11.0+cpu`), while local GPU training runs on Windows 11 x64 using PyTorch CUDA wheels (`torch==2.11.0+cu128` on an NVIDIA GeForce RTX 5060 Laptop GPU, `8151 MiB` VRAM, driver `592.01`, compute capability `sm_120`) so Streamlit Cloud and test environments execute identically without GPU hardware.
 
 | Package | Pinned Version | Role in AeroGuard Pipeline |
 |---|---|---|
@@ -456,7 +457,7 @@ Run environment check, full 17-step pipeline reproduction, test/lint gates, and 
 
 ## 11.1 Test Architecture, Coverage, and Quality Gates
 
-AeroGuard implements an automated test suite of 32 modules and 232 test cases in `tests/` (`232 passed in 67.32s`), verifying constants, ingestion, preprocessing, 56 engineered features, baseline and deep models, CQR calibration, decision policies, operating regimes, cross-condition transfer, explainability, and online inference parity ($< 0.01$ cycles offline divergence across 100 test engines in $< 3.0$ seconds).
+AeroGuard implements an automated test suite of 38 modules and 275 test cases in `tests/` (including core unit/integration suites covering 232 cases in `docs/TEST_EVIDENCE.md` plus report, slide, PDF export, submission ZIP, and demo dry-run suites), verifying constants, ingestion, preprocessing, 56 engineered features, baseline and deep models, CQR calibration, decision policies, operating regimes, cross-condition transfer, explainability, and online inference parity ($< 0.01$ cycles offline divergence across 100 test engines in $< 3.0$ seconds).
 
 Core package coverage (`aeroguard/` excluding UI) reaches **89.02%** (4,971 statements, 546 missed; $\ge 70\%$ threshold met); UI modules (`aeroguard/ui/`) achieve 88.82% (787 statements); overall coverage is 88.99% across 5,758 statements (`pytest-cov`). `ruff check .` reports zero lint violations, and all 79 files pass formatting verification (`ruff format --check .`).
 
@@ -665,6 +666,7 @@ Key directions include physics-informed neural networks (PINNs), high-frequency 
 
 | Course Requirement | Where Satisfied | Evidence |
 |---|---|---|
+| 0. Selected Path (Path A: Software-Based) | Pure software AI/ML app with Streamlit UI (no Path B hardware) | Title Page, Section 1.3; `docs/TEAM.md` |
 | 1. Core ML/NN dependency | Quantile 1D-CNN, LightGBM, Ridge, K-Means | Section 8; `aeroguard/models/` |
 | 2. Use case justification | Asymmetric costs in commercial turbofan maintenance | Section 2; `docs/SPEC.md` §1 |
 | 3. Dataset documented | C-MAPSS 4 subsets, 21 sensors, 14 features, capped RUL | Section 6; `docs/DATASET.md` |
@@ -714,5 +716,5 @@ To reproduce all results, execute automated test suites, and launch the interact
 # Appendix D: Statement on Tools and AI Coding Assistance
 
 In accordance with academic integrity guidelines, the team discloses the following tools utilized:
-1. **Software Libraries:** Python 3.11 with PyTorch (`2.11.0+cu128`/CPU), LightGBM (`4.7.0`), scikit-learn (`1.9.1`), SHAP (`0.54.1`), pandas (`3.1.1`), matplotlib (`3.11.2`), Streamlit (`1.67.0`), pytest (`9.2.0`), and ruff (`0.17.4`).
+1. **Software Libraries:** Python 3.12 with PyTorch (`2.11.0+cpu`/`+cu128`), LightGBM (`4.7.0`), scikit-learn (`1.9.1`), SHAP (`0.54.1`), pandas (`3.1.1`), matplotlib (`3.11.2`), Streamlit (`1.67.0`), pytest (`9.2.0`), and ruff (`0.17.4`).
 2. **AI Assistance:** LLM assistants served under supervision as pair programmers for boilerplate and automation. Formulations ($\tau^*(R) = 1/(1+R)$, CQR), architectures, and evaluations were designed and verified by the authors (`AI_Project_Statement.md`, `docs/SPEC.md`).

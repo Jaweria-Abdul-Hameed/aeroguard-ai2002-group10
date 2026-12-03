@@ -502,7 +502,10 @@ def build_slide_01_title(
     p_sub.space_after = Pt(14)
 
     p_meta = tf.add_paragraph()
-    p_meta.text = "Group 10 · Section SE-A     |     Instructors: Dr. Bilal & Ms. Noor ul Ain"
+    p_meta.text = (
+        "Group 10 · Section SE-A · Path A: Software-Based     |     "
+        "Instructors: Dr. Bilal & Ms. Noor ul Ain"
+    )
     p_meta.font.name = "Arial"
     p_meta.font.size = Pt(11.5)
     p_meta.font.color.rgb = RGBColor(203, 213, 225)
@@ -934,9 +937,9 @@ def build_slide_09_cnn_architecture(prs: Presentation, p: TeamMember) -> None:
     bullets = [
         "Input: Tensor of shape (Batch, 30 cycles, 14 sensors).",
         "Backbone: 3 Conv1D layers (32, 64, 128 filters; kernel size 3).",
-        "Regularization: BatchNorm, ReLU, and Dropout (p=0.20) per block.",
-        "Aggregation: Global Average Pooling collapses sequence dimension.",
-        "Quantile Head: Dense layer projecting to 7 quantiles.",
+        "Regularization: BatchNorm, ReLU, MaxPool1d, and Dropout (p=0.20).",
+        "Aggregation: Global Average Pooling + Linear(128->64) (41,447 params).",
+        "Quantile Head: Median-anchored softplus offsets for 7 quantiles.",
         "Pinball Loss: Multi-quantile pinball loss trains all percentiles.",
     ]
     add_bullets_card(slide, bullets, Inches(0.8), Inches(1.35), Inches(5.9), Inches(5.45))
@@ -957,10 +960,11 @@ def build_slide_09_cnn_architecture(prs: Presentation, p: TeamMember) -> None:
         "1D-CNNs capture multi-channel temporal interactions with exceptional "
         "computational efficiency. "
         "The network ingests a 30 by 14 tensor and processes it through three "
-        "convolutional blocks with 32, 64, and 128 channels. "
-        "Each block incorporates batch normalization, ReLU activation, and 20% dropout. "
+        "convolutional blocks with 32, 64, and 128 channels, batch normalization, ReLU, "
+        "MaxPool1d after block two, and 20% dropout after block one and the 64-unit dense layer. "
         "Global average pooling aggregates temporal dynamics into a 128-dimensional latent "
-        "vector, which maps to seven quantiles. "
+        "vector (41,447 total parameters), which feeds a median-anchored softplus monotonic head "
+        "guaranteeing seven non-crossing quantiles. "
         "The network is trained with multi-quantile pinball loss, penalizing positive and "
         "negative residuals asymmetrically."
     )
@@ -1083,7 +1087,7 @@ def build_slide_12_implementation_app(prs: Presentation, p: TeamMember) -> None:
     create_footer(slide, p.name, 12)
 
     bullets = [
-        "Package: Flat aeroguard/ package with 46 modular components.",
+        "Package: Flat aeroguard/ package with 38 Python files.",
         "Separation: Decoupled data, models, calibration, and UI logic.",
         "Streamlit App: Multi-tab interface for operations centers.",
         "Inspector: Single-engine degradation curve and interval bands.",
@@ -1104,7 +1108,7 @@ def build_slide_12_implementation_app(prs: Presentation, p: TeamMember) -> None:
     script = (
         "I am Abdul Rafay Jamil, presenting implementation, testing, and our interactive "
         "deployment. "
-        "AeroGuard is built as a production-grade Python package with 46 modules and full "
+        "AeroGuard is built as a production-grade Python package with 38 files and full "
         "type annotations. "
         "We enforce strict separation of concerns: data ingestion, neural modeling, "
         "conformal calibration, and UI logic are fully decoupled. "
@@ -1130,7 +1134,7 @@ def build_slide_13_testing_evidence(prs: Presentation, p: TeamMember) -> None:
     create_footer(slide, p.name, 13)
 
     bullets = [
-        "Test Suite: 245 automated tests pass in <60s via pytest.",
+        "Test Suite: 275 automated tests pass cleanly via pytest.",
         "Invariants: Verifies non-negative RUL and quantile monotonicity.",
         "Zero Leakage: Automated checks confirm train-only scaler fitting.",
         "Code Quality: 100% PEP 8 compliance via Ruff (zero warnings).",
@@ -1150,7 +1154,7 @@ def build_slide_13_testing_evidence(prs: Presentation, p: TeamMember) -> None:
 
     script = (
         "In mission-critical aviation systems, software reliability cannot be an afterthought. "
-        "AeroGuard is verified by 245 automated tests with zero failures. "
+        "AeroGuard is verified by 275 automated tests with zero failures. "
         "Our tests assert physical and mathematical invariants: non-negative RUL, interval "
         "monotonicity, "
         "strict temporal window lengths, and zero-leakage split partitioning. "
