@@ -272,6 +272,21 @@ On the **`Official test fleet`** ($N = 100$ engines at final observed cycles), m
 
 ---
 
+## 6a. Additional Features
+
+| Where | Feature | What to show |
+|---|---|---|
+| Engine Inspector | "Why this recommendation" panel and position bar | How the cost ratio turns a range into an action. |
+| Engine Inspector | Enter readings (single prediction) | Load an example engine, type its latest 14 sensor readings, press Predict: both models' results, a comparison chart and the drivers of each. |
+| Engine Inspector | Second opinion: LightGBM | CNN and LightGBM side by side, plus a LightGBM line on the trend chart. The action still comes from the CNN. |
+| Engine Inspector | Show ground truth RUL | Cards comparing prediction, interval and action with the truth. |
+| Engine Inspector | Cost-ratio table (expander) | Action at R = 1, 3, 5, 10, 20 for the same window. |
+| Engine Inspector | What-if simulator (expander) | Shift a sensor and the CNN predicts again, live. |
+| Upload CSV | Sample downloads and range guard | A file with zeroed or wrong-unit sensors is refused. |
+| Fleet Overview | Priority cards, Uncertainty Ranges chart, action filter | Most urgent engines first. |
+| Model Performance | Section 7 Error Analysis | Predicted vs true, error by band, five largest misses. |
+| Model Performance | Section 8 Live Reliability Checks | Press the button: 10 valid and invalid cases. |
+
 ## 7. Performance Benchmarks & Response Latency
 
 AeroGuard leverages two-level caching (`@st.cache_resource` for PyTorch/LightGBM model weights and `@st.cache_data` for raw telemetry and full-trajectory quantiles). In-session performance profiling on laptop CPU demonstrates sub-second responsiveness for all live user interactions (target $< 3.0\text{ s}$ per SPEC §14):

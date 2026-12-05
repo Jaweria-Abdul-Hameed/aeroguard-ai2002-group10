@@ -20,6 +20,13 @@ __all__ = [
 
 _DEFAULT_BADGE_COLOR: str = "#1F4E79"
 
+_ACTION_ICONS: dict[str, str] = {"PULL NOW": "⛔", "PLAN SOON": "🛠️", "SAFE TO FLY": "✅"}
+_ACTION_HINTS: dict[str, str] = {
+    "PULL NOW": "Remove the engine for inspection before its next flight.",
+    "PLAN SOON": "Book a shop slot and spares now; keep monitoring each cycle.",
+    "SAFE TO FLY": "No maintenance action needed; continue routine monitoring.",
+}
+
 
 def action_badge(action: str, decision_rul: float | None = None) -> str:
     """Return a styled HTML block representing an operational maintenance action.
@@ -46,13 +53,22 @@ def action_badge(action: str, decision_rul: float | None = None) -> str:
             f"Decision RUL: {decision_rul:.1f} cycles</div>"
         )
 
+    icon = _ACTION_ICONS.get(clean_action, "")
+    hint = _ACTION_HINTS.get(clean_action, "")
+    hint_markup = (
+        f"<div style='font-size: 0.92rem; margin-top: 6px; opacity: 0.92;'>{hint}</div>"
+        if hint
+        else ""
+    )
+
     return (
         f"<div style='background-color: {bg_color}; color: {text_color}; "
-        f"padding: 16px 24px; border-radius: 8px; text-align: center; "
-        f"box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12); margin-bottom: 12px;'>"
-        f"<div style='font-size: 1.6rem; font-weight: 700; letter-spacing: 0.5px;'>"
-        f"{clean_action}</div>"
+        f"padding: 20px 24px; border-radius: 14px; text-align: center; "
+        f"box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16); margin-bottom: 12px;'>"
+        f"<div style='font-size: 1.9rem; font-weight: 800; letter-spacing: 1px;'>"
+        f"{icon} {clean_action}</div>"
         f"{rul_markup}"
+        f"{hint_markup}"
         f"</div>"
     )
 

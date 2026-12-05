@@ -11,6 +11,7 @@ downstream clients as specified in ``docs/SPEC.md`` §13 and §14:
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +27,7 @@ from aeroguard.config import (
     FEATURES_14,
     INTERVAL_HIGH_Q,
     INTERVAL_LOW_Q,
+    MAX_INPUT_ABS_Z,
     MEDIAN_INDEX,
     MODELS_DIR,
     QUANTILES,
@@ -57,6 +59,7 @@ logger = logging.getLogger(__name__)
 __all__ = [
     "AeroGuardPredictor",
     "ValidationMessages",
+    "apply_latest_readings",
     "available_tags",
     "load_demo_fleet",
     "validate_upload",
@@ -350,7 +353,51 @@ class AeroGuardPredictor:
             if missing_settings:
                 raise ValueError(f"Missing required operational settings: {missing_settings}")
 
-        scaled_df = self._preprocess_df(work_df)
+        out = self._predict_scaled(self._preprocess_df(work_df))
+        return out if has_engine_id else out.drop(columns="engine_id")
+
+    def predict_lgbm(self, df_engine_raw: pd.DataFrame) -> pd.DataFrame:
+        """Predict per-cycle RUL for one engine with the LightGBM point model.
+
+        Uses the same scaling and windows as the CNN, summarised into the tabular
+        features the booster was trained on. This is a comparison estimate only;
+        maintenance actions come from the CNN.
+
+        Args:
+            df_engine_raw: Raw sensor trajectory DataFrame for a single engine.
+
+        Returns:
+            DataFrame with columns ``cycle`` and ``lgbm_rul`` (never negative).
+
+        Raises:
+            ValueError: If ``df_engine_raw`` is empty or missing required columns.
+        """
+        if df_engine_raw.empty:
+            raise ValueError("Input DataFrame is empty.")
+        work_df = df_engine_raw.copy()
+        if "engine_id" not in work_df.columns:
+            work_df["engine_id"] = 1
+        required = list(self.features) + (list(SETTINGS) if self.is_regime_aware else [])
+        missing = [c for c in required if c not in work_df.columns]
+        if missing:
+            raise ValueError(f"Missing required columns: {missing}")
+
+        x_windows, _, meta = make_windows(
+            self._preprocess_df(work_df),
+            features=self.features,
+            window=WINDOW,
+            last_only=False,
+        )
+        preds = self.lgbm.predict(window_features(x_windows, self.features))
+        return pd.DataFrame(
+            {
+                "cycle": meta["cycle"].to_numpy(dtype=int),
+                "lgbm_rul": np.clip(np.asarray(preds, dtype=np.float64), 0.0, None),
+            }
+        )
+
+    def _predict_scaled(self, scaled_df: pd.DataFrame) -> pd.DataFrame:
+        """Predict calibrated per-cycle quantiles for already standardised rows."""
         x_windows, _, meta = make_windows(
             scaled_df,
             features=self.features,
@@ -374,10 +421,7 @@ class AeroGuardPredictor:
             clip_zero=True,
         )
 
-        payload: dict[str, Any] = {}
-        if has_engine_id:
-            payload["engine_id"] = meta["engine_id"].to_numpy(dtype=int)
-
+        payload: dict[str, Any] = {"engine_id": meta["engine_id"].to_numpy(dtype=int)}
         payload["cycle"] = meta["cycle"].to_numpy(dtype=int)
         for idx, q_name in enumerate(("q05", "q10", "q25", "q50", "q75", "q90", "q95")):
             payload[q_name] = q_preds[:, idx].astype(np.float64)
@@ -390,6 +434,82 @@ class AeroGuardPredictor:
         payload["cq50"] = lower_curve[_TAU_Q50].astype(np.float64)
 
         return pd.DataFrame(payload)
+
+    def what_if(
+        self,
+        df_engine_raw: pd.DataFrame,
+        cycle: int,
+        offsets: dict[str, float],
+    ) -> pd.DataFrame:
+        """Re-run the CNN after shifting chosen sensors inside the analysis window.
+
+        Args:
+            df_engine_raw: Raw trajectory of a single engine.
+            cycle: Last cycle of the window to modify.
+            offsets: Mapping of sensor name to a shift in training standard deviations,
+                added to the last ``WINDOW`` rows ending at ``cycle``.
+
+        Returns:
+            One-row DataFrame with the same quantile columns as :meth:`predict_engine`.
+
+        Raises:
+            ValueError: If no rows exist at or before ``cycle`` or a sensor is not a
+                model feature.
+        """
+        unknown = [name for name in offsets if name not in self.features]
+        if unknown:
+            raise ValueError(f"Not model input sensors: {unknown}")
+        sub_df = df_engine_raw[df_engine_raw["cycle"] <= int(cycle)].copy()
+        if sub_df.empty:
+            raise ValueError(f"No cycles <= {cycle} found in input data.")
+        if "engine_id" not in sub_df.columns:
+            sub_df["engine_id"] = 1
+
+        scaled_df = self._preprocess_df(sub_df.sort_values("cycle"))
+        window_rows = scaled_df.index[-WINDOW:]
+        for name, shift in offsets.items():
+            scaled_df.loc[window_rows, name] += np.float32(shift)
+        return self._predict_scaled(scaled_df).tail(1).reset_index(drop=True)
+
+    def check_input_range(self, df_raw: pd.DataFrame) -> ValidationMessages:
+        """Reject sensor values far outside anything the model was trained on.
+
+        Schema validation cannot catch wrong units, shifted columns or a different
+        operating condition, and the networks extrapolate without bound on such inputs.
+
+        Args:
+            df_raw: Schema-valid raw telemetry (output of :func:`validate_upload`).
+
+        Returns:
+            :class:`ValidationMessages`; empty when every model input is within
+            ``MAX_INPUT_ABS_Z`` standard deviations of the training data.
+        """
+        scaled = self._preprocess_df(df_raw)
+        z = np.abs(scaled[self.features].to_numpy(dtype=np.float64))
+        z = np.where(np.isfinite(z), z, np.inf)
+        bad = z > MAX_INPUT_ABS_Z
+        if not bad.any():
+            return ValidationMessages()
+
+        worst = sorted(np.flatnonzero(bad.any(axis=0)), key=lambda j: -z[:, j].max())
+        details = []
+        for j in worst[:3]:
+            row = int(np.argmax(z[:, j]))
+            name = self.features[j]
+            symbol = SENSOR_INFO.get(name, (name, "", ""))[0]
+            details.append(
+                f"{name} ({symbol}) is {z[row, j]:,.0f} standard deviations from training "
+                f"(engine {int(df_raw['engine_id'].iloc[row])}, "
+                f"cycle {int(df_raw['cycle'].iloc[row])})"
+            )
+        return ValidationMessages(
+            [
+                f"Sensor values are out of range in {int(bad.any(axis=1).sum())} row(s); "
+                f"{len(worst)} sensor(s) exceed {MAX_INPUT_ABS_Z:g} standard deviations, so "
+                "no prediction is made: " + "; ".join(details) + ". Check units, column "
+                "order and operating condition (multi-condition data needs the FD002 model)."
+            ]
+        )
 
     def decide(self, pred_df: pd.DataFrame, R: float) -> pd.DataFrame:  # noqa: N803
         """Convert quantile predictions into cost-aware maintenance actions.
@@ -641,6 +761,42 @@ class AeroGuardPredictor:
         }
 
 
+def apply_latest_readings(
+    history: pd.DataFrame,
+    readings: Mapping[str, float],
+) -> pd.DataFrame:
+    """Shift an engine's recent history so its last flight matches typed readings.
+
+    Keeps the last ``WINDOW`` rows of ``history`` and adds a constant to each named
+    sensor so that its final value equals the reading. The trend and noise of the
+    history are kept, so the models still receive a realistic window.
+
+    Args:
+        history: Trajectory of a single engine with ``cycle`` and sensor columns.
+        readings: Mapping of sensor column name to its latest value (raw units).
+
+    Returns:
+        New DataFrame with at most ``WINDOW`` rows; ``history`` is not modified.
+
+    Raises:
+        ValueError: If ``history`` is empty or a reading is unknown or not finite.
+    """
+    if history.empty:
+        raise ValueError("The engine history is empty.")
+    unknown = [name for name in readings if not name.startswith("sensor_")]
+    unknown += [name for name in readings if name not in history.columns]
+    if unknown:
+        raise ValueError(f"Unknown sensor column(s): {sorted(set(unknown))}")
+    out = history.sort_values("cycle").tail(WINDOW).reset_index(drop=True).copy()
+    for name, value in readings.items():
+        number = float(value)
+        if not np.isfinite(number):
+            raise ValueError(f"{name} must be a finite number.")
+        column = out[name].astype(np.float64)
+        out[name] = column + (number - float(column.iloc[-1]))
+    return out
+
+
 def load_demo_fleet(
     tag: str,
     source: str,
@@ -763,14 +919,14 @@ def validate_upload(df: pd.DataFrame | Any) -> tuple[pd.DataFrame | None, list[s
     nan_cols: list[str] = []
     for col in RAW_COLUMNS:
         coerced = pd.to_numeric(work[col], errors="coerce")
-        if coerced.isna().any():
+        if not np.isfinite(coerced.to_numpy(dtype=np.float64, na_value=np.nan)).all():
             nan_cols.append(col)
         else:
             work[col] = coerced
 
     if nan_cols:
         return None, ValidationMessages(
-            [f"Column(s) contain missing or non-numeric values: {', '.join(nan_cols)}."]
+            [f"Column(s) contain missing, infinite or non-numeric values: {', '.join(nan_cols)}."]
         )
 
     # Positive integer checks for engine_id and cycle
@@ -810,6 +966,11 @@ def validate_upload(df: pd.DataFrame | Any) -> tuple[pd.DataFrame | None, list[s
             cycle_errors.append(
                 f"Cycles for engine {eid} are not strictly increasing "
                 "(found duplicate or out-of-order cycles)."
+            )
+        if np.any(diffs > 1):
+            short_warnings.append(
+                f"WARNING: Engine {eid} has gaps in its cycle numbers; the model treats "
+                "consecutive rows as consecutive flights."
             )
         if len(eng_df) < WINDOW:
             short_warnings.append(

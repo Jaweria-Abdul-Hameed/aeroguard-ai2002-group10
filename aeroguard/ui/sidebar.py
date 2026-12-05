@@ -12,7 +12,15 @@ from collections.abc import Mapping
 
 import streamlit as st
 
-from aeroguard.config import R_DEFAULT, R_MAX, R_MIN
+from aeroguard.config import (
+    ACTION_COLORS,
+    PLAN_THRESHOLD,
+    PULL_THRESHOLD,
+    R_DEFAULT,
+    R_MAX,
+    R_MIN,
+    WINDOW,
+)
 from aeroguard.decision import explain_tau
 from aeroguard.inference import available_tags
 
@@ -41,7 +49,8 @@ def render_sidebar() -> tuple[str, float]:
         Tuple ``(tag, R)`` containing the active model tag string and the
         float cost ratio R.
     """
-    st.sidebar.header("Global Configuration")
+    st.sidebar.header("⚙️ Global Configuration")
+    st.sidebar.markdown("These two settings apply to every tab.")
 
     tags = available_tags()
     if not tags:
@@ -56,6 +65,11 @@ def render_sidebar() -> tuple[str, float]:
             help="Select the trained deep neural network and calibration bundle.",
         )
 
+    st.sidebar.caption(
+        "FD001: one flight condition (sea level). FD002: six altitude / speed regimes, "
+        "normalised separately for each."
+    )
+
     st.sidebar.subheader("Maintenance Policy Risk")
     cost_ratio = st.sidebar.slider(
         "Cost ratio R (penalty for late vs. early pull)",
@@ -69,6 +83,30 @@ def render_sidebar() -> tuple[str, float]:
 
     caption = explain_tau(cost_ratio)
     st.sidebar.caption(caption)
+
+    st.sidebar.caption(
+        "R = 1 treats an early and a late removal as equally costly. A higher R plans "
+        "against a more pessimistic estimate, so engines are pulled sooner."
+    )
+
+    st.sidebar.subheader("Action guide")
+    rows = (
+        ("PULL NOW", f"{PULL_THRESHOLD} cycles or fewer"),
+        ("PLAN SOON", f"{PULL_THRESHOLD} to {PLAN_THRESHOLD} cycles"),
+        ("SAFE TO FLY", f"more than {PLAN_THRESHOLD} cycles"),
+    )
+    st.sidebar.html(
+        "".join(
+            f"<div style='display:flex;align-items:center;gap:10px;margin:5px 0;"
+            f"font-size:0.84rem'><span style='width:12px;height:12px;border-radius:3px;"
+            f"background:{ACTION_COLORS[name]}'></span><b>{name}</b>"
+            f"<span style='color:#64748b'>{text}</span></div>"
+            for name, text in rows
+        )
+    )
+    st.sidebar.caption(
+        f"A cycle is one flight. Each prediction uses the last {WINDOW} cycles of sensor data."
+    )
 
     st.sidebar.divider()
     st.sidebar.caption(f"ℹ️ **Disclaimer:** {DISCLAIMER_TEXT}")

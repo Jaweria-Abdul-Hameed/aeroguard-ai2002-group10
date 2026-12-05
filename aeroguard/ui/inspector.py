@@ -15,25 +15,41 @@ from typing import Any
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from plotly.subplots import make_subplots
 
 from aeroguard.config import (
     ACTION_COLORS,
+    DATA_SAMPLE,
     PLAN_THRESHOLD,
     PULL_THRESHOLD,
+    RUL_CAP,
     SENSOR_INFO,
     WINDOW,
 )
+from aeroguard.decision import action_from_rul, decision_quantile
 from aeroguard.inference import (
     AeroGuardPredictor,
     ValidationMessages,
     load_demo_fleet,
     validate_upload,
 )
+from aeroguard.ui import single, theme
 from aeroguard.ui.components import action_badge, fmt_interval
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["handle_uploaded_dataframe", "render"]
+__all__ = ["handle_uploaded_dataframe", "render", "render_sample_downloads"]
+
+_SAMPLE_FILES: tuple[tuple[str, str], ...] = (
+    ("sample_healthy_engine.csv", "Healthy engine"),
+    ("sample_degrading_engine.csv", "Degrading engine"),
+    ("sample_near_failure_engine.csv", "Near failure"),
+    ("sample_short_sequence.csv", "Short history"),
+    ("sample_fleet_5_engines.csv", "5-engine fleet"),
+    ("sample_malformed.csv", "Broken file (rejected)"),
+)
+_WHAT_IF_SENSORS: tuple[str, ...] = ("sensor_4", "sensor_11", "sensor_12", "sensor_14")
+_SENSITIVITY_RATIOS: tuple[int, ...] = (1, 3, 5, 10, 20)
 
 
 def handle_uploaded_dataframe(
@@ -198,6 +214,204 @@ def _get_cached_engine_explanation(
     return _predictor.explain_window(_df_engine_raw, cycle=cycle)
 
 
+def render_sample_downloads(key_prefix: str) -> None:
+    """Offer the bundled sample CSV files as downloads (useful on a hosted app).
+
+    Args:
+        key_prefix: Prefix keeping widget keys unique between tabs.
+    """
+    with st.expander("📎 No file handy? Download a sample CSV, then upload it above"):
+        columns = st.columns(3)
+        for index, (filename, label) in enumerate(_SAMPLE_FILES):
+            path = DATA_SAMPLE / filename
+            if path.is_file():
+                columns[index % 3].download_button(
+                    label=label,
+                    data=path.read_bytes(),
+                    file_name=filename,
+                    mime="text/csv",
+                    key=f"{key_prefix}_{filename}",
+                )
+        st.caption(
+            "Required columns: engine_id, cycle, setting_1 to setting_3, sensor_1 to "
+            "sensor_21. One row per engine per flight, comma separated, with a header."
+        )
+
+
+def _explain_decision(row: pd.Series, R: float) -> None:  # noqa: N803
+    """Write out, in plain language, why the current row received its action."""
+    action = str(row["action"])
+    decision = float(row["decision_rul"])
+    tau = decision_quantile(R)
+    if action == "PULL NOW":
+        band = f"at or below the {PULL_THRESHOLD}-cycle limit for immediate removal"
+    elif action == "PLAN SOON":
+        band = f"between {PULL_THRESHOLD} and {PLAN_THRESHOLD} cycles, the planning band"
+    else:
+        band = f"above the {PLAN_THRESHOLD}-cycle planning limit"
+    bullets = [
+        f"Best single estimate (median): {float(row['q50']):.1f} more flight cycles.",
+        f"Likely range (80 % interval): {float(row['lo']):.1f} to {float(row['hi']):.1f} "
+        "cycles. It is meant to contain the true value about 8 times in 10.",
+        f"Your cost ratio R = {R:g} means a late removal is {R:g} times as costly as an "
+        f"early one, so planning uses percentile {tau * 100:.1f} of the prediction.",
+        f"That planning value is {decision:.1f} cycles, which is {band}.",
+    ]
+    if float(row["q50"]) >= RUL_CAP * 0.9:
+        bullets.append(
+            f"The model was trained with RUL capped at {RUL_CAP}, so values near or above "
+            f"{RUL_CAP} simply mean 'healthy', not an exact flight count."
+        )
+    theme.note(
+        "Why this recommendation",
+        "",
+        bullets=bullets,
+        accent=ACTION_COLORS.get(action, "#1F4E79"),
+    )
+
+
+def _render_second_opinion(row: pd.Series, lgbm_rul: float) -> None:
+    """Show the LightGBM estimate beside the CNN median for the selected cycle."""
+    cnn_rul = float(row["q50"])
+    lgbm_action = str(action_from_rul(lgbm_rul))
+    st.markdown("#### Second opinion: LightGBM")
+    theme.cards(
+        [
+            (
+                "CNN median (neural network)",
+                f"{cnn_rul:.1f} cycles",
+                "The CNN's range drives the action shown above.",
+            ),
+            (
+                "LightGBM (boosted trees)",
+                f"{lgbm_rul:.1f} cycles",
+                "A single estimate from 56 summary features. For comparison only.",
+            ),
+            (
+                "Gap between the models",
+                f"{abs(lgbm_rul - cnn_rul):.1f} cycles",
+                f"LightGBM is {'higher' if lgbm_rul > cnn_rul else 'lower'} than the CNN median.",
+            ),
+            (
+                "Action from LightGBM alone",
+                lgbm_action.title(),
+                "Same thresholds, with no extra caution from the cost ratio.",
+                ACTION_COLORS.get(lgbm_action, "#1F4E79"),
+            ),
+        ]
+    )
+    single.agreement_note(row, lgbm_rul)
+
+
+def _explain_truth(row: pd.Series, truth: pd.DataFrame) -> None:
+    """Compare the current prediction with the known ground truth for this cycle."""
+    match = truth[truth["cycle"] == row["cycle"]]
+    if match.empty:
+        return
+    true_rul = float(match["rul"].iloc[0])
+    true_action = str(action_from_rul(true_rul))
+    error = float(row["q50"]) - true_rul
+    inside = float(row["lo"]) <= true_rul <= float(row["hi"])
+    side = "higher than the truth (optimistic)" if error > 0 else "lower than the truth (cautious)"
+    same = str(row["action"]) == true_action
+    theme.cards(
+        [
+            ("True RUL at this cycle", f"{true_rul:.0f} cycles", f"Capped at {RUL_CAP}."),
+            ("Median error", f"{error:+.1f} cycles", f"The estimate is {side}."),
+            (
+                "Inside 80 % interval?",
+                "Yes" if inside else "No",
+                "About 1 case in 5 is expected to fall outside.",
+            ),
+            (
+                "Action check",
+                "Matches truth" if same else "Differs",
+                f"With perfect knowledge: {true_action.title()}. Model: "
+                f"{str(row['action']).title()}.",
+            ),
+        ]
+    )
+
+
+def _render_sensitivity(predictor: AeroGuardPredictor, row: pd.DataFrame) -> None:
+    """Table of how the action would change under other cost ratios."""
+    records = []
+    for ratio in _SENSITIVITY_RATIOS:
+        decided = predictor.decide(row, ratio).iloc[0]
+        records.append(
+            {
+                "Cost ratio R": ratio,
+                "Percentile used": f"{decision_quantile(ratio) * 100:.1f}",
+                "Planning value (cycles)": f"{float(decided['decision_rul']):.1f}",
+                "Resulting action": str(decided["action"]),
+            }
+        )
+    st.dataframe(pd.DataFrame(records), width="stretch", hide_index=True)
+
+
+def _render_what_if(
+    predictor: AeroGuardPredictor,
+    df_engine: pd.DataFrame,
+    row: pd.Series,
+    R: float,  # noqa: N803
+) -> None:
+    """Interactive sensor nudging that re-runs the CNN live."""
+    st.markdown(
+        "Shift sensors across the whole analysis window and the neural network predicts "
+        "again, live. Units are training standard deviations (σ); zero leaves the data as is."
+    )
+    sensors = [s for s in _WHAT_IF_SENSORS if s in predictor.features]
+    offsets: dict[str, float] = {}
+    for column, name in zip(st.columns(len(sensors)), sensors, strict=True):
+        symbol, description, _ = SENSOR_INFO.get(name, (name, "", ""))
+        offsets[name] = column.slider(
+            f"{symbol} shift (σ)",
+            min_value=-3.0,
+            max_value=3.0,
+            value=0.0,
+            step=0.25,
+            help=f"{name}: {description}",
+            key=f"what_if_{name}",
+        )
+
+    try:
+        shifted = predictor.what_if(df_engine, int(row["cycle"]), offsets)
+        decided = predictor.decide(shifted, R).iloc[0]
+    except Exception as exc:
+        st.error(f"What-if prediction failed: {exc}")
+        return
+
+    theme.cards(
+        [
+            (
+                "Median RUL",
+                f"{float(decided['q50']):.1f} cycles",
+                f"Change: {float(decided['q50']) - float(row['q50']):+.1f}",
+            ),
+            (
+                "80 % interval",
+                fmt_interval(float(decided["lo"]), float(decided["hi"]), unit=""),
+                "Cycles remaining.",
+            ),
+            (
+                "Planning value",
+                f"{float(decided['decision_rul']):.1f} cycles",
+                f"Change: {float(decided['decision_rul']) - float(row['decision_rul']):+.1f}",
+            ),
+            (
+                "Action",
+                str(decided["action"]).title(),
+                f"Before the change: {str(row['action']).title()}.",
+                ACTION_COLORS.get(str(decided["action"]), "#1F4E79"),
+            ),
+        ]
+    )
+    st.caption(
+        "A sensitivity probe, not a physical simulation: real sensors move together, so "
+        "shifting one alone can create combinations the model never saw."
+    )
+
+
 def render(
     predictor: AeroGuardPredictor | None,
     tag: str,
@@ -214,16 +428,34 @@ def render(
         st.warning("No trained predictor available. Select a valid model tag in the sidebar.")
         return
 
+    st.subheader("🔧 Engine Inspector")
+    theme.steps(
+        [
+            ("Choose the data", "NASA test or holdout engines, a CSV, or your own readings."),
+            ("Pick engine and cycle", "Move the cycle slider to replay how the engine aged."),
+            ("Read the action", "Colour, planning value and the reasons behind the call."),
+            ("Dig deeper", "Trend chart, sensor history, drivers and a live what-if test."),
+        ]
+    )
+
     source_choice = st.radio(
         "Telemetry Data Source",
         options=[
             "Official test fleet",
             "Holdout run-to-failure engines",
             "Upload CSV",
+            "Enter readings (single prediction)",
         ],
         horizontal=True,
-        help="Select C-MAPSS demonstration fleet or upload an operational engine CSV.",
+        help=(
+            "Browse NASA demonstration engines, upload an engine CSV, or type one engine's "
+            "latest sensor readings and compare both models."
+        ),
     )
+
+    if source_choice == "Enter readings (single prediction)":
+        single.render(predictor, R)
+        return
 
     df_raw: pd.DataFrame | None = None
     truth_df: pd.DataFrame | None = None
@@ -249,6 +481,7 @@ def render(
                 "Sample files are located in data/sample/."
             ),
         )
+        render_sample_downloads("inspector_sample")
         if uploaded_file is None:
             st.info(
                 "Please upload a CSV file to inspect engine telemetry. "
@@ -263,6 +496,12 @@ def render(
             st.warning(warn)
 
         if cleaned_df is None:
+            return
+
+        range_errors = predictor.check_input_range(cleaned_df)
+        if range_errors:
+            for err in range_errors:
+                st.error(err)
             return
 
         df_raw = cleaned_df
@@ -345,34 +584,58 @@ def render(
     )
     st.markdown(badge_html, unsafe_allow_html=True)
 
+    rows_seen = int((df_engine["cycle"] <= selected_cycle).sum())
+    if rows_seen < WINDOW:
+        st.caption(
+            f"⚠️ Only {rows_seen} of {WINDOW} cycles are available here, so the first row "
+            "is repeated to fill the window. Treat this estimate with caution."
+        )
+
     # 2. Metric Cards (4 cards per SPEC §14)
-    m1, m2, m3, m4 = st.columns([1.0, 1.25, 1.0, 0.75])
+    m1, m2, m3, m4 = st.columns([1.0, 1.5, 1.0, 0.85])
     with m1:
         st.metric(
+            border=True,
             label="Median RUL (q50)",
             value=f"{float(current_row['q50']):.1f} cycles",
             help="Point prediction from Quantile 1D-CNN (50th percentile).",
         )
     with m2:
         st.metric(
+            border=True,
             label="Calibrated 80% Interval",
             value=fmt_interval(float(current_row["lo"]), float(current_row["hi"])),
-            help="Conformalised Quantile Regression (CQR) interval with 80% guaranteed coverage.",
+            help="Conformalised Quantile Regression (CQR) interval aiming at 80 % coverage.",
         )
     with m3:
         st.metric(
+            border=True,
             label=f"Decision RUL (R={R:g})",
             value=f"{float(current_row['decision_rul']):.1f} cycles",
             help=f"Asymmetric risk-adjusted RUL evaluated at tau* = 1 / (1 + {R:g}).",
         )
     with m4:
         st.metric(
+            border=True,
             label="Current Cycle",
             value=f"Cycle {int(current_row['cycle'])}",
             help="Operating cycle currently selected for inspection.",
         )
 
+    theme.position_bar(
+        lo=float(current_row["lo"]),
+        median=float(current_row["q50"]),
+        hi=float(current_row["hi"]),
+        decision=float(current_row["decision_rul"]),
+    )
+    _explain_decision(current_row, R)
+
+    lgbm_df = predictor.predict_lgbm(df_engine)
+    lgbm_now = float(lgbm_df.loc[lgbm_df["cycle"] == current_row["cycle"], "lgbm_rul"].iloc[0])
+    _render_second_opinion(current_row, lgbm_now)
+
     # 3. Plotly RUL Progression Chart
+    st.markdown("#### Remaining life over this engine's history")
     fig_rul = go.Figure()
 
     # Shaded calibrated interval [lo, hi]
@@ -393,7 +656,7 @@ def render(
             mode="lines",
             line=dict(width=0),
             fill="tonexty",
-            fillcolor="rgba(25, 118, 210, 0.18)",
+            fillcolor=theme.INTERVAL_FILL,
             name="80% Calibrated Interval",
             hovertemplate="Cycle %{x}: Interval [%{y:.1f}, upper] cycles<extra></extra>",
         )
@@ -405,7 +668,7 @@ def render(
             x=decided_df["cycle"],
             y=decided_df["q50"],
             mode="lines",
-            line=dict(color="#1976D2", width=2.5),
+            line=dict(color=theme.SERIES_MEDIAN, width=2.5),
             name="Median RUL (q50)",
             hovertemplate="Cycle %{x}: Median RUL %{y:.1f} cycles<extra></extra>",
         )
@@ -417,9 +680,20 @@ def render(
             x=decided_df["cycle"],
             y=decided_df["decision_rul"],
             mode="lines",
-            line=dict(color="#EF6C00", width=2.0, dash="dash"),
+            line=dict(color=theme.SERIES_DECISION, width=2.0, dash="dash"),
             name=f"Decision RUL (R={R:g})",
             hovertemplate=f"Cycle %{{x}}: Decision RUL %{{y:.1f}} cycles (R={R:g})<extra></extra>",
+        )
+    )
+
+    fig_rul.add_trace(
+        go.Scatter(
+            x=lgbm_df["cycle"],
+            y=lgbm_df["lgbm_rul"],
+            mode="lines",
+            line=dict(color=theme.SERIES_LGBM, width=1.6),
+            name="LightGBM estimate",
+            hovertemplate="Cycle %{x}: LightGBM %{y:.1f} cycles<extra></extra>",
         )
     )
 
@@ -427,6 +701,7 @@ def render(
     has_truth = (
         truth_engine is not None and not truth_engine.empty and "rul" in truth_engine.columns
     )
+    show_truth = False
     if has_truth:
         assert truth_engine is not None
         show_truth = st.checkbox("Show ground truth RUL", value=False)
@@ -477,9 +752,29 @@ def render(
         template="plotly_white",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
         hovermode="x",
-        margin=dict(l=55, r=40, t=60, b=40),
+        margin=dict(l=55, r=40, t=80, b=40),
     )
+    theme.style_figure(fig_rul, height=440)
     st.plotly_chart(fig_rul, width="stretch")
+    st.caption(
+        "Hover for exact values. A healthy engine sits flat near the top; as wear builds up "
+        "the median and its range slide towards the red threshold."
+    )
+    if show_truth and truth_engine is not None:
+        _explain_truth(current_row, truth_engine)
+
+    st.download_button(
+        "Download this engine's predictions (CSV)",
+        data=decided_df.merge(lgbm_df, on="cycle", how="left").round(3).to_csv(index=False),
+        file_name=f"aeroguard_engine_{selected_engine}_R{R:g}.csv",
+        mime="text/csv",
+        key="engine_predictions_csv",
+    )
+
+    with st.expander("⚖️ What would the planner do at a different cost ratio?"):
+        _render_sensitivity(predictor, decided_df[decided_df["cycle"] == current_row["cycle"]])
+    with st.expander("🧪 What-if simulator: change sensor readings and predict again"):
+        _render_what_if(predictor, df_engine, current_row, R)
 
     # 4. Sensor Telemetry Trends
     st.subheader("Sensor Telemetry Trends")
@@ -508,40 +803,53 @@ def render(
             logger.warning("Failed to scale sensor dataframe for display: %s", exc)
             scaled_df = df_engine
 
-        fig_sensors = go.Figure()
+        titles = []
         for s_col in selected_sensors:
-            sym, _, _ = SENSOR_INFO.get(s_col, (s_col, "", ""))
+            sym, desc, _ = SENSOR_INFO.get(s_col, (s_col, "", ""))
+            titles.append(f"{sym}: {desc}")
+        n_rows = len(selected_sensors)
+        fig_sensors = make_subplots(
+            rows=n_rows,
+            cols=1,
+            shared_xaxes=True,
+            subplot_titles=titles,
+            vertical_spacing=min(0.08, 0.4 / n_rows),
+        )
+        win_start = max(min_cycle, selected_cycle - WINDOW + 1)
+        for position, s_col in enumerate(selected_sensors, start=1):
             fig_sensors.add_trace(
                 go.Scatter(
                     x=scaled_df["cycle"],
                     y=scaled_df[s_col],
                     mode="lines",
-                    name=f"{sym} ({s_col})",
-                )
+                    name=s_col,
+                    line=dict(color=theme.SERIES_MEDIAN, width=1.6),
+                    hovertemplate="Cycle %{x}: %{y:.2f} σ<extra></extra>",
+                ),
+                row=position,
+                col=1,
             )
-
-        win_start = max(min_cycle, selected_cycle - WINDOW + 1)
-        fig_sensors.add_vrect(
-            x0=win_start,
-            x1=selected_cycle,
-            fillcolor="rgba(100, 116, 139, 0.15)",
-            layer="below",
-            line_width=1,
-            line_dash="dot",
-            line_color="rgba(100, 116, 139, 0.5)",
-            annotation_text=f"Analysis window (cycles {win_start}–{selected_cycle})",
-            annotation_position="top left",
-        )
+            fig_sensors.add_vrect(
+                x0=win_start,
+                x1=selected_cycle,
+                fillcolor="rgba(100, 116, 139, 0.18)",
+                layer="below",
+                line_width=0,
+                row=position,
+                col=1,
+            )
+        fig_sensors.update_xaxes(title_text="Flight Cycle", row=n_rows, col=1)
         fig_sensors.update_layout(
             title=f"Engine {selected_engine} — Normalised Telemetry History",
-            xaxis_title="Flight Cycle",
-            yaxis_title="Normalised Telemetry (Z-score)",
-            template="plotly_white",
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
-            hovermode="x",
-            margin=dict(l=55, r=40, t=60, b=40),
+            showlegend=False,
+            margin=dict(l=55, r=40, t=80, b=40),
         )
+        theme.style_figure(fig_sensors, height=max(260, 170 * n_rows))
         st.plotly_chart(fig_sensors, width="stretch")
+        st.caption(
+            f"Shaded: the analysis window (cycles {win_start} to {selected_cycle}) the "
+            "model actually reads. Values are standard deviations from the training mean."
+        )
     else:
         st.info("No sensors selected. Use the multiselect above to display sensor telemetry.")
 
@@ -566,6 +874,16 @@ def render(
         "Feature attribution computed over the 30-cycle observation window.",
     )
     st.info(f"💡 **Plain-Language Interpretation:** {summary_sentence}")
+    theme.note(
+        "Two different lenses on the same window",
+        "Neither is the physics of failure; both describe how a model reacts to its inputs.",
+        bullets=[
+            "Left (SHAP) explains the LightGBM companion model, not the CNN.",
+            "Right (occlusion) explains the CNN: each sensor is replaced by its training "
+            "average and the change in the median is measured.",
+            "Negative values mean that sensor's readings are pulling predicted life down.",
+        ],
+    )
 
     col_shap, col_occ = st.columns(2)
 
@@ -577,12 +895,10 @@ def render(
             for item in shap_top5:
                 shap_rows.append(
                     {
-                        "Sensor": item.get("sensor", ""),
                         "Symbol": item.get("symbol", ""),
-                        "Engine Component": item.get("description", ""),
-                        "Feature": item.get("feature", ""),
                         "Impact (cycles)": f"{float(item.get('value', 0.0)):+.2f}",
-                        "Direction": item.get("direction", ""),
+                        "Feature": item.get("feature", ""),
+                        "Engine Component": item.get("description", ""),
                     }
                 )
             df_shap_table = pd.DataFrame(shap_rows)
@@ -604,9 +920,7 @@ def render(
                 f"{x.get('symbol', x.get('sensor'))} ({x.get('sensor')})" for x in sorted_occ
             ]
             x_vals = [float(x.get("value", 0.0)) for x in sorted_occ]
-            bar_colors = [
-                ACTION_COLORS["SAFE TO FLY"] if v > 0 else ACTION_COLORS["PULL NOW"] for v in x_vals
-            ]
+            bar_colors = [theme.SERIES_POSITIVE if v > 0 else theme.SERIES_NEGATIVE for v in x_vals]
 
             fig_occ = go.Figure(
                 go.Bar(
@@ -620,12 +934,12 @@ def render(
             )
             fig_occ.update_layout(
                 title=f"Occlusion Sensitivity @ Cycle {selected_cycle}",
-                xaxis_title="RUL Shift When Channel Occluded (cycles)",
+                xaxis_title="Effect on median RUL (cycles)",
                 yaxis_title="Sensor Channel",
                 template="plotly_white",
                 margin=dict(l=40, r=40, t=40, b=40),
-                height=380,
             )
+            theme.style_figure(fig_occ, height=420)
             st.plotly_chart(fig_occ, width="stretch")
         else:
             st.caption("No occlusion sensitivities available.")

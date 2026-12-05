@@ -15,8 +15,8 @@
 
 - **Archive File Path:** `dist/AeroGuard_Group10.zip`
 - **File Inventory Manifest:** `dist/CONTENTS.txt` (complete file table, relative paths, and uncompressed byte sizes)
-- **Archive File Size:** `45,921,073` bytes (~`43.79 MB`, well under the `200 MB` course ceiling; `232` files)
-- **Archive SHA-256 Hash:** `E361AA4490DD9C4BBFF5764C8B571713B45D3BE9FB9E1363AC1F376081F26A31`
+- **Archive File Size:** `50,608,603` bytes (~`48.26 MB`, well under the `200 MB` course ceiling; `236` files)
+- **Archive SHA-256 Hash:** `B6D51BE5F515511049957990AC077826F700BD4BCCEED2D67BE18FBA9421C5A9`
 
 *(Verified via `Get-FileHash -Algorithm SHA256 dist/AeroGuard_Group10.zip` on Windows 11 PowerShell.)*
 
@@ -26,7 +26,7 @@
 
 | Deliverable | Formats / Primary Path | Verified Status | Key Metrics / Artifacts |
 |---|---|:---:|---|
-| **Source Code & Package** | `aeroguard/`, `app.py`, `pyproject.toml`, `requirements.txt` | **COMPLETE** | Production-ready package, 275 passing tests, 0 lint warnings |
+| **Source Code & Package** | `aeroguard/`, `app.py`, `pyproject.toml`, `requirements.txt` | **COMPLETE** | Production-ready package, 291 passing tests, 0 lint warnings |
 | **Comprehensive Report** | `report/AeroGuard_Report.docx`, `report/AeroGuard_Report.pdf` | **COMPLETE** | 63 pages, 39 figures, 5 tables, Path A declared, zero placeholder tags |
 | **Presentation Deck** | `slides/AeroGuard_Slides.pptx`, `slides/AeroGuard_Slides.pdf` | **COMPLETE** | 22 widescreen slides with full speaker notes and dynamic metrics |
 | **Live Web Application** | `app.py` (Local Port `8501` / `8502`) & GitHub Remote | **COMPLETE** | 4 operational tabs, sub-second latency (<0.6s), offline ready |
@@ -66,7 +66,7 @@ Only registered Group 10 students can perform the following final milestones:
    - **Who:** Exactly **one** team member (Abdul Rafay Jamil, Mohsin Khan, or Jaweria Abdul Hameed).
    - **What:** Upload the pre-verified submission archive `dist/AeroGuard_Group10.zip`.
    - **Deadline:** **Sunday 06 December 2026, 23:59 PKT** (strictly enforced by FAST-NUCES portal).
-   - **Verification:** Confirm that Google Classroom confirms receipt of `AeroGuard_Group10.zip` (~43.8 MB).
+   - **Verification:** Confirm that Google Classroom confirms receipt of `AeroGuard_Group10.zip` (~48.3 MB).
 
 3. **Conduct In-Person Demonstration & Viva Examination (All 3 Laptops Required!):**
    - **When:** **07–09 December 2026** during Group 10's assigned viva evaluation slot.

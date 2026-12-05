@@ -64,6 +64,14 @@ SETTINGS: list[str] = ["setting_1", "setting_2", "setting_3"]
 N_REGIMES: int = 6
 
 # ---------------------------------------------------------------------------
+# Inference input guard
+# ---------------------------------------------------------------------------
+# Largest standardised sensor magnitude accepted from users. The FD001 train split peaks
+# near 8 sigma; wrong units or a different operating condition produce tens to thousands,
+# where the networks extrapolate without bound (e.g. 50 000 "cycles" for all-zero sensors).
+MAX_INPUT_ABS_Z: float = 10.0
+
+# ---------------------------------------------------------------------------
 # Policy simulation parameters (SPEC §3)
 # ---------------------------------------------------------------------------
 POLICY_COST_WASTED_CYCLE: float = 1.0  # cost units per wasted cycle of life

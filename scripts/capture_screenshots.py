@@ -428,7 +428,7 @@ def capture_all_screenshots(
                 state="visible",
                 timeout=UI_TIMEOUT_MS,
             )
-            _scroll_main_to_top(page)
+            _scroll_heading_into_view(page, "Look at these first")
             saved.append(_save_png(page, out_dir, "06_fleet_overview.png"))
 
             # 07: Tab 3 Model Performance (top: benchmark comparison + scatter plot)

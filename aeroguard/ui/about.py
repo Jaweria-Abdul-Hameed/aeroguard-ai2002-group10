@@ -32,6 +32,7 @@ from aeroguard.config import (
     RUL_CAP,
     WINDOW,
 )
+from aeroguard.ui import theme
 
 logger = logging.getLogger(__name__)
 
@@ -158,7 +159,7 @@ def _render_problem_and_user() -> None:
             f"and critical safety hazards (modelled at a **{int(POLICY_COST_FAILURE)}×** "
             "penalty).\n"
             "- **Premature Engine Removal:** Under-estimating RUL causes healthy engines to be "
-            "overhauled prematurely, wasting hundreds of operational flight cycles "
+            "overhauled prematurely, wasting usable flight cycles "
             f"(modelled at **{int(POLICY_COST_WASTED_CYCLE)}×** per wasted cycle).\n\n"
             "Point-prediction regression models (e.g. standard MSE) minimize symmetric error, "
             "frequently leading to late removals that jeopardize flight safety."
@@ -222,12 +223,12 @@ def _render_model_explanation() -> None:
     with col1:
         st.markdown(
             "#### Feature Extraction & Temporal Receptive Field\n"
-            "- **3-Stage ConvBlock Stack:** 1D convolutions with kernel sizes 5 and 3 capture "
-            "localized temporal trends, degradation curvature, and sensor-to-sensor couplings.\n"
-            "- **Regularization:** Batch Normalization, ReLU non-linearities, and spatial Dropout "
-            "prevent co-adaptation and over-fitting.\n"
-            "- **Adaptive Pooling:** Adaptive Average Pooling compresses temporal activations into "
-            "a fixed 128-dimensional latent degradation representation."
+            "- **Three convolution layers** (32, 64 and 128 filters, kernel size 3) capture "
+            "short-term trends and couplings between sensors, with one max-pooling step.\n"
+            "- **Regularisation:** Batch Normalisation, ReLU activations, Dropout 0.2, weight "
+            "decay and early stopping limit over-fitting.\n"
+            "- **Global average pooling** collapses the time axis into 128 values, which a dense "
+            "layer reduces to a 64-value degradation representation."
         )
 
     with col2:
@@ -269,9 +270,10 @@ def _render_model_explanation() -> None:
         r"(1 - \tau)(\hat{y} - y)\right)"
     )
     st.markdown(
-        "To guarantee finite-sample coverage on unseen engines, **Conformalized Quantile "
+        "To correct interval coverage on unseen engines, **Conformalized Quantile "
         "Regression (CQR)** computes empirical calibration non-conformity scores on held-out "
-        "calibration engines:"
+        "calibration engines. The coverage guarantee assumes new data resembles the "
+        "calibration data:"
     )
     st.latex(
         r"E_i = \max(q_{10,i} - y_i, y_i - q_{90,i}), \quad "
@@ -305,9 +307,8 @@ def _render_decision_rule() -> None:
             f"(default $R = {R_DEFAULT:.1f}$):"
         )
         st.latex(
-            r"R = \frac{\text{Cost of late removal (over-estimation)}}"
-            r"{\text{Cost of premature removal (under-estimation)}} = "
-            r"\frac{C_{\text{over}}}{C_{\text{under}}}"
+            r"R = \frac{C_{\text{over}}}{C_{\text{under}}} = "
+            r"\frac{\text{cost of a late removal}}{\text{cost of an early removal}}"
         )
         st.markdown(
             "Minimizing expected linear asymmetric cost "
@@ -363,8 +364,8 @@ def _render_decision_rule() -> None:
 
     st.info(
         "💡 **Operational Interpretation:** *Late engine removal is R× as costly as early removal. "
-        "AeroGuard plans maintenance with a pessimistic estimate that true RUL exceeds with "
-        "probability ≈ 1 − τ*.*"
+        "AeroGuard plans maintenance with a pessimistic estimate that the true RUL exceeds with "
+        "probability ≈ 1 − τ*, where $\\tau^* = 1/(1+R)$.*"
     )
 
     flow_img = FIGURES_DIR / "decision_flow.png"
@@ -479,6 +480,80 @@ def _render_team_and_footer() -> None:
     )
 
 
+def _render_overview() -> None:
+    """Plain-language orientation: inputs, processing, outputs and common questions."""
+    theme.cards(
+        [
+            (
+                "Input",
+                f"{WINDOW} cycles × {len(FEATURES_14)} sensors",
+                "Temperatures, pressures, speeds and bleed flows, one row per flight.",
+            ),
+            (
+                "Model",
+                "Quantile 1D-CNN",
+                "Learns how degradation looks as a pattern over time, not from fixed rules.",
+            ),
+            (
+                "Output",
+                f"{len(QUANTILES)} quantiles of RUL",
+                "A median estimate and a calibrated 80 % range, in flight cycles.",
+            ),
+            (
+                "Decision",
+                "Pull, plan or fly",
+                "Chosen from the range using how costly a late removal is.",
+            ),
+        ]
+    )
+    theme.steps(
+        [
+            ("Standardise", "Each sensor is rescaled using training-engine mean and spread."),
+            ("Window", f"The latest {WINDOW} cycles are stacked; short histories are padded."),
+            ("Predict", "Three convolution layers feed a head that keeps quantiles in order."),
+            ("Calibrate", "Held-out engines tell us how much to widen or shift the ranges."),
+            ("Decide", "The cost ratio picks a cautious percentile; thresholds give the action."),
+        ]
+    )
+
+
+def _render_faq() -> None:
+    """Short answers to the questions a reviewer is likely to ask."""
+    st.markdown("#### ❓ Frequently asked questions")
+    questions = (
+        (
+            "Why predict a range instead of one number?",
+            "Two engines can share a median yet differ a lot in how uncertain it is. The "
+            "range lets the planner be cautious when the data is ambiguous.",
+        ),
+        (
+            f"Why is the target capped at {RUL_CAP} cycles?",
+            "A healthy engine shows no measurable wear, so its exact remaining life cannot "
+            "be read from sensors. The cap tells the model to learn 'healthy' there and "
+            "to concentrate on the degrading phase.",
+        ),
+        (
+            "How is data leakage prevented?",
+            "Engines, not rows, are split into train, validation and calibration groups. "
+            "The scaler is fitted on training engines only, and the official test set is "
+            "used only for final evaluation.",
+        ),
+        (
+            "Is the CNN the most accurate model?",
+            "No. LightGBM and Ridge have lower test RMSE. The Model Performance tab shows "
+            "the figures and why the CNN is still used for the interval-based decision.",
+        ),
+        (
+            "Can this be used on a real aircraft?",
+            "No. It is trained on simulated data with one or two fault types and has no "
+            "certification. It demonstrates a method for decision support.",
+        ),
+    )
+    for question, answer in questions:
+        with st.expander(question):
+            st.markdown(answer)
+
+
 def render(
     predictor: Any = None,
     tag: str = "fd001",
@@ -506,6 +581,7 @@ def render(
         "architecture for the AeroGuard cost-aware jet engine maintenance planner."
     )
 
+    _render_overview()
     _render_problem_and_user()
     st.divider()
     _render_system_pipeline()
@@ -515,5 +591,6 @@ def render(
     _render_decision_rule()
     st.divider()
     _render_dataset_and_limitations()
+    _render_faq()
     st.divider()
     _render_team_and_footer()

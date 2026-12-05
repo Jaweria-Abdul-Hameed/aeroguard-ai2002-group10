@@ -1134,7 +1134,7 @@ def build_slide_13_testing_evidence(prs: Presentation, p: TeamMember) -> None:
     create_footer(slide, p.name, 13)
 
     bullets = [
-        "Test Suite: 275 automated tests pass cleanly via pytest.",
+        "Test Suite: 291 automated tests pass cleanly via pytest.",
         "Invariants: Verifies non-negative RUL and quantile monotonicity.",
         "Zero Leakage: Automated checks confirm train-only scaler fitting.",
         "Code Quality: 100% PEP 8 compliance via Ruff (zero warnings).",
@@ -1154,7 +1154,7 @@ def build_slide_13_testing_evidence(prs: Presentation, p: TeamMember) -> None:
 
     script = (
         "In mission-critical aviation systems, software reliability cannot be an afterthought. "
-        "AeroGuard is verified by 275 automated tests with zero failures. "
+        "AeroGuard is verified by 291 automated tests with zero failures. "
         "Our tests assert physical and mathematical invariants: non-negative RUL, interval "
         "monotonicity, "
         "strict temporal window lengths, and zero-leakage split partitioning. "

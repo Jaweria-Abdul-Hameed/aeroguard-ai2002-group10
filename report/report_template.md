@@ -457,7 +457,7 @@ Run environment check, full 17-step pipeline reproduction, test/lint gates, and 
 
 ## 11.1 Test Architecture, Coverage, and Quality Gates
 
-AeroGuard implements an automated test suite of 38 modules and 275 test cases in `tests/` (including core unit/integration suites covering 232 cases in `docs/TEST_EVIDENCE.md` plus report, slide, PDF export, submission ZIP, and demo dry-run suites), verifying constants, ingestion, preprocessing, 56 engineered features, baseline and deep models, CQR calibration, decision policies, operating regimes, cross-condition transfer, explainability, and online inference parity ($< 0.01$ cycles offline divergence across 100 test engines in $< 3.0$ seconds).
+AeroGuard implements an automated test suite of 39 modules and 291 test cases in `tests/` (including core unit/integration suites covering 232 cases in `docs/TEST_EVIDENCE.md` plus report, slide, PDF export, submission ZIP, and demo dry-run suites), verifying constants, ingestion, preprocessing, 56 engineered features, baseline and deep models, CQR calibration, decision policies, operating regimes, cross-condition transfer, explainability, and online inference parity ($< 0.01$ cycles offline divergence across 100 test engines in $< 3.0$ seconds).
 
 Core package coverage (`aeroguard/` excluding UI) reaches **89.02%** (4,971 statements, 546 missed; $\ge 70\%$ threshold met); UI modules (`aeroguard/ui/`) achieve 88.82% (787 statements); overall coverage is 88.99% across 5,758 statements (`pytest-cov`). `ruff check .` reports zero lint violations, and all 79 files pass formatting verification (`ruff format --check .`).
 

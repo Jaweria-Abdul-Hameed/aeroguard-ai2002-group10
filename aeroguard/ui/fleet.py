@@ -20,16 +20,21 @@ from aeroguard.config import (
     PULL_THRESHOLD,
     RUL_CAP,
 )
+from aeroguard.decision import action_from_rul
 from aeroguard.inference import (
     AeroGuardPredictor,
     load_demo_fleet,
 )
+from aeroguard.ui import theme
 from aeroguard.ui.components import fmt_interval
-from aeroguard.ui.inspector import handle_uploaded_dataframe
+from aeroguard.ui.inspector import handle_uploaded_dataframe, render_sample_downloads
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["render"]
+
+_PRIORITY_CARDS: int = 5
+_RANGE_CHART_ENGINES: int = 30
 
 # Light background tint styles for table rows
 ACTION_ROW_STYLES: dict[str, str] = {
@@ -258,6 +263,110 @@ def _build_fleet_bar_chart(
     return fig
 
 
+def _render_priority(decided_df: pd.DataFrame) -> None:
+    """Show the most urgent engines as cards."""
+    cards = []
+    for rank, row in enumerate(decided_df.head(_PRIORITY_CARDS).itertuples(), start=1):
+        action = str(row.action)
+        cards.append(
+            (
+                f"Priority {rank} · {action.title()}",
+                f"Engine {int(row.engine_id)}",
+                f"Planning value {row.decision_rul:.1f} cycles; median {row.q50:.1f}, "
+                f"range {row.lo:.0f} to {row.hi:.0f}.",
+                ACTION_COLORS.get(action, "#1F4E79"),
+            )
+        )
+    st.markdown("#### 🔎 Look at these first")
+    theme.cards(cards)
+
+
+def _build_range_chart(decided_df: pd.DataFrame) -> go.Figure:
+    """Median and 80 % interval for the most urgent engines, one row per engine."""
+    subset = decided_df.head(_RANGE_CHART_ENGINES).iloc[::-1]
+    labels = [f"Eng {int(e)}" for e in subset["engine_id"]]
+    fig = go.Figure()
+    for action in ["PULL NOW", "PLAN SOON", "SAFE TO FLY"]:
+        mask = (subset["action"] == action).to_numpy()
+        if not mask.any():
+            continue
+        part = subset[mask]
+        fig.add_trace(
+            go.Scatter(
+                x=part["q50"],
+                y=[label for label, keep in zip(labels, mask, strict=True) if keep],
+                mode="markers",
+                name=action,
+                marker=dict(size=10, color=ACTION_COLORS[action]),
+                error_x=dict(
+                    type="data",
+                    symmetric=False,
+                    array=part["hi"] - part["q50"],
+                    arrayminus=part["q50"] - part["lo"],
+                    color=ACTION_COLORS[action],
+                    thickness=2,
+                    width=0,
+                ),
+                hovertemplate="%{y}: median %{x:.1f} cycles<extra></extra>",
+            )
+        )
+    for value in (PULL_THRESHOLD, PLAN_THRESHOLD):
+        fig.add_vline(x=value, line_dash="dot", line_color="#64748b", line_width=1.5)
+    fig.update_layout(
+        title=f"Most urgent {len(subset)} engines: median and 80 % interval",
+        xaxis_title="Remaining Useful Life (cycles)",
+        yaxis=dict(categoryorder="array", categoryarray=labels),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1.0),
+        margin=dict(l=60, r=30, t=70, b=40),
+    )
+    return theme.style_figure(fig, height=max(320, 22 * len(subset) + 120))
+
+
+def _render_truth_check(decided_df: pd.DataFrame, truth_df: pd.DataFrame) -> None:
+    """Compare fleet actions with the known outcome at each engine's last cycle."""
+    merged = decided_df.merge(
+        truth_df[["engine_id", "cycle", "rul"]], on=["engine_id", "cycle"], how="inner"
+    )
+    if merged.empty:
+        return
+    truth_action = pd.Series(action_from_rul(merged["rul"].to_numpy()), index=merged.index)
+    urgent = truth_action == "PULL NOW"
+    caught = int((urgent & (merged["action"] == "PULL NOW")).sum())
+    missed_safe = int((urgent & (merged["action"] == "SAFE TO FLY")).sum())
+    early = int(((truth_action == "SAFE TO FLY") & (merged["action"] != "SAFE TO FLY")).sum())
+
+    with st.expander("🎯 How right were these calls? (known outcomes for this demo fleet)"):
+        theme.cards(
+            [
+                (
+                    "Same action as truth",
+                    f"{int((truth_action == merged['action']).sum())} of {len(merged)}",
+                    "Compared with deciding on the true remaining life.",
+                ),
+                (
+                    "Urgent engines caught",
+                    f"{caught} of {int(urgent.sum())}",
+                    "True RUL within the pull limit and flagged PULL NOW.",
+                ),
+                (
+                    "Urgent called safe",
+                    str(missed_safe),
+                    "The dangerous mistake. Fewer is better.",
+                ),
+                (
+                    "Healthy flagged early",
+                    str(early),
+                    "The price of caution: maintenance planned sooner than needed.",
+                ),
+            ]
+        )
+        table = pd.crosstab(truth_action, merged["action"]).rename_axis(
+            index="True action", columns=None
+        )
+        st.markdown("Rows are the true action, columns are what AeroGuard recommended.")
+        st.dataframe(table.reset_index(), width="stretch", hide_index=True)
+
+
 def render(
     predictor: AeroGuardPredictor | None,
     tag: str,
@@ -279,6 +388,14 @@ def render(
         return
 
     st.subheader("🛫 Fleet Prioritisation & Maintenance Planning")
+    theme.steps(
+        [
+            ("Load a fleet", "A NASA demo fleet or your own multi-engine CSV."),
+            ("Set the risk level", "The cost ratio R in the sidebar re-ranks instantly."),
+            ("Work the list", "Most urgent engines first, with their uncertainty ranges."),
+            ("Export", "Download the maintenance plan as a CSV file."),
+        ]
+    )
     st.markdown(
         "Overview of all engines at their last reported cycle, ranked by asymmetric "
         "cost-aware decision RUL. Adjust the cost ratio **R** in the sidebar to simulate "
@@ -298,16 +415,17 @@ def render(
     )
 
     df_raw: pd.DataFrame | None = None
+    truth_df: pd.DataFrame | None = None
 
     if source_choice == "Official test fleet":
         try:
-            df_raw, _ = _get_demo_fleet(tag, "test")
+            df_raw, truth_df = _get_demo_fleet(tag, "test")
         except Exception as exc:
             st.error(f"Failed to load official test fleet: {exc}")
             return
     elif source_choice == "Holdout run-to-failure engines":
         try:
-            df_raw, _ = _get_demo_fleet(tag, "holdout")
+            df_raw, truth_df = _get_demo_fleet(tag, "holdout")
         except Exception as exc:
             st.error(f"Failed to load holdout engines: {exc}")
             return
@@ -321,6 +439,7 @@ def render(
                 "Sample files are located in data/sample/."
             ),
         )
+        render_sample_downloads("fleet_sample")
         if uploaded_file is not None:
             cleaned_df, messages = handle_uploaded_dataframe(uploaded_file)
             for err in messages.errors:
@@ -350,6 +469,13 @@ def render(
     if df_raw is None or df_raw.empty:
         st.warning("No fleet telemetry available to display.")
         return
+
+    if source_choice == "Upload CSV":
+        range_errors = predictor.check_input_range(df_raw)
+        if range_errors:
+            for err in range_errors:
+                st.error(err)
+            return
 
     # Compute or retrieve cached quantiles (does NOT rerun when R changes)
     data_hash = _hash_dataframe(df_raw)
@@ -386,18 +512,22 @@ def render(
     col_pull, col_plan, col_safe = st.columns(3)
     with col_pull:
         st.metric(
+            border=True,
             label="🚨 PULL NOW",
             value=f"{n_pull} engines",
             delta=f"{n_pull / n_total * 100:.1f} % of fleet" if n_total > 0 else None,
             delta_color="inverse",
+            delta_arrow="off",
             help=f"Immediate shop removal required (Decision RUL ≤ {PULL_THRESHOLD} cycles).",
         )
     with col_plan:
         st.metric(
+            border=True,
             label="⚠️ PLAN SOON",
             value=f"{n_plan} engines",
             delta=f"{n_plan / n_total * 100:.1f} % of fleet" if n_total > 0 else None,
             delta_color="off",
+            delta_arrow="off",
             help=(
                 f"Schedule maintenance within {PLAN_THRESHOLD} cycles "
                 f"({PULL_THRESHOLD} < Decision RUL ≤ {PLAN_THRESHOLD} cycles)."
@@ -405,26 +535,39 @@ def render(
         )
     with col_safe:
         st.metric(
+            border=True,
             label="✅ SAFE TO FLY",
             value=f"{n_safe} engines",
             delta=f"{n_safe / n_total * 100:.1f} % of fleet" if n_total > 0 else None,
             delta_color="normal",
+            delta_arrow="off",
             help=f"Safe for continued operations (Decision RUL > {PLAN_THRESHOLD} cycles).",
         )
+
+    theme.note(
+        "Fleet summary",
+        f"{n_pull + n_plan} of {n_total} engines need maintenance attention at R = {R:g}: "
+        f"{n_pull} should come off wing now and {n_plan} should be booked in soon. The "
+        f"typical (median) engine has about {decided_df['q50'].median():.0f} cycles left. "
+        "Raising R moves borderline engines into the more urgent groups.",
+    )
+    _render_priority(decided_df)
 
     # 2. Plotly Fleet Distribution Chart
     chart_view = st.radio(
         "Fleet Visualization Mode",
-        options=["Distribution Histogram", "Ranked Engine Bars"],
+        options=["Distribution Histogram", "Ranked Engine Bars", "Uncertainty Ranges"],
         horizontal=True,
         key="fleet_chart_view_radio",
-        help="Toggle between fleet decision RUL histogram and per-engine bar ranking.",
+        help="Histogram of the fleet, per-engine ranking, or intervals for the most urgent.",
     )
 
     if chart_view == "Distribution Histogram":
-        fig = _build_fleet_histogram(decided_df, R=R, tau_star=tau_star)
+        fig = theme.style_figure(_build_fleet_histogram(decided_df, R=R, tau_star=tau_star), 400)
+    elif chart_view == "Ranked Engine Bars":
+        fig = theme.style_figure(_build_fleet_bar_chart(decided_df, R=R), 420)
     else:
-        fig = _build_fleet_bar_chart(decided_df, R=R)
+        fig = _build_range_chart(decided_df)
 
     st.plotly_chart(fig, width="stretch")
 
@@ -455,7 +598,16 @@ def render(
         key="fleet_download_csv_btn",
     )
 
-    styled_df = display_df.style.apply(_style_action_row, axis=1).format(
+    shown_actions = st.multiselect(
+        "Show only these actions",
+        options=["PULL NOW", "PLAN SOON", "SAFE TO FLY"],
+        default=["PULL NOW", "PLAN SOON", "SAFE TO FLY"],
+        help="Filters the table only. The download above always holds the full fleet.",
+        key="fleet_action_filter",
+    )
+    visible_df = display_df[display_df["Action"].isin(shown_actions)]
+
+    styled_df = visible_df.style.apply(_style_action_row, axis=1).format(
         {
             "Median RUL": "{:.1f}",
             "Decision RUL": "{:.1f}",
@@ -476,3 +628,6 @@ def render(
             ),
         },
     )
+
+    if truth_df is not None and not truth_df.empty:
+        _render_truth_check(decided_df, truth_df)

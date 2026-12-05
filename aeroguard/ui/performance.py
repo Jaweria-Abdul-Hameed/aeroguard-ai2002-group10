@@ -15,16 +15,21 @@ from typing import Any
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from plotly.subplots import make_subplots
 
 from aeroguard.config import (
+    DATA_SAMPLE,
     FIGURES_DIR,
     METRICS_DIR,
+    PLAN_THRESHOLD,
     POLICY_COST_FAILURE,
+    PULL_THRESHOLD,
     R_DEFAULT,
+    RUL_CAP,
     SENSOR_INFO,
     TARGET_COVERAGE,
 )
+from aeroguard.inference import validate_upload
+from aeroguard.ui import theme
 
 logger = logging.getLogger(__name__)
 
@@ -86,7 +91,9 @@ def _render_model_comparison(summary: dict[str, Any] | None) -> None:
         "> **How to read this:** Compares predictive accuracy and interval coverage across all "
         "baseline and neural architectures on the official C-MAPSS test set "
         "(last cycle per engine, $N=100$). Lower RMSE, MAE, and NASA asymmetric score denote "
-        "superior prognostic accuracy; lower late rate ($ŷ > y$) reflects safer predictions."
+        "superior prognostic accuracy; lower late rate ($ŷ > y$) reflects safer predictions. "
+        "RMSE is the typical size of an error in flights, with big errors counting extra; the "
+        "NASA score punishes optimistic (late) errors more than cautious ones."
     )
 
     if summary is None:
@@ -137,6 +144,32 @@ def _render_model_comparison(summary: dict[str, Any] | None) -> None:
         df_comp = pd.DataFrame(rows)
         st.dataframe(df_comp, width="stretch", hide_index=True)
 
+        bars = [
+            (_MODEL_DISPLAY_NAMES.get(m, m), summary[m]["test_last"]["rmse"], m)
+            for m in model_order
+            if summary.get(m, {}).get("test_last", {}).get("rmse") is not None
+        ]
+        bars.sort(key=lambda item: item[1], reverse=True)
+        fig = go.Figure(
+            go.Bar(
+                x=[value for _, value, _ in bars],
+                y=[name for name, _, _ in bars],
+                orientation="h",
+                marker_color=[
+                    theme.SERIES_MEDIAN if m == "cnn_quantile" else "#94a3b8" for _, _, m in bars
+                ],
+                text=[f"{value:.2f}" for _, value, _ in bars],
+                textposition="outside",
+                cliponaxis=False,
+            )
+        )
+        fig.update_layout(
+            title="Test RMSE by model (shorter is better; blue = the app's CNN)",
+            xaxis_title="RMSE (cycles)",
+            margin={"l": 10, "r": 50, "t": 50, "b": 40},
+        )
+        st.plotly_chart(theme.style_figure(fig, height=320), width="stretch")
+
     _render_figure(
         "cnn_pred_vs_true_fd001.png",
         "Predicted vs Ground-Truth RUL for 1D-CNN Quantile on FD001 Test Set (last cycle).",
@@ -149,8 +182,9 @@ def _render_uncertainty_calibration(calib: dict[str, Any] | None) -> None:
     st.markdown(
         "> **How to read this:** Evaluates empirical coverage of nominal 80 % prediction "
         "intervals $[q_{0.10}, q_{0.90}]$ before and after Conformalized Quantile Regression "
-        "(CQR). Calibrating interval width on held-out calibration engines restores coverage to "
-        "$\\ge 80 \\%$ on unseen engines without retraining."
+        "(CQR). Coverage is the share of cases where the truth falls inside the interval. "
+        "Calibration adjusts the interval width on held-out engines without retraining; it "
+        "holds when new data resembles the calibration data, not under a change of conditions."
     )
 
     if calib is None:
@@ -247,20 +281,26 @@ def _render_decision_quality(decision: dict[str, Any] | None) -> None:
         st.dataframe(df_dec, width="stretch", hide_index=True)
 
     # Highlight critical miss rate at evaluated cost ratios
-    crit_notes = [
-        f"R={r['R']:.0f}: {r['critical_miss_rate'] * 100:.1f} %"
+    evaluated = [
+        r
         for r in test_records
-        if r.get("R") in (1.0, 5.0, 20.0) and "critical_miss_rate" in r
+        if r.get("model") == "cnn_quantile"
+        and r.get("R") in (1.0, 5.0, 20.0)
+        and r.get("critical_miss_rate") is not None
     ]
-    if crit_notes:
-        st.success(
-            f"Critical Miss Rate at evaluated cost ratios ({', '.join(crit_notes)}) — "
-            "Zero safety-critical misses across all test engines."
+    if evaluated:
+        notes = ", ".join(
+            f"R={r['R']:.0f}: {r['critical_miss_rate'] * 100:.1f} %" for r in evaluated
         )
+        message = f"Critical Miss Rate of the CNN at evaluated cost ratios ({notes})."
+        if all(r["critical_miss_rate"] == 0 for r in evaluated):
+            st.success(f"{message} No urgent test engine was called safe.")
+        else:
+            st.warning(f"{message} Some urgent engines were called safe.")
 
     _render_figure(
         "decision_confusion_fd001.png",
-        "Action Confusion Matrices across Cost Ratios R=1, 5, 20 and LightGBM on FD001 Test Set.",
+        "Action confusion matrices at cost ratios R=1, 5 and 20 on the FD001 holdout engines.",
     )
 
 
@@ -314,39 +354,27 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
     col_tradeoff, col_cost = st.columns(2)
 
     with col_tradeoff:
-        fig_tradeoff = make_subplots(specs=[[{"secondary_y": True}]])
-        fig_tradeoff.add_trace(
+        fig_tradeoff = go.Figure(
             go.Scatter(
                 x=r_vals,
                 y=mean_wasted,
                 name="Mean Wasted Cycles",
                 mode="lines+markers",
-                line={"color": "#1F4E79", "width": 2.5},
-                marker={"size": 7},
-            ),
-            secondary_y=False,
-        )
-        fig_tradeoff.add_trace(
-            go.Scatter(
-                x=r_vals,
-                y=failures,
-                name="In-Service Failures",
-                mode="lines+markers",
-                line={"color": "#C62828", "width": 2.5, "dash": "dash"},
-                marker={"size": 7, "symbol": "square"},
-            ),
-            secondary_y=True,
+                line={"color": theme.SERIES_MEDIAN, "width": 2},
+                marker={"size": 8},
+            )
         )
         fig_tradeoff.update_layout(
-            title="Operational Trade-off vs Cost Ratio R",
+            title="Engine life thrown away vs cost ratio R",
             xaxis_title="Cost Ratio R (Safety Penalty Multiplier)",
-            legend={"orientation": "h", "yanchor": "bottom", "y": 1.08, "xanchor": "right", "x": 1},
-            margin={"l": 65, "r": 40, "t": 85, "b": 40},
-            height=380,
+            yaxis_title="Wasted Cycles (cycles/engine)",
+            margin={"l": 65, "r": 20, "t": 60, "b": 40},
         )
-        fig_tradeoff.update_yaxes(title_text="Wasted Cycles (cycles/engine)", secondary_y=False)
-        fig_tradeoff.update_yaxes(title_text="Failures (count)", secondary_y=True)
-        st.plotly_chart(fig_tradeoff, width="stretch")
+        st.plotly_chart(theme.style_figure(fig_tradeoff), width="stretch")
+        st.caption(
+            "In-service failures across the tested R values: "
+            f"minimum {min(failures)}, maximum {max(failures)}."
+        )
 
     with col_cost:
         fig_cost = go.Figure()
@@ -443,6 +471,15 @@ def _render_policy_simulation(policy: dict[str, Any] | None) -> None:
         df_pol = pd.DataFrame(summary_rows)
         st.dataframe(df_pol, width="stretch", hide_index=True)
 
+    if max(failures) == 0:
+        theme.note(
+            "How to interpret this honestly",
+            "No policy in this simulation has an in-service failure at any R, so raising R "
+            "only adds wasted life and the lowest simulated cost is at the smallest R. The "
+            "protection a higher R buys shows up in the test-set late rate (section 3), not "
+            "in this holdout simulation.",
+        )
+
 
 def _render_cross_condition(cross_cond: dict[str, Any] | None) -> None:
     """Render Section 5: Cross-Condition regime transfer table and figure."""
@@ -451,7 +488,8 @@ def _render_cross_condition(cross_cond: dict[str, Any] | None) -> None:
         "> **How to read this:** Evaluates cross-dataset transfer from single-condition FD001 "
         "to 6-condition flight profiles (FD002/FD004). Unnormalized zero-shot transfer suffers "
         "severe distribution shift, whereas regime-aware normalisation (clustering 6 operating "
-        "modes via K-Means) restores single-condition prognostic accuracy."
+        "modes via K-Means) recovers most of that loss on FD002. FD004 stays harder because "
+        "it also contains a fault type never seen in training."
     )
 
     if cross_cond is None:
@@ -570,6 +608,239 @@ def _render_explainability(explain: dict[str, Any] | None) -> None:
     )
 
 
+def _render_headlines(summary: dict[str, Any] | None, decision: dict[str, Any] | None) -> None:
+    """Show the main findings, strengths and weaknesses, before the detail."""
+    if not summary or not decision:
+        return
+    cnn = summary.get("cnn_quantile", {}).get("test_last", {})
+    lgbm = summary.get("lgbm", {}).get("test_last", {})
+    ridge = summary.get("ridge", {}).get("test_last", {})
+    mean = summary.get("mean_baseline", {}).get("test_last", {})
+    r5 = next(
+        (
+            r
+            for r in decision.get("records", [])
+            if r.get("split") == "test_last"
+            and r.get("model") == "cnn_quantile"
+            and r.get("R") == R_DEFAULT
+        ),
+        None,
+    )
+    if not (cnn and lgbm and ridge and mean and r5):
+        return
+    theme.cards(
+        [
+            (
+                "CNN test error (RMSE)",
+                f"{cnn['rmse']:.2f} cycles",
+                f"Guessing the average would give {mean['rmse']:.2f}.",
+            ),
+            (
+                "Calibrated 80 % coverage",
+                f"{cnn['coverage_calibrated'] * 100:.0f} %",
+                f"Mean interval width {cnn['mean_width_calibrated']:.1f} cycles.",
+            ),
+            (
+                f"Urgent engines caught (R={R_DEFAULT:g})",
+                f"{r5['pull_now_recall'] * 100:.0f} %",
+                f"{r5['n_true_pull_now']} test engines truly needed pulling.",
+            ),
+            (
+                "Overall action accuracy",
+                f"{r5['accuracy'] * 100:.0f} %",
+                f"At R={R_DEFAULT:g}, three possible actions.",
+            ),
+        ]
+    )
+    theme.note(
+        "The honest headline",
+        f"On single-number accuracy the CNN is not the best model here: LightGBM reaches "
+        f"{lgbm['rmse']:.2f} and Ridge regression {ridge['rmse']:.2f} cycles, against "
+        f"{cnn['rmse']:.2f} for the CNN. The CNN is used because it predicts a whole range "
+        "of quantiles with one network, errs on the optimistic side less often "
+        f"({cnn['late_rate'] * 100:.0f} % vs {lgbm['late_rate'] * 100:.0f} % of test engines "
+        "for LightGBM) and drives the cost-aware decision rule.",
+    )
+
+
+def _render_error_analysis() -> None:
+    """Section 7: where the CNN is wrong, from the saved test-set predictions."""
+    st.subheader("7. Error Analysis (where the CNN goes wrong)")
+    st.markdown(
+        "> **How to read this:** Each dot is one official test engine at its last cycle. "
+        "On the dashed line the prediction is exact; above it the model is optimistic "
+        "(more dangerous), below it the model is cautious."
+    )
+    path = METRICS_DIR / "cnn_test_predictions_fd001.csv"
+    if not path.is_file():
+        st.warning("File 'cnn_test_predictions_fd001.csv' not found.")
+        return
+    preds = pd.read_csv(path)
+    preds["error"] = preds["q50"] - preds["y"]
+    limit = float(max(preds["y"].max(), preds["q50"].max())) + 8.0
+
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=[0, limit],
+            y=[0, limit],
+            mode="lines",
+            line={"color": "#94a3b8", "dash": "dash", "width": 1.5},
+            name="Exact",
+            hoverinfo="skip",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=preds["y"],
+            y=preds["q50"],
+            mode="markers",
+            marker={"size": 8, "color": theme.SERIES_MEDIAN, "line": {"width": 1, "color": "#fff"}},
+            customdata=preds[["engine_id", "error"]],
+            hovertemplate=(
+                "Engine %{customdata[0]}<br>true %{x:.0f}, predicted %{y:.1f}"
+                "<br>error %{customdata[1]:+.1f}<extra></extra>"
+            ),
+            name="Test engines",
+        )
+    )
+    fig.update_layout(
+        title="Predicted vs true Remaining Useful Life",
+        xaxis_title="True RUL (cycles, capped)",
+        yaxis_title="Predicted median RUL (cycles)",
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "right", "x": 1},
+    )
+    st.plotly_chart(theme.style_figure(fig, height=440), width="stretch")
+
+    edges = [-1, PULL_THRESHOLD, PLAN_THRESHOLD, 80, RUL_CAP - 1, RUL_CAP]
+    labels = [
+        f"0 to {PULL_THRESHOLD}",
+        f"{PULL_THRESHOLD + 1} to {PLAN_THRESHOLD}",
+        f"{PLAN_THRESHOLD + 1} to 80",
+        f"81 to {RUL_CAP - 1}",
+        f"{RUL_CAP} (capped)",
+    ]
+    preds["band"] = pd.cut(preds["y"], bins=edges, labels=labels)
+    by_band = preds.groupby("band", observed=True)["error"].agg(
+        engines="size",
+        mae=lambda e: e.abs().mean(),
+        bias="mean",
+    )
+    st.markdown("**Error by how close the engine really is to failure**")
+    st.dataframe(
+        pd.DataFrame(
+            {
+                "True RUL band": by_band.index.astype(str),
+                "Engines": by_band["engines"].to_numpy(),
+                "Mean absolute error": by_band["mae"].round(1).to_numpy(),
+                "Average bias (+ = optimistic)": by_band["bias"].round(1).to_numpy(),
+            }
+        ),
+        width="stretch",
+        hide_index=True,
+    )
+
+    worst = preds.reindex(preds["error"].abs().sort_values(ascending=False).index).head(5)
+    st.markdown("**Five largest misses**")
+    st.dataframe(
+        pd.DataFrame(
+            {
+                "Test engine": worst["engine_id"].astype(int).to_numpy(),
+                "True RUL": worst["y"].round(0).to_numpy(),
+                "Predicted median": worst["q50"].round(1).to_numpy(),
+                "Error": worst["error"].round(1).to_numpy(),
+            }
+        ),
+        width="stretch",
+        hide_index=True,
+    )
+    theme.note(
+        "What the pattern says",
+        "The model is most accurate where it matters most.",
+        bullets=[
+            "Close to failure the sensor signature is strong and errors are smallest.",
+            "In mid life wear is faint, errors grow and the estimate leans optimistic.",
+            "Very healthy engines are under-estimated, which is the safe direction.",
+        ],
+    )
+
+
+def _reliability_cases() -> list[tuple[str, pd.DataFrame, bool]]:
+    """Build (description, input table, should be accepted) cases from a sample file."""
+    base = pd.read_csv(DATA_SAMPLE / "sample_degrading_engine.csv")
+    sensors = [c for c in base.columns if c.startswith("sensor_")]
+    zeros = base.copy()
+    zeros[sensors] = 0.0
+    infinite = base.astype({"sensor_4": float})
+    infinite.loc[infinite.index[-1], "sensor_4"] = float("inf")
+    blank = base.astype({"sensor_4": float})
+    blank.loc[blank.index[-1], "sensor_4"] = float("nan")
+    text = base.astype({"sensor_4": object})
+    text.loc[text.index[-1], "sensor_4"] = "hot"
+    repeated = pd.concat([base, base.tail(1)], ignore_index=True)
+    return [
+        ("A normal engine", base, True),
+        ("Only 5 cycles of history", base.head(5), True),
+        ("A required sensor column removed", base.drop(columns="sensor_11"), False),
+        ("One blank reading", blank, False),
+        ("Text in a numeric column", text, False),
+        ("An infinite reading", infinite, False),
+        ("A repeated cycle number", repeated, False),
+        ("Header row only", base.head(0), False),
+        ("All sensors reading zero", zeros, False),
+        ("One sensor in the wrong units", base.assign(sensor_4=base["sensor_4"] * 10), False),
+    ]
+
+
+def _render_reliability_checks(predictor: Any) -> None:
+    """Section 8: run valid and invalid inputs through the real pipeline on demand."""
+    st.subheader("8. Live Reliability Checks")
+    st.markdown(
+        "Press the button to push valid, boundary and deliberately broken inputs through "
+        "the same validation and model code the upload page uses. Results are computed "
+        "now, not stored."
+    )
+    if predictor is None:
+        st.info("Load a model to run the checks.")
+        return
+    if not st.button("Run reliability checks", type="primary", key="run_reliability"):
+        return
+
+    results = []
+    for description, frame, should_accept in _reliability_cases():
+        cleaned, messages = validate_upload(frame)
+        reasons = list(messages.errors)
+        if cleaned is not None:
+            reasons = list(predictor.check_input_range(cleaned))
+        accepted = cleaned is not None and not reasons
+        outcome = "Accepted" if accepted else "Rejected"
+        detail = reasons[0] if reasons else ""
+        if accepted:
+            first = predictor.predict_fleet_quantiles(cleaned)
+            second = predictor.predict_fleet_quantiles(cleaned)
+            same = first.equals(second)
+            detail = (
+                f"Median {first['q50'].iloc[0]:.1f} cycles; repeat run "
+                f"{'identical' if same else 'DIFFERENT'}."
+            )
+        results.append(
+            {
+                "Test case": description,
+                "Expected": "Accepted" if should_accept else "Rejected",
+                "Got": outcome,
+                "Pass": "✅" if accepted == should_accept else "❌",
+                "Detail": detail,
+            }
+        )
+
+    table = pd.DataFrame(results)
+    passed = int((table["Pass"] == "✅").sum())
+    (st.success if passed == len(table) else st.error)(
+        f"{passed} of {len(table)} checks behaved as expected."
+    )
+    st.dataframe(table, width="stretch", hide_index=True)
+
+
 def render(
     predictor: Any = None,
     tag: str = "fd001",
@@ -580,7 +851,7 @@ def render(
     """Render Tab 3: Model Performance with complete empirical evaluation evidence.
 
     Args:
-        predictor: Optional AeroGuardPredictor instance (unused in static metrics tab).
+        predictor: Optional AeroGuardPredictor, used by the live reliability checks.
         tag: Active model tag identifier (e.g. ``"fd001"``).
         R: Active maintenance cost ratio parameter from sidebar slider.
         *args: Extra positional arguments for interface compatibility.
@@ -605,7 +876,9 @@ def render(
     cross_cond = _load_metrics_json("cross_condition.json")
     explain = _load_metrics_json(f"explain_{tag}.json") or _load_metrics_json("explain_fd001.json")
 
-    # Render each of the 6 core evaluation sections
+    _render_headlines(summary, decision)
+
+    # Render each of the core evaluation sections
     _render_model_comparison(summary)
     st.divider()
 
@@ -622,3 +895,9 @@ def render(
     st.divider()
 
     _render_explainability(explain)
+    st.divider()
+
+    _render_error_analysis()
+    st.divider()
+
+    _render_reliability_checks(predictor)

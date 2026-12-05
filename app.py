@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 import streamlit as st
 
 from aeroguard.inference import AeroGuardPredictor, load_demo_fleet
-from aeroguard.ui import about, fleet, inspector, performance, sidebar
+from aeroguard.ui import about, fleet, inspector, performance, sidebar, theme
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -56,10 +56,20 @@ def main() -> None:
         layout="wide",
     )
 
-    st.title("✈️ AeroGuard: Jet Engine RUL & Maintenance Decision Support")
-    st.markdown(
-        "Predicting remaining useful life with calibrated 1D-CNN quantile uncertainty "
-        "and asymmetric cost-optimal maintenance policies on NASA C-MAPSS data."
+    theme.inject_css()
+    theme.hero(
+        "✈️ AeroGuard: Jet Engine RUL & Maintenance Decision Support",
+        "How many flights does this engine have left, how sure are we, and what should "
+        "the maintenance planner do about it? AeroGuard reads the last 30 flight cycles "
+        "of sensor data, predicts a range for the Remaining Useful Life with a neural "
+        "network, and turns that range into a clear maintenance action.",
+        (
+            "Quantile 1D-CNN",
+            "Calibrated 80 % intervals",
+            "Cost-aware decisions",
+            "NASA C-MAPSS simulated data",
+            "AI2002 · Path A · Group 10",
+        ),
     )
 
     tag, cost_ratio = sidebar.render_sidebar()
@@ -69,6 +79,12 @@ def main() -> None:
     except Exception as exc:
         st.error(f"Error loading model artifacts for '{tag}': {exc}")
         predictor = None
+
+    if predictor is not None and tag != "fd001":
+        st.info(
+            "Regime-aware FD002 model selected. The Model Performance tab reports the "
+            "FD001 benchmark, with FD002 results in its cross-condition section."
+        )
 
     tab_inspector, tab_fleet, tab_perf, tab_about = st.tabs(
         [

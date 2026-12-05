@@ -61,6 +61,8 @@ exact function signatures and `docs/TEST_EVIDENCE.md` for the 32-file `tests/` i
 | Module | Responsibility |
 |---|---|
 | `aeroguard/ui/__init__.py` | Subpackage marker exporting UI tab and widget modules (`about`, `components`, `fleet`, `inspector`, `performance`, `sidebar`). |
+| `aeroguard/ui/single.py` | Single prediction form in Tab 1: type one engine's latest readings; an example engine's last 30 flights are shifted to match (`inference.apply_latest_readings`) and both the CNN and LightGBM predict. |
+| `aeroguard/ui/theme.py` | Shared stylesheet and HTML building blocks (hero banner, stat cards, explanation panels, step strip, threshold position bar) and chart styling. |
 | `aeroguard/ui/sidebar.py` | Renders global sidebar controls: available model selector (`fd001` / `fd002_regime`), cost ratio slider `R` with live `tau*(R)`, and airworthiness disclaimer. |
 | `aeroguard/ui/components.py` | Reusable UI presentation helpers rendering colour-coded HTML `action_badge` cards and formatted interval strings (`fmt_interval`). |
 | `aeroguard/ui/inspector.py` | Tab 1 (`Engine Inspector`): selects test/holdout/uploaded engine and cycle, shows action badge, Plotly RUL progression & sensor charts, and local SHAP/occlusion plots. |
