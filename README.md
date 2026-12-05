@@ -92,7 +92,7 @@ Open [http://localhost:8501](http://localhost:8501) in your browser. The app fea
 ### 5.2 Automated Testing and Code Quality
 Run the complete automated test suite and linter checks:
 ```powershell
-# Run all 291 unit, scenario, and AppTest tests
+# Run all 295 unit, scenario, and AppTest tests
 .\.venv\Scripts\python.exe -m pytest -q
 
 # Run fast PEP 8 and static analysis checks
@@ -285,7 +285,7 @@ AeroGuard/
 │   ├── DECISIONS.md           # Recorded architectural choices and approved amendments
 │   ├── ENVIRONMENT.md         # Hardware specifications and environment configuration
 │   └── TEAM.md                # Team members, student roll numbers, and contribution statements
-└── tests/                     # Automated test suite (291 passing tests across 39 modules)
+└── tests/                     # Automated test suite (295 passing tests across 39 modules)
 ```
 
 ---

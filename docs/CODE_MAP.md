@@ -61,6 +61,7 @@ exact function signatures and `docs/TEST_EVIDENCE.md` for the 32-file `tests/` i
 | Module | Responsibility |
 |---|---|
 | `aeroguard/ui/__init__.py` | Subpackage marker exporting UI tab and widget modules (`about`, `components`, `fleet`, `inspector`, `performance`, `sidebar`). |
+| `aeroguard/ui/model_gallery.py` | Tab 3 section 9: how the CNN, LightGBM and Ridge work, with a live CNN layer table, a drawn LightGBM tree, Ridge weights and an explanation for every model figure. |
 | `aeroguard/ui/single.py` | Single prediction form in Tab 1: type one engine's latest readings; an example engine's last 30 flights are shifted to match (`inference.apply_latest_readings`) and both the CNN and LightGBM predict. |
 | `aeroguard/ui/theme.py` | Shared stylesheet and HTML building blocks (hero banner, stat cards, explanation panels, step strip, threshold position bar) and chart styling. |
 | `aeroguard/ui/sidebar.py` | Renders global sidebar controls: available model selector (`fd001` / `fd002_regime`), cost ratio slider `R` with live `tau*(R)`, and airworthiness disclaimer. |

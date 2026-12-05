@@ -29,7 +29,7 @@ from aeroguard.config import (
     TARGET_COVERAGE,
 )
 from aeroguard.inference import validate_upload
-from aeroguard.ui import theme
+from aeroguard.ui import model_gallery, theme
 
 logger = logging.getLogger(__name__)
 
@@ -174,6 +174,14 @@ def _render_model_comparison(summary: dict[str, Any] | None) -> None:
         "cnn_pred_vs_true_fd001.png",
         "Predicted vs Ground-Truth RUL for 1D-CNN Quantile on FD001 Test Set (last cycle).",
     )
+    model_gallery.figure_note(
+        "One point per official test engine (100) at its last flight: true remaining life across, "
+        "CNN median up, with a bar for the raw 10 to 90 % range.",
+        "Points on the dashed line are perfect; above it is optimistic, below is cautious. A bar "
+        "crossing the line contains the truth.",
+        "Errors are small close to failure and larger mid-life. Section 9 explains this and the "
+        "matching LightGBM chart in more detail.",
+    )
 
 
 def _render_uncertainty_calibration(calib: dict[str, Any] | None) -> None:
@@ -228,6 +236,16 @@ def _render_uncertainty_calibration(calib: dict[str, Any] | None) -> None:
     _render_figure(
         "calibration_coverage_fd001.png",
         "Empirical Coverage vs Nominal Confidence Level for Raw vs Calibrated Models.",
+    )
+    model_gallery.figure_note(
+        "The share of cases whose true remaining life fell inside the 80 % range, before (grey) "
+        "and after (blue) calibration, for the CNN and the LightGBM quantile models. Left: last "
+        "window of each test engine (100). Right: all 13,096 test windows.",
+        "The red dashed line is the 80 % target. Bars above it mean the range is wide enough; "
+        "below it means the range is too narrow.",
+        "Calibration lifts every bar above the target: the CNN from 0.82 to 0.86 and LightGBM from"
+        " 0.73 to 0.86 on last windows. LightGBM's raw range was clearly too narrow (0.62 over all"
+        " windows).",
     )
 
 
@@ -301,6 +319,15 @@ def _render_decision_quality(decision: dict[str, Any] | None) -> None:
     _render_figure(
         "decision_confusion_fd001.png",
         "Action confusion matrices at cost ratios R=1, 5 and 20 on the FD001 holdout engines.",
+    )
+    model_gallery.figure_note(
+        "For every window of the 30 holdout engines (6,224), the action AeroGuard chose (columns) "
+        "against the action perfect knowledge would choose (rows), at R = 1, 5 and 20.",
+        "The diagonal is correct. The top-right cell is the dangerous one: an engine that needed "
+        "pulling but was called safe. Darker means a larger share of that row.",
+        "There are no dangerous misses at any R. Raising R pulls engines earlier: urgent engines "
+        "caught rise from 86.5 % to 99.8 % and 100 %, while overall accuracy falls from 92.6 % to "
+        "89.0 % and 77.9 % because more engines are pulled early.",
     )
 
 
@@ -531,6 +558,15 @@ def _render_cross_condition(cross_cond: dict[str, Any] | None) -> None:
         "cross_condition_comparison.png",
         "Cross-Condition Transfer Performance: Zero-Shot vs Regime-Aware Normalisation.",
     )
+    model_gallery.figure_note(
+        "Error (RMSE) on FD002 and FD004, which fly in six different conditions. Hatched bars use "
+        "the FD001 models unchanged; solid bars use models with normalisation per flight "
+        "condition. The left chart has a log scale, the right a normal one.",
+        "Shorter bars are better. Compare hatched and solid bars of the same colour.",
+        "Used unchanged, the CNN fails completely (RMSE about 7,563). Normalising per condition "
+        "brings FD002 down to 16.96 (LightGBM 14.23). FD004 adds a fault type never seen in "
+        "training and the CNN drops to 38.66 (LightGBM 22.32).",
+    )
 
 
 def _render_explainability(explain: dict[str, Any] | None) -> None:
@@ -605,6 +641,13 @@ def _render_explainability(explain: dict[str, Any] | None) -> None:
     _render_figure(
         "importance_comparison_fd001.png",
         "Consensus Feature Importance: 1D-CNN Permutation Importance vs LightGBM SHAP.",
+    )
+    model_gallery.figure_note(
+        "The 14 sensors ranked by importance: LightGBM on the left (SHAP), the CNN on the right "
+        "(permutation).",
+        "Longer bars matter more to that model. Compare the order of the two lists.",
+        "Both put T50 first, but after that the orders differ (Spearman rho = 0.09, p = 0.76): the"
+        " two models use the sensors differently.",
     )
 
 
@@ -901,3 +944,6 @@ def render(
     st.divider()
 
     _render_reliability_checks(predictor)
+    st.divider()
+
+    model_gallery.render(predictor, R)

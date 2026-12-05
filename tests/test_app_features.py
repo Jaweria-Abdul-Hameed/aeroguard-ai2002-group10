@@ -180,3 +180,46 @@ def test_single_prediction_rejects_impossible_reading() -> None:
     assert not at.exception
     assert any("out of range" in e.value for e in at.error)
     assert not any("Decision RUL:" in m.value for m in at.markdown)
+
+
+def test_cnn_layer_table_matches_saved_model(predictor: AeroGuardPredictor) -> None:
+    from aeroguard.ui.model_gallery import cnn_layer_table
+
+    table = cnn_layer_table(predictor.cnn, len(predictor.features))
+    assert table["Parameters"].iloc[-1] == sum(p.numel() for p in predictor.cnn.parameters())
+    assert table["Parameters"].iloc[1:-1].sum() == table["Parameters"].iloc[-1]
+    assert table["Output shape"].iloc[-2] == "7 values"
+
+
+def test_lgbm_tree_figure_draws_first_tree(predictor: AeroGuardPredictor) -> None:
+    from aeroguard.ui.model_gallery import lgbm_tree_figure
+
+    fig = lgbm_tree_figure(predictor.lgbm, 0)
+    texts = [a.text for a in fig.layout.annotations]
+    assert any("T30 mean" in t for t in texts)
+    assert sum("yes" == t for t in texts) == 7
+
+
+def test_model_gallery_every_model() -> None:
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=240).run()
+    assert any("9. Inside the Models" in s.value for s in at.subheader)
+    gallery = next(r for r in at.radio if r.label == "Choose a model to look inside")
+    for option in gallery.options:
+        gallery.set_value(option).run()
+        assert not at.exception, option
+        gallery = next(r for r in at.radio if r.label == "Choose a model to look inside")
+
+
+def test_test_set_predictions_match_saved_metrics(predictor: AeroGuardPredictor) -> None:
+    from aeroguard.ui.model_gallery import confusion_figure, error_heatmaps, test_set_predictions
+
+    preds = test_set_predictions(predictor, 5.0)
+    assert len(preds) == 100
+    saved = load_json(METRICS_DIR / "summary.json")
+    for column, model in (("lgbm", "lgbm"), ("ridge", "ridge"), ("cnn_q50", "cnn_quantile")):
+        rmse = float(np.sqrt(np.mean(np.square(preds[column] - preds["rul"]))))
+        assert rmse == pytest.approx(saved[model]["test_last"]["rmse"], abs=0.01), column
+    pull = preds["true_action"] == "PULL NOW"
+    assert (preds.loc[pull, "cnn_action"] == "PULL NOW").all()
+    assert len(confusion_figure(preds, 5.0).data) == 3
+    assert len(error_heatmaps(preds).data) == 2

@@ -285,6 +285,8 @@ On the **`Official test fleet`** ($N = 100$ engines at final observed cycles), m
 | Upload CSV | Sample downloads and range guard | A file with zeroed or wrong-unit sensors is refused. |
 | Fleet Overview | Priority cards, Uncertainty Ranges chart, action filter | Most urgent engines first. |
 | Model Performance | Section 7 Error Analysis | Predicted vs true, error by band, five largest misses. |
+| Model Performance | Section 9 Inside the Models | Pick CNN, LightGBM or Ridge: a layer table traced through the saved CNN, a real LightGBM tree, Ridge weights, and every figure with what it shows, how to read it and what it tells us. |
+| Model Performance | Section 9 confusion matrices and error heatmaps | Below the chosen model: action confusion matrices for the CNN (at the sidebar R), LightGBM and Ridge on the 100 test engines, and heatmaps of error size and direction by true-RUL band. |
 | Model Performance | Section 8 Live Reliability Checks | Press the button: 10 valid and invalid cases. |
 
 ## 7. Performance Benchmarks & Response Latency

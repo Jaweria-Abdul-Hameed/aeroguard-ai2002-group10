@@ -15,8 +15,8 @@
 
 - **Archive File Path:** `dist/AeroGuard_Group10.zip`
 - **File Inventory Manifest:** `dist/CONTENTS.txt` (complete file table, relative paths, and uncompressed byte sizes)
-- **Archive File Size:** `50,608,603` bytes (~`48.26 MB`, well under the `200 MB` course ceiling; `236` files)
-- **Archive SHA-256 Hash:** `B6D51BE5F515511049957990AC077826F700BD4BCCEED2D67BE18FBA9421C5A9`
+- **Archive File Size:** `50,596,731` bytes (~`48.25 MB`, well under the `200 MB` course ceiling; `237` files)
+- **Archive SHA-256 Hash:** `0B10301DE7827906A3C9C4B7734CBEDABA4B13F510EF0522842C6F7D61DA714B`
 
 *(Verified via `Get-FileHash -Algorithm SHA256 dist/AeroGuard_Group10.zip` on Windows 11 PowerShell.)*
 
@@ -26,7 +26,7 @@
 
 | Deliverable | Formats / Primary Path | Verified Status | Key Metrics / Artifacts |
 |---|---|:---:|---|
-| **Source Code & Package** | `aeroguard/`, `app.py`, `pyproject.toml`, `requirements.txt` | **COMPLETE** | Production-ready package, 291 passing tests, 0 lint warnings |
+| **Source Code & Package** | `aeroguard/`, `app.py`, `pyproject.toml`, `requirements.txt` | **COMPLETE** | Production-ready package, 295 passing tests, 0 lint warnings |
 | **Comprehensive Report** | `report/AeroGuard_Report.docx`, `report/AeroGuard_Report.pdf` | **COMPLETE** | 63 pages, 39 figures, 5 tables, Path A declared, zero placeholder tags |
 | **Presentation Deck** | `slides/AeroGuard_Slides.pptx`, `slides/AeroGuard_Slides.pdf` | **COMPLETE** | 22 widescreen slides with full speaker notes and dynamic metrics |
 | **Live Web Application** | `app.py` (Local Port `8501` / `8502`) & GitHub Remote | **COMPLETE** | 4 operational tabs, sub-second latency (<0.6s), offline ready |
