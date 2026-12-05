@@ -1,5 +1,7 @@
 # AeroGuard Deployment Guide (Streamlit Community Cloud & Local Fallback)
 
+> **Live deployment (06 Dec 2026):** https://aeroguard-ai2002-group10.streamlit.app/ — deployed from the fork `Jaweria-Abdul-Hameed/aeroguard-ai2002-group10`, branch `main`, file `app.py`, Python 3.12. After pushing to `mohsinkhandevs/aeroguard-ai2002-group10`, run `gh repo sync Jaweria-Abdul-Hameed/aeroguard-ai2002-group10` so the app redeploys.
+
 This guide documents AeroGuard's deployment readiness verification and provides step-by-step instructions for deploying the application on **Streamlit Community Cloud** (`share.streamlit.io`) from a **private** GitHub repository, along with the local fallback procedure for the live demonstration (**07–09 Dec 2026**).
 
 ---

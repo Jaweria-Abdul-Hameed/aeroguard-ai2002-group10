@@ -13,7 +13,7 @@
 | Section | SE-A |
 | Instructor | Dr. Bilal; Ms. Noor ul Ain |
 | GitHub repository URL | https://github.com/mohsinkhandevs/aeroguard-ai2002-group10 |
-| Streamlit app URL | Local Streamlit deployment (`streamlit run app.py`); cloud deployment not available |
+| Streamlit app URL | https://aeroguard-ai2002-group10.streamlit.app/ |
 
 ## Members
 

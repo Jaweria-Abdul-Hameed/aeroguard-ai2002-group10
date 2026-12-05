@@ -4,6 +4,8 @@
 
 Probabilistic Remaining Useful Life (RUL) prediction and cost-aware maintenance decision support for turbofan engines using a calibrated Quantile 1D-CNN on NASA C-MAPSS telemetry.
 
+**Live app:** [https://aeroguard-ai2002-group10.streamlit.app/](https://aeroguard-ai2002-group10.streamlit.app/) (Streamlit Community Cloud; the first load after a quiet spell takes about 30 seconds). Test CSVs to upload are in [`data/test_uploads/`](data/test_uploads/).
+
 ---
 
 ## 1. Problem & Motivation
@@ -92,7 +94,7 @@ Open [http://localhost:8501](http://localhost:8501) in your browser. The app fea
 ### 5.2 Automated Testing and Code Quality
 Run the complete automated test suite and linter checks:
 ```powershell
-# Run all 295 unit, scenario, and AppTest tests
+# Run all 296 unit, scenario, and AppTest tests
 .\.venv\Scripts\python.exe -m pytest -q
 
 # Run fast PEP 8 and static analysis checks
@@ -285,7 +287,7 @@ AeroGuard/
 │   ├── DECISIONS.md           # Recorded architectural choices and approved amendments
 │   ├── ENVIRONMENT.md         # Hardware specifications and environment configuration
 │   └── TEAM.md                # Team members, student roll numbers, and contribution statements
-└── tests/                     # Automated test suite (295 passing tests across 39 modules)
+└── tests/                     # Automated test suite (296 passing tests across 39 modules)
 ```
 
 ---
@@ -322,7 +324,7 @@ AeroGuard/
 | 3 | **Abdul Rafay Jamil** | `24i-3177` | Interactive Streamlit application (4 tabs, AppTest suite), CSV upload validation, scenario testing, pipeline runner, project report, and presentation deck. |
 
 - **GitHub Repository (Private):** [`https://github.com/mohsinkhandevs/aeroguard-ai2002-group10`](https://github.com/mohsinkhandevs/aeroguard-ai2002-group10)
-- **Streamlit App URL:** Local Streamlit deployment (`streamlit run app.py`); cloud deployment deferred per [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Streamlit App URL:** [https://aeroguard-ai2002-group10.streamlit.app/](https://aeroguard-ai2002-group10.streamlit.app/) (Streamlit Community Cloud, deployed from the fork `Jaweria-Abdul-Hameed/aeroguard-ai2002-group10`). Local fallback: `streamlit run app.py`; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
 

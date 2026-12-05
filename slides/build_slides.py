@@ -1134,7 +1134,7 @@ def build_slide_13_testing_evidence(prs: Presentation, p: TeamMember) -> None:
     create_footer(slide, p.name, 13)
 
     bullets = [
-        "Test Suite: 295 automated tests pass cleanly via pytest.",
+        "Test Suite: 296 automated tests pass cleanly via pytest.",
         "Invariants: Verifies non-negative RUL and quantile monotonicity.",
         "Zero Leakage: Automated checks confirm train-only scaler fitting.",
         "Code Quality: 100% PEP 8 compliance via Ruff (zero warnings).",
@@ -1154,7 +1154,7 @@ def build_slide_13_testing_evidence(prs: Presentation, p: TeamMember) -> None:
 
     script = (
         "In mission-critical aviation systems, software reliability cannot be an afterthought. "
-        "AeroGuard is verified by 295 automated tests with zero failures. "
+        "AeroGuard is verified by 296 automated tests with zero failures. "
         "Our tests assert physical and mathematical invariants: non-negative RUL, interval "
         "monotonicity, "
         "strict temporal window lengths, and zero-leakage split partitioning. "
@@ -1648,7 +1648,7 @@ def build_slide_22_live_demo_qa(prs: Presentation, team: list[TeamMember]) -> No
     create_footer(slide, "Abdul Rafay Jamil & Team", 22)
 
     bullets = [
-        "System Live: Streamlit app ready for live evaluation.",
+        "Live app: aeroguard-ai2002-group10.streamlit.app",
         "Demo 1: Inspect Engine 7 (SAFE TO FLY status).",
         "Demo 2: Inspect Engine 40 (PLAN to PULL transition).",
         "Demo 3: Adjust Risk Slider (dynamic thresholding).",

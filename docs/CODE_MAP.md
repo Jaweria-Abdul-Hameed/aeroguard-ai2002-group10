@@ -80,5 +80,6 @@ exact function signatures and `docs/TEST_EVIDENCE.md` for the 32-file `tests/` i
 | `scripts/download_data.py` | Downloads the 12 NASA C-MAPSS text files into `data/raw/` with path-traversal protection and validates shapes against `EXPECTED_ROWS`. |
 | `scripts/eda.py` | Computes train-split exploratory statistics (never touching test features) and generates the 6 EDA figures and `eda_summary.json`. |
 | `scripts/make_samples.py` | Generates 6 representative CSV files in `data/sample/` (healthy, degrading, near-failure, short sequence, 5-engine fleet, malformed) plus verified `data/sample/README.md`. |
+| `scripts/make_test_uploads.py` | Generates 17 upload test CSVs in `data/test_uploads/` (one engine per action, run-to-failure, 20- and 100-engine fleets, 3 accepted edge cases, 8 broken files) and a README of what the app does with each, computed with the real models. |
 | `scripts/make_diagrams.py` | Renders the 3 publication-quality Matplotlib architecture/flow diagrams (`pipeline_diagram.png`, `cnn_architecture.png`, `decision_flow.png`) at 150 dpi. |
 | `scripts/run_all.py` | Executes all 17 AeroGuard pipeline steps sequentially via `subprocess.run` with per-step timing, `--list`/`--from`/`--only` filtering, and fail-fast error handling. |
