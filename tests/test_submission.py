@@ -70,6 +70,9 @@ def test_whitelist_and_exclusions() -> None:
     assert is_whitelisted_file("data/raw/train_FD001.txt", ROOT) is True
     assert is_whitelisted_file("data/processed/splits_fd001.json", ROOT) is True
     assert is_whitelisted_file("data/sample/sample_healthy_engine.csv", ROOT) is True
+    assert is_whitelisted_file("notebooks/AeroGuard_Evaluation.ipynb", ROOT) is True
+    assert is_whitelisted_file("video/AeroGuard_Video_1_Promo_Teaser.mp4", ROOT) is True
+    assert is_whitelisted_file("data/test_uploads/01_engine_safe_to_fly.csv", ROOT) is False
     assert is_whitelisted_file("models/fd001/cnn.pt", ROOT) is True
     assert is_whitelisted_file("reports/metrics/summary.json", ROOT) is True
     assert is_whitelisted_file("report/AeroGuard_Report.docx", ROOT) is True

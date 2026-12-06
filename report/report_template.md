@@ -671,14 +671,14 @@ Key directions include physics-informed neural networks (PINNs), high-frequency 
 | 2. Use case justification | Asymmetric costs in commercial turbofan maintenance | Section 2; `docs/SPEC.md` §1 |
 | 3. Dataset documented | C-MAPSS 4 subsets, 21 sensors, 14 features, capped RUL | Section 6; `docs/DATASET.md` |
 | 4. Pipeline & metrics | 17-step pipeline; RMSE, NASA score, CQR, policy cost | Sections 7, 11, 12; `summary.json` |
-| 5. Streamlit app | 4-tab app with Inspector, Fleet, Performance, About | Section 12.7, Figures 29–39; `test_app.py` |
+| 5. Streamlit app | 4-tab app with Inspector, Fleet, Performance, About; deployed on Streamlit Community Cloud | Section 12.7, Figures 29–39; `test_app.py`; https://aeroguard-ai2002-group10.streamlit.app/ |
 | 6. Measurable targets | RMSE $< 18$, late rate $< 50\%$, 80% coverage, 0 misses | Section 3; `docs/SPEC.md` §1 |
 | 7. Tested with inputs | 6 operational scenarios (healthy, terminal, malformed) | Section 11.2, Table 8; `TEST_EVIDENCE.md` |
 | 8. Code quality | Flat package, Google docstrings, type hints, PEP 8 | Section 9; `docs/CODE_MAP.md`; `ruff check` |
 | 9. Technical report | Comprehensive report covering problem, methods, results | Sections 1–15, Appendices A–D |
 | 10. Presentation slides | Slide deck covering all required course topics | `slides/build_slides.py` |
-| 11. Evaluation evidence | 16 JSON metrics, 31 figures, 11 screenshots, tables | `reports/metrics/`, `figures/`, `tables/` |
-| 12. Live demonstration | Interactive demo script with offline execution capability | `docs/DEMO_SCRIPT.md`; `app.py` |
+| 11. Evaluation evidence | 16 JSON metrics, 31 figures, 11 screenshots, tables; executed notebook that recomputes every headline metric and checks it against the saved values | `reports/metrics/`, `figures/`, `tables/`; `notebooks/AeroGuard_Evaluation.ipynb` |
+| 12. Live demonstration | Interactive demo script with offline execution capability; two exhibition videos (promotional teaser and feature showcase) | `docs/DEMO_SCRIPT.md`; `app.py`; `video/` |
 
 ---
 

@@ -743,7 +743,7 @@ def confusion_figure(preds: pd.DataFrame, R: float) -> go.Figure:  # noqa: N803
         s = _action_scores(preds, column)
         label = f"{name} (R={R:g})" if name == "1D-CNN" else name
         titles.append(
-            f"<b>{label}</b><br>accuracy {s['accuracy']:.0%} · urgent caught "
+            f"<b>{label}</b><br>accuracy {s['accuracy']:.0%}<br>urgent caught "
             f"{s['caught']}/{s['urgent']}"
         )
     fig = make_subplots(rows=1, cols=3, subplot_titles=titles, horizontal_spacing=0.07)
@@ -780,8 +780,8 @@ def confusion_figure(preds: pd.DataFrame, R: float) -> go.Figure:  # noqa: N803
     fig.update_yaxes(showticklabels=False, row=1, col=2)
     fig.update_yaxes(showticklabels=False, row=1, col=3)
     fig.update_yaxes(title_text="True action", row=1, col=1)
-    fig.update_layout(margin=dict(l=10, r=10, t=80, b=40))
-    return theme.style_figure(fig, height=400)
+    fig.update_layout(margin=dict(l=10, r=10, t=105, b=40))
+    return theme.style_figure(fig, height=430)
 
 
 def _band_table(preds: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:

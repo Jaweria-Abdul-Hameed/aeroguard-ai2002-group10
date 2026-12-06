@@ -15,8 +15,8 @@
 
 - **Archive File Path:** `dist/AeroGuard_Group10.zip`
 - **File Inventory Manifest:** `dist/CONTENTS.txt` (complete file table, relative paths, and uncompressed byte sizes)
-- **Archive File Size:** `51,437,489` bytes (~`49.05 MB`, well under the `200 MB` course ceiling; `256` files)
-- **Archive SHA-256 Hash:** `72B6FE7AF18DB8118D82864684C4E5A9D75D145BAA014E9DE23ED16F0784A39D`
+- **Archive File Size:** `74,311,391` bytes (~`70.87 MB`, well under the `200 MB` course ceiling; `242` files, including the evaluation notebook and both exhibition videos)
+- **Archive SHA-256 Hash:** printed at the end of `python scripts/make_submission.py` and stored next to the archive in `AeroGuard_Group10.zip.sha256` (a file inside the ZIP cannot contain the ZIP's own hash)
 
 *(Verified via `Get-FileHash -Algorithm SHA256 dist/AeroGuard_Group10.zip` on Windows 11 PowerShell.)*
 

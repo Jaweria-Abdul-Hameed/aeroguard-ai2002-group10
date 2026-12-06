@@ -227,7 +227,10 @@ def test_test_set_predictions_match_saved_metrics(predictor: AeroGuardPredictor)
 
 def test_test_upload_csvs_behave_as_documented(predictor: AeroGuardPredictor) -> None:
     """Files 01-09 in data/test_uploads are accepted; files 10-17 are rejected."""
-    files = sorted((ROOT / "data" / "test_uploads").glob("*.csv"))
+    folder = ROOT / "data" / "test_uploads"
+    if not folder.is_dir():
+        pytest.skip("data/test_uploads/ is in the repository only, not the submission ZIP")
+    files = sorted(folder.glob("*.csv"))
     assert len(files) == 17
     for path in files:
         cleaned, messages = validate_upload(pd.read_csv(path))

@@ -85,7 +85,8 @@ def is_whitelisted_file(rel_path: str, root_path: Path) -> bool:
       - data/raw/DATA_SOURCE.md
       - data/processed/ (splits JSON files)
       - data/sample/ (sample CSVs & sample README)
-      - data/test_uploads/ (upload test CSVs & README)
+      - notebooks/*.ipynb (executed evaluation notebook)
+      - video/*.mp4 (exhibition videos)
       - models/ (trained model checkpoints, scalers, metadata)
       - reports/ (figures, metrics, screenshots, tables)
       - report/AeroGuard_Report.docx (+ .pdf)
@@ -166,7 +167,11 @@ def is_whitelisted_file(rel_path: str, root_path: Path) -> bool:
         return True
     if rel_path.startswith("data/processed/"):
         return True
-    if rel_path.startswith(("data/sample/", "data/test_uploads/")):
+    if rel_path.startswith("data/sample/"):
+        return True
+    if rel_path.startswith("notebooks/") and rel_path.endswith(".ipynb"):
+        return True
+    if rel_path.startswith("video/") and rel_path.endswith(".mp4"):
         return True
     if rel_path.startswith("models/"):
         return True

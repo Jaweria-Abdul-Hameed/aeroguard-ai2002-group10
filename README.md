@@ -298,7 +298,9 @@ AeroGuard/
 |---|---|---|
 | **Project Report** | 62-page academic report with pipeline diagram, results, and appendices | [`report/AeroGuard_Report.pdf`](report/AeroGuard_Report.pdf) · [`report/AeroGuard_Report.docx`](report/AeroGuard_Report.docx) |
 | **Presentation Deck** | 22-slide widescreen presentation with complete speaker notes | [`slides/AeroGuard_Slides.pdf`](slides/AeroGuard_Slides.pdf) · [`slides/AeroGuard_Slides.pptx`](slides/AeroGuard_Slides.pptx) |
-| **Streamlit Application** | Interactive maintenance dashboard (Fleet, Inspector, Performance, About) | [`app.py`](app.py) (`streamlit run app.py`) |
+| **Streamlit Application** | Interactive maintenance dashboard (Fleet, Inspector, Performance, About), deployed on Streamlit Community Cloud | [https://aeroguard-ai2002-group10.streamlit.app/](https://aeroguard-ai2002-group10.streamlit.app/) · [`app.py`](app.py) (`streamlit run app.py`) |
+| **Evaluation Notebook** | Executed notebook that recomputes accuracy, calibrated coverage, decision confusion matrices and the policy simulation from the saved models, and checks each against `summary.json` | [`notebooks/AeroGuard_Evaluation.ipynb`](notebooks/AeroGuard_Evaluation.ipynb) (rebuild: `python scripts/make_notebook.py`) |
+| **Exhibition Videos** | Video 1: 40 s promotional teaser. Video 2: 2 min 20 s feature showcase of the live app (display only, no audio) | `video/AeroGuard_Video_1_Promo_Teaser.mp4` · `video/AeroGuard_Video_2_Feature_Showcase.mp4` (in the submission ZIP; not stored in git) |
 | **Compliance Matrix** | Itemized audit against `AI_Project_Statement.md` and SPEC §16 | [`docs/COMPLIANCE_CHECK.md`](docs/COMPLIANCE_CHECK.md) |
 | **Operational Test Evidence** | Validation evidence across 6 real-world input scenarios | [`docs/TEST_EVIDENCE.md`](docs/TEST_EVIDENCE.md) |
 | **Live Demo Script** | 7-minute rehearsal script with assigned speaker roles and fallbacks | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |

@@ -34,3 +34,6 @@ data/raw/_downloads/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Exhibition videos (shipped in the submission ZIP, too large for git)
+video/*.mp4
